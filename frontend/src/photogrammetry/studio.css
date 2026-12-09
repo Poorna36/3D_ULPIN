@@ -86,6 +86,7 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
 .ps-link { background: none; border: 0; padding: 0; color: var(--cyan); font: inherit; cursor: pointer; }
 .ps-link { text-decoration: underline; text-decoration-color: var(--text-dim); text-underline-offset: 3px; }
 .ps-link:hover { text-decoration-color: currentColor; }
+.ps-link-row { display: block; margin: 8px 0 2px; }
 
 .ps-input {
   width: 100%; height: 34px; padding: 0 10px; margin-top: 4px; box-sizing: border-box;
@@ -143,6 +144,18 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
 .ps-profile p { margin: 6px 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
 .ps-profile-facts { margin: 0; padding-left: 16px; color: var(--text-secondary); font-size: 12px; }
 .ps-profile-note { margin-top: 6px; color: var(--amber); font-size: 11px; }
+/* Best quality / Fast preview: the two everyday choices, larger than the tier cards. */
+.ps-quality { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-sm); margin: var(--gap-sm) 0; }
+.ps-quality-opt {
+  text-align: left; padding: var(--gap-md) var(--gap-lg); border-radius: var(--r-md); cursor: pointer;
+  background: var(--bg-deep); color: var(--text-primary); border: 1px solid var(--border-strong); font: inherit;
+}
+.ps-quality-opt strong { font-family: var(--font-display); font-size: 16px; }
+.ps-quality-opt p { margin: 6px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+.ps-quality-opt.is-active { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
+.ps-quality-opt:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ps-quality-opt .ps-chip { color: var(--text-secondary); }
+@media (max-width: 700px) { .ps-quality { grid-template-columns: 1fr; } }
 .ps-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--gap-md); }
 
 .ps-progress {

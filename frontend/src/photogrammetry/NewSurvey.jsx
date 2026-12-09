@@ -41,6 +41,35 @@ function ProfilePicker({ profiles, recommendation, value, onChange }) {
   );
 }
 
+// The two everyday choices. Other tiers (Standard for 16 GB machines, Ultra for big
+// servers) stay available under "All quality tiers".
+const BEST = 'high';
+const FAST = 'lite';
+
+function QualityToggle({ value, onChange, verdicts }) {
+  const option = (id, title, tag, text) => {
+    const v = verdicts[id];
+    return (
+      <button type="button" role="radio" aria-checked={value === id}
+              className={`ps-quality-opt${value === id ? ' is-active' : ''}`} onClick={() => onChange(id)}>
+        <div className="ps-profile-head"><strong>{title}</strong><span className="ps-chip">{tag}</span></div>
+        <p>{text}</p>
+        {v && !v.fits && <div className="ps-profile-note">{v.notes.join(' · ')}</div>}
+      </button>
+    );
+  };
+  return (
+    <div className="ps-quality" role="radiogroup" aria-label="Quality">
+      {option(BEST, 'Best quality', 'Default',
+        'Sharpest photo map (3 cm), 5 cm elevation models, textured 3D model for the globe and the most '
+        + 'reliable building outlines. Slowest: plug in the laptop and use performance mode.')}
+      {option(FAST, 'Fast preview', 'Lower quality',
+        'About 6x faster. A good photo map, but coarse heights: building detection is unreliable and '
+        + 'there is no 3D model. Use it to check a flight, then run Best quality.')}
+    </div>
+  );
+}
+
 export default function NewSurvey({ onCreated, onOffline }) {
   const [mode, setMode] = useState('upload');
   const [files, setFiles] = useState([]);
@@ -56,16 +85,19 @@ export default function NewSurvey({ onCreated, onOffline }) {
   const [profile, setProfile] = useState('');
   const [hwState, setHwState] = useState({ key: '', data: null });
   const [advanced, setAdvanced] = useState(false);
+  const [allTiers, setAllTiers] = useState(false);
   const [minHeight, setMinHeight] = useState('');
   const [minArea, setMinArea] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploadPct, setUploadPct] = useState(null);
   const [error, setError] = useState('');
   const folderInput = useRef(null);
-  const userPickedProfile = useRef(false);
 
   useEffect(() => {
-    getProfiles().then(d => setProfiles(d.profiles)).catch(e => onOffline?.(e.message));
+    getProfiles().then(d => {
+      setProfiles(d.profiles);
+      setProfile(p => p || d.default || BEST);       // best quality unless the user picks otherwise
+    }).catch(e => onOffline?.(e.message));
     getSamples().then(setSamples).catch(() => setSamples([]));
   }, [onOffline]);
 
@@ -91,8 +123,7 @@ export default function NewSurvey({ onCreated, onOffline }) {
     let live = true;
     getHardware(imageCount, megapixels).then(hw => {
       if (!live) return;
-      setHwState({ key: hwKey, data: hw });
-      if (!userPickedProfile.current) setProfile(hw.recommendation.recommended);
+      setHwState({ key: hwKey, data: hw });     // shown as advice; never overrides the choice
     }).catch(() => live && setHwState({ key: hwKey, data: null }));
     return () => { live = false; };
   }, [hwKey, imageCount, megapixels]);
@@ -238,9 +269,21 @@ export default function NewSurvey({ onCreated, onOffline }) {
             </span>
           )}
         </div>
-        {!imageCount && <p className="ps-dim ps-small">Pick photos to get a recommendation for this survey.</p>}
-        <ProfilePicker profiles={profiles} recommendation={hardware?.recommendation} value={profile}
-                       onChange={(id) => { userPickedProfile.current = true; setProfile(id); }} />
+        <QualityToggle value={profile} onChange={setProfile}
+                       verdicts={Object.fromEntries((hardware?.recommendation?.profiles || []).map(v => [v.id, v]))} />
+        {profile && profile !== BEST && profile !== FAST && (
+          <p className="ps-dim ps-small">Using the {profiles.find(p => p.id === profile)?.label || profile} tier.</p>
+        )}
+        <button type="button" className="ps-link ps-link-row" onClick={() => setAllTiers(a => !a)}>
+          {allTiers ? 'Hide' : 'Show'} all quality tiers (for weaker or stronger machines)
+        </button>
+        {allTiers && (
+          <>
+            {!imageCount && <p className="ps-dim ps-small">Pick photos to see which tiers fit this machine.</p>}
+            <ProfilePicker profiles={profiles} recommendation={hardware?.recommendation} value={profile}
+                           onChange={setProfile} />
+          </>
+        )}
         {hardware && !hardware.worker_online && (
           <p className="ps-warn ps-small">
             NodeODM worker is offline ({hardware.worker_error}). Jobs will fail until it runs:
@@ -248,7 +291,7 @@ export default function NewSurvey({ onCreated, onOffline }) {
           </p>
         )}
 
-        <button type="button" className="ps-link" onClick={() => setAdvanced(a => !a)}>
+        <button type="button" className="ps-link ps-link-row" onClick={() => setAdvanced(a => !a)}>
           {advanced ? 'Hide' : 'Show'} building detection settings
         </button>
         {advanced && (

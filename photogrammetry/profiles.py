@@ -54,8 +54,9 @@ PROFILES: Dict[str, ProcessingProfile] = {p.id: p for p in (
     ProcessingProfile(
         id="lite",
         label="Lite",
-        summary="Laptops and integrated graphics. Low-detail surfaces, no textured mesh. "
-                "Good enough to find buildings and their heights.",
+        summary="Fast preview, lower quality: about 6x quicker than Standard. Good photo map; "
+                "coarse surfaces, so building detection is unreliable (on the Toledo test it "
+                "found trees and missed the houses). No 3D model.",
         odm_options={**_COMMON, "feature-quality": "low", "pc-quality": "lowest",
                      "dem-resolution": 20, "orthophoto-resolution": 10, "skip-3dmodel": True,
                      "skip-report": True, "matcher-neighbors": 8, "optimize-disk-space": True},
@@ -100,7 +101,7 @@ PROFILES: Dict[str, ProcessingProfile] = {p.id: p for p in (
 )}
 
 PROFILE_ORDER = ["lite", "standard", "high", "ultra"]
-DEFAULT_PROFILE = "standard"
+DEFAULT_PROFILE = "high"     # best quality; "lite" is the fast preview
 # Leave room for the OS and the API itself.
 MEMORY_HEADROOM = 0.85
 
