@@ -1,11 +1,35 @@
-/* Drone photogrammetry studio. Uses the app's theme variables from index.css. */
+/* Drone photogrammetry studio. Gray and white, in the landing page's type: Syne for headings
+   and figures, Space Grotesk for the interface. Theme variables from index.css are overridden
+   here only, so the globe and other panels keep theirs. Status colours: pink = done / OK,
+   blue = warning, red = error. */
 
 .ps-page {
+  --bg-deep:        #000000;
+  --bg-surface:     #0e0e0e;
+  --bg-elevated:    #171717;
+  --border:         rgba(255, 255, 255, 0.08);
+  --border-strong:  rgba(255, 255, 255, 0.16);
+  --border-accent:  rgba(255, 255, 255, 0.32);
+  --text-primary:   #f5f5f5;
+  --text-secondary: #a3a3a3;
+  --text-dim:       #6b6b6b;
+  --cyan:           #e5e5e5;      /* accent: white-gray instead of blue */
+  --cyan-bright:    #ffffff;
+  --cyan-dim:       rgba(255, 255, 255, 0.08);
+  --grad-primary:   #ffffff;
+  --green:          #f472b6;      /* done / OK: pink */
+  --amber:          #60a5fa;      /* warning: blue */
+  --font-display:   'Syne', 'Space Grotesk', system-ui, sans-serif;
+  --font-ui:        'Space Grotesk', 'Inter', system-ui, sans-serif;
+
   position: fixed; inset: 0; z-index: 400;
   display: flex; flex-direction: column;
   background: var(--bg-deep); color: var(--text-primary);
   font-family: var(--font-ui); font-size: 13px;
 }
+.ps-page h1, .ps-page h2, .ps-page h3, .ps-page h4,
+.ps-stats strong, .ps-pf-grid strong { font-family: var(--font-display); letter-spacing: -0.2px; }
+.ps-header h1 { letter-spacing: -0.4px; }
 .ps-header {
   display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md);
   height: 56px; padding: 0 var(--gap-lg); flex-shrink: 0;
@@ -55,10 +79,13 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
 }
 .ps-btn:hover:not(:disabled) { border-color: var(--cyan); }
 .ps-btn:disabled { opacity: .45; cursor: not-allowed; }
-.ps-btn-primary { background: var(--grad-primary); border-color: transparent; }
+.ps-btn-primary { background: var(--grad-primary); border-color: transparent; color: #000;
+  border-radius: var(--r-pill); }
+.ps-btn-primary:hover:not(:disabled) { background: #e5e5e5; border-color: transparent; }
 .ps-btn-danger:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
 .ps-link { background: none; border: 0; padding: 0; color: var(--cyan); font: inherit; cursor: pointer; }
-.ps-link:hover { text-decoration: underline; }
+.ps-link { text-decoration: underline; text-decoration-color: var(--text-dim); text-underline-offset: 3px; }
+.ps-link:hover { text-decoration-color: currentColor; }
 
 .ps-input {
   width: 100%; height: 34px; padding: 0 10px; margin-top: 4px; box-sizing: border-box;
@@ -77,8 +104,8 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
   display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--r-pill);
   font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid currentColor;
 }
-.ps-chip-ok { color: var(--green); background: rgba(16, 185, 129, .1); }
-.ps-chip-warn { color: var(--amber); background: rgba(245, 158, 11, .1); }
+.ps-chip-ok { color: var(--green); background: rgba(244, 114, 182, .1); }
+.ps-chip-warn { color: var(--amber); background: rgba(96, 165, 250, .1); }
 .ps-chip-bad { color: var(--red); background: rgba(239, 68, 68, .1); }
 .ps-chip-muted { color: var(--text-dim); }
 .ps-chip-busy { color: var(--cyan); background: var(--cyan-dim); }
@@ -154,18 +181,18 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
 .ps-stats strong { font-size: 20px; }
 .ps-stats span { color: var(--text-secondary); font-size: 11px; }
 .ps-results-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--gap-md); }
-.ps-map { width: 100%; background: #0b1220; border: 1px solid var(--border); border-radius: var(--r-md);
+.ps-map { width: 100%; background: #0a0a0a; border: 1px solid var(--border); border-radius: var(--r-md);
   overflow: hidden; }
 .ps-map svg { width: 100%; height: 100%; display: block; }
 .ps-map.ps-empty { display: grid; place-items: center; color: var(--text-dim); }
 .ps-ortho { opacity: .9; }
 .ps-check { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer; }
 .ps-check input { accent-color: var(--cyan); }
-.ps-fp { fill: rgba(56, 189, 248, .25); stroke: var(--cyan); cursor: pointer; vector-effect: non-scaling-stroke; }
-.ps-fp:hover { fill: rgba(56, 189, 248, .45); }
-.ps-fp-warn { fill: rgba(245, 158, 11, .25); stroke: var(--amber); }
+.ps-fp { fill: rgba(255, 255, 255, .22); stroke: #ffffff; cursor: pointer; vector-effect: non-scaling-stroke; }
+.ps-fp:hover { fill: rgba(255, 255, 255, .42); }
+.ps-fp-warn { fill: rgba(96, 165, 250, .25); stroke: var(--amber); }
 .ps-fp-bad { fill: rgba(239, 68, 68, .25); stroke: var(--red); }
-.ps-fp-sel { fill: rgba(255, 255, 255, .45); stroke: #fff; }
+.ps-fp-sel { fill: rgba(255, 255, 255, .55); stroke: #fff; stroke-width: 2.5; }
 .ps-scale { fill: var(--text-secondary); }
 .ps-scale-text, .ps-north text { fill: var(--text-secondary); font-family: var(--font-ui); }
 .ps-north path { fill: var(--text-secondary); }
@@ -187,7 +214,7 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
 .ps-table { width: 100%; border-collapse: collapse; }
 .ps-table th, .ps-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
 .ps-table th { color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; }
-.ps-table th .ps-link { color: inherit; font-weight: 700; text-transform: uppercase; font-size: 11px; }
+.ps-table th .ps-link { color: inherit; font-weight: 700; text-transform: uppercase; font-size: 11px; text-decoration: none; }
 .ps-table tbody tr { cursor: pointer; }
 .ps-table tbody tr:hover, .ps-table tbody tr.is-selected { background: var(--bg-elevated); }
 
