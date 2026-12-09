@@ -54,8 +54,9 @@ PROFILES: Dict[str, ProcessingProfile] = {p.id: p for p in (
     ProcessingProfile(
         id="lite",
         label="Lite",
-        summary="Laptops and integrated graphics. Low-detail surfaces, no textured mesh. "
-                "Good enough to find buildings and their heights.",
+        summary="Fast preview, lower quality: about 6x quicker than Standard. Good photo map; "
+                "coarse surfaces, so building detection is unreliable (on the Toledo test it "
+                "found trees and missed the houses). No 3D model.",
         odm_options={**_COMMON, "feature-quality": "low", "pc-quality": "lowest",
                      "dem-resolution": 20, "orthophoto-resolution": 10, "skip-3dmodel": True,
                      "skip-report": True, "matcher-neighbors": 8, "optimize-disk-space": True},
@@ -77,11 +78,13 @@ PROFILES: Dict[str, ProcessingProfile] = {p.id: p for p in (
     ProcessingProfile(
         id="high",
         label="High",
-        summary="Workstations (32 GB+). Dense point cloud, 5 cm DEMs, 3D Tiles for the globe.",
+        summary="Best quality, the default. Dense point cloud, 5 cm DEMs, 3 cm orthophoto, 3D Tiles for "
+                "the globe. Measured: 87 20-MP photos in 26 min on a 16 GB, 8-core laptop (plugged in).",
         odm_options={**_COMMON, "feature-quality": "high", "pc-quality": "high",
                      "dem-resolution": 5, "orthophoto-resolution": 3, "3d-tiles": True,
                      "mesh-octree-depth": 11},
-        base_gb=3.0, per_image_gb=0.12, min_cores=8,
+        # Calibrated on that run: 87 x 20 MP finished with >= 4 GB of 16 GB free throughout.
+        base_gb=3.0, per_image_gb=0.065, min_cores=8,
         produces_mesh=True, produces_3d_tiles=True,
         extraction={"simplify_m": 0.4},
     ),
@@ -100,7 +103,7 @@ PROFILES: Dict[str, ProcessingProfile] = {p.id: p for p in (
 )}
 
 PROFILE_ORDER = ["lite", "standard", "high", "ultra"]
-DEFAULT_PROFILE = "standard"
+DEFAULT_PROFILE = "high"     # best quality; "lite" is the fast preview
 # Leave room for the OS and the API itself.
 MEMORY_HEADROOM = 0.85
 

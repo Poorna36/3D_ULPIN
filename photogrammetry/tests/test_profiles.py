@@ -25,7 +25,7 @@ def test_profiles_get_heavier_in_order():
 def test_unknown_profile():
     with pytest.raises(KeyError, match="lite"):
         get_profile("insane")
-    assert get_profile(None).id == "standard"
+    assert get_profile(None).id == "high"          # best quality by default
 
 
 def test_options_list_applies_overrides():
