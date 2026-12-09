@@ -5,31 +5,60 @@ import LayerPanel          from './components/LayerPanel.jsx';
 // Cuts initial page load time by 70-80% — Landing Page appears instantly.
 const CesiumViewer = lazy(() => import('./components/CesiumViewer.jsx'));
 import DetailPanel         from './components/DetailPanel.jsx';
-import InteriorWalkthrough from './components/InteriorWalkthrough.jsx';
+const InteriorWalkthrough = lazy(() => import('./components/InteriorWalkthrough.jsx'));
 import { buildFullFloorList } from './utils/floorLayouts.js';
 import LandingPage         from './components/LandingPage.jsx';
-import ValidationConsole   from './components/ValidationConsole.jsx';
-import ConflictWorkflowModal from './components/ConflictWorkflowModal.jsx';
-import VerticalStrataExplorer from './components/VerticalStrataExplorer.jsx';
-import OpenAPISandboxModal from './components/OpenAPISandboxModal.jsx';
-import CadastreExportModal from './components/CadastreExportModal.jsx';
-import PhotogrammetryPage  from './components/PhotogrammetryPage.jsx';
+const ValidationConsole = lazy(() => import('./components/ValidationConsole.jsx'));
+const ConflictWorkflowModal = lazy(() => import('./components/ConflictWorkflowModal.jsx'));
+const VerticalStrataExplorer = lazy(() => import('./components/VerticalStrataExplorer.jsx'));
+const OpenAPISandboxModal = lazy(() => import('./components/OpenAPISandboxModal.jsx'));
+const CadastreExportModal = lazy(() => import('./components/CadastreExportModal.jsx'));
+const PhotogrammetryPage = lazy(() => import('./components/PhotogrammetryPage.jsx'));
+import { QUALITY_PRESETS, detectQuality, resolveQuality, saveQualityChoice } from './utils/graphicsQuality.js';
+import { getJobOverlays, listJobs, surveyLayerFor } from './photogrammetry/api.js';
 import { getBuildings, getParcels, getAllPilotDataAsync, ALL_FALLBACK_PARCELS } from './mock/api.js';
 
-// Read quality preset from URL — mirrors the same logic in CesiumViewer.jsx so
-// DEFAULT_LAYERS.tileset3d is consistent with what CesiumViewer initializes.
-const _appQuality = new URLSearchParams(window.location.search).get('quality');
-const _osmDefault = _appQuality === 'balanced' ? false : true; // high (default) → true
+// Without a Cesium ion token the globe falls back to keyless imagery and flat
+// terrain (see CesiumViewer); tell the user what they are missing, once per session.
+const ION_ENABLED = Boolean(import.meta.env.VITE_CESIUM_ION_TOKEN);
+
+function IonNotice() {
+  const [hidden, setHidden] = useState(() => {
+    try { return sessionStorage.getItem('tesseract.ionNotice') === 'hidden'; } catch { return false; }
+  });
+  if (ION_ENABLED || hidden) return null;
+  return (
+    <div role="status" style={{
+      position: 'fixed', right: 24, bottom: 76, zIndex: 95, maxWidth: 340, padding: '10px 12px',
+      borderRadius: 10, background: 'rgba(9, 11, 17, 0.95)', border: '1px solid #334155',
+      color: '#cbd5e1', fontSize: 12, lineHeight: 1.45, boxShadow: '0 8px 24px rgba(0,0,0,.5)',
+    }}>
+      <strong style={{ color: '#f8fafc' }}>No Cesium ion token</strong>: flat terrain and ArcGIS imagery;
+      3D buildings and the Google mesh are off. Set <code>VITE_CESIUM_ION_TOKEN</code> in
+      {' '}<code>frontend/.env.local</code> to enable them.
+      <button type="button" onClick={() => {
+        try { sessionStorage.setItem('tesseract.ionNotice', 'hidden'); } catch { /* private mode */ }
+        setHidden(true);
+      }} style={{ marginLeft: 8, background: 'none', border: 0, color: '#38bdf8', cursor: 'pointer', font: 'inherit' }}>
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
+// Graphics quality decides which heavy layers start on (Google 3D mesh, OSM buildings).
+const INITIAL_QUALITY = resolveQuality();
 
 const DEFAULT_LAYERS = {
-  google3d:    true,
-  tileset3d:   _osmDefault, // `high`: true (original); `balanced`: false (perf opt-in)
+  google3d:    QUALITY_PRESETS[INITIAL_QUALITY.id].google3d,
+  tileset3d:   QUALITY_PRESETS[INITIAL_QUALITY.id].osmDefault,
   shadows:     false,
   parcels:     true,
   buildings:   true,
   interior:    true,
   volumes:     true,
   underground: true,
+  surveys:     true,
 };
 
 // City intro info shown on city change
@@ -74,6 +103,36 @@ export default function App() {
   const [loading, setLoading]             = useState(false);
   const [selectedBuilding, setSelected]   = useState(null);
   const [layers, setLayers]               = useState(DEFAULT_LAYERS);
+  const [quality, setQuality]             = useState(INITIAL_QUALITY);
+  // Drone surveys shown on the globe (orthophoto drape + 3D mesh), one per job.
+  const [surveyLayers, setSurveyLayers]   = useState([]);
+  const addSurveyLayer = useCallback((survey) => {
+    if (!survey) return;
+    setSurveyLayers(prev => [survey, ...prev.filter(s => s.jobId !== survey.jobId)]);
+  }, []);
+
+  // Published surveys come back after a reload (the backend keeps them).
+  useEffect(() => {
+    let live = true;
+    listJobs().then(async (jobs) => {
+      const published = jobs.filter(j => j.published && j.status === 'COMPLETED');
+      const layers = await Promise.all(published.map(j =>
+        getJobOverlays(j.id).then(o => surveyLayerFor(j, o)).catch(() => null)));
+      if (live) setSurveyLayers(layers.filter(Boolean));
+    }).catch(() => { /* backend offline: nothing to restore */ });
+    return () => { live = false; };
+  }, []);
+
+  // User picked a graphics preset (or Auto): remember it, apply it live, and
+  // switch the heavy layers to that preset's defaults.
+  const handleQualityChange = useCallback((choice) => {
+    saveQualityChoice(choice);
+    const detected = detectQuality();
+    const id = choice === 'auto' ? detected.id : choice;
+    setQuality({ id, choice, source: choice === 'auto' ? 'auto' : 'saved', detected });
+    setLayers(prev => ({ ...prev, google3d: QUALITY_PRESETS[id].google3d,
+                         tileset3d: QUALITY_PRESETS[id].osmDefault }));
+  }, []);
   const [explodedFloor, setExplodedFloor] = useState(null);
   const [showPhotogrammetryPage, setShowPhotogrammetryPage] = useState(false);
   const [cityBanner, setCityBanner]       = useState(null);
@@ -162,26 +221,31 @@ export default function App() {
     }, 520);
   }, [handleCitySelect]);
 
-  // Seamless jump from Photogrammetry reconstruction to live 3D Cesium globe
-  const handleFlyToBuilding = useCallback((bld) => {
+  // Jump from a photogrammetry result to the 3D globe. `siblings` are the other
+  // buildings of the same survey, so the whole survey appears, not just one.
+  const handleFlyToBuilding = useCallback((bld, siblings = [], survey = null) => {
     if (!bld) return;
+    addSurveyLayer(survey);
     const targetCity = bld.city || 'bengaluru';
     if (city !== targetCity) {
       setCity(targetCity);
       setFlyTimestamp(Date.now());
     }
-    setBuildings(prev => [bld, ...prev.filter(b => b.building_id !== bld.building_id)]);
+    const added = [bld, ...siblings.filter(s => s.building_id !== bld.building_id)];
+    const addedIds = new Set(added.map(b => b.building_id));
+    setBuildings(prev => [...added, ...prev.filter(b => !addedIds.has(b.building_id))]);
+    setAllBuildings(prev => [...added, ...prev.filter(b => !addedIds.has(b.building_id))]);
     setSelected(bld);
     setShowLanding(false);
     setShowPhotogrammetryPage(false);
     setSidebarCollapsed(false);
-  }, [city]);
+  }, [city, addSurveyLayer]);
 
   // Reset selection & synchronize cached data when switching to a different city during render
   const [prevCity, setPrevCity] = useState(city);
   if (city !== prevCity) {
     setPrevCity(city);
-    if (selected && selected.city !== city) {
+    if (selectedBuilding && selectedBuilding.city !== city) {
       setSelected(null);
     }
     setExplodedFloor(null);
@@ -316,8 +380,9 @@ export default function App() {
           onOpenStrata={() => setShowStrata(true)}
           onOpenSandbox={() => setShowSandbox(true)}
           onOpenExport={() => setShowExport(true)}
-          onOpenAtlas={() => setShowAtlas(true)}
           onOpenPhotogrammetry={() => setShowPhotogrammetryPage(true)}
+          quality={quality}
+          onQualityChange={handleQualityChange}
           allBuildings={allBuildings}
           onSelectBuilding={handleBuildingSelectFromSearch}
         />
@@ -355,6 +420,9 @@ export default function App() {
               interiorMode={interiorActive}
               currentFloorIdx={currentFloorIdx}
               onCameraControlsReady={handleCameraControlsReady}
+              quality={quality.id}
+              paused={showPhotogrammetryPage}
+              surveys={surveyLayers}
             />
           </Suspense>
         )}
@@ -383,6 +451,8 @@ export default function App() {
       )}
 
       {/* 5. 3D ULPIN Registry & Dispute Workflows Modals */}
+      {/* On-demand panels load their code when first opened */}
+      <Suspense fallback={null}>
       {showValidation && (selectedBuilding || (buildings && buildings[0]) || (allBuildings && allBuildings[0])) && (
         <ValidationConsole
           building={selectedBuilding || buildings[0] || allBuildings[0]}
@@ -430,6 +500,8 @@ export default function App() {
       )}
 
       {/* Loading overlay */}
+      </Suspense>
+
       {loading && (
         <div className="city-loading">
           <div className="city-loading-spinner" />
@@ -447,21 +519,16 @@ export default function App() {
         </div>
       )}
 
+      {!showLanding && <IonNotice />}
+
+      <Suspense fallback={null}>
       {showPhotogrammetryPage && (
         <PhotogrammetryPage
           onBack={() => setShowPhotogrammetryPage(false)}
-          onBuildingGenerated={(bld) => {
-            const targetCity = bld.city || 'bengaluru';
-            if (city !== targetCity) {
-              setCity(targetCity);
-              setFlyTimestamp(Date.now());
-            }
-            setSelected(bld);
-            setBuildings(prev => [bld, ...prev.filter(b => b.building_id !== bld.building_id)]);
-          }}
           onFlyToBuilding={handleFlyToBuilding}
         />
       )}
+      </Suspense>
 
       <style>{`
         .photogrammetry-fab {

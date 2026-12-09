@@ -1,4 +1,5 @@
 import CitySelector from './CitySelector.jsx';
+import GraphicsMenu from './GraphicsMenu.jsx';
 import BuildingSearchQuery from './BuildingSearchQuery.jsx';
 
 export default function WorkbenchCockpit({
@@ -19,10 +20,11 @@ export default function WorkbenchCockpit({
   onOpenExport,
   sidebarOpen = false,
   onOpenPhotogrammetry,
+  quality,
+  onQualityChange,
   allBuildings = [],
   onSelectBuilding,
 }) {
-  const isOrbit = !city;
   const rightOffset = sidebarOpen ? 408 : 24;
 
   return (
@@ -113,12 +115,25 @@ export default function WorkbenchCockpit({
         {/* Right Header: When on Earth Orbit, show global search. When inside city, show clean tool actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {!city ? (
-            <BuildingSearchQuery
-              buildings={allBuildings}
-              currentCity={city}
-              onSelectBuilding={onSelectBuilding}
-              placeholder="Search structure or 3D ULPIN… [/]"
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <BuildingSearchQuery
+                buildings={allBuildings}
+                currentCity={city}
+                onSelectBuilding={onSelectBuilding}
+                placeholder="Search structure or 3D ULPIN… [/]"
+              />
+              {/* Drone surveys can be anywhere, so the studio is reachable before picking a city */}
+              <button
+                onClick={onOpenPhotogrammetry}
+                title="Open UAV Survey & Photogrammetry Engine"
+                style={{
+                  background: '#0284c7', border: 'none', color: '#ffffff', padding: '5px 10px',
+                  borderRadius: 6, fontSize: 11.5, fontWeight: 600, cursor: 'pointer',
+                }}
+              >
+                UAV Drone
+              </button>
+            </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
@@ -244,8 +259,8 @@ export default function WorkbenchCockpit({
 
 
       {/* ── Bottom Controls ─────────────────────────────────────── */}
-      {/* Bottom Left: Layers Toggle Pill */}
-      <div style={{ position: 'fixed', left: 24, bottom: 20, zIndex: 90 }}>
+      {/* Bottom Left: Layers + Graphics quality */}
+      <div style={{ position: 'fixed', left: 24, bottom: 20, zIndex: 90, display: 'flex', gap: 8 }}>
         <button
           onClick={onToggleLayerPanel}
           style={{
@@ -270,63 +285,7 @@ export default function WorkbenchCockpit({
           </svg>
           <span>Layers</span>
         </button>
-      </div>
-
-      {/* Bottom Center: Primary Action Pill — removed per user request */}
-      <div style={{ display: 'none' }}>
-        {isOrbit ? (
-          <button
-            onClick={() => setDropdownOpen(prev => !prev)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '10px 24px', borderRadius: 999,
-              background: '#09090b',
-              border: '1px solid rgba(255, 255, 255, 0.22)',
-              color: '#ffffff',
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontSize: 13, fontWeight: 700,
-              letterSpacing: '0.5px', cursor: 'pointer',
-              boxShadow: '0 4px 24px rgba(0, 0, 0, 0.8)',
-              transition: 'all 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#18181b'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.45)'; e.currentTarget.style.transform = 'scale(1.03)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = '#09090b'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.22)'; e.currentTarget.style.transform = 'scale(1)'; }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="22" y1="12" x2="18" y2="12"/>
-              <line x1="6" y1="12" x2="2" y2="12"/>
-              <line x1="12" y1="6" x2="12" y2="2"/>
-              <line x1="12" y1="22" x2="12" y2="18"/>
-            </svg>
-            <span>SELECT PILOT CITY ▾</span>
-          </button>
-        ) : (
-          <button
-            onClick={onResetOrbit}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '10px 22px', borderRadius: 999,
-              background: '#09090b',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
-              color: '#ffffff',
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontSize: 12, fontWeight: 600,
-              letterSpacing: '0.3px', cursor: 'pointer',
-              backdropFilter: 'blur(12px)',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.6)',
-              transition: 'all 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.40)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)'; }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.85 }}>
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 2a14.5 14.5 0 0 0 0 20M12 2a14.5 14.5 0 0 1 0 20M2 12h20"/>
-            </svg>
-            <span>RETURN TO GLOBE</span>
-          </button>
-        )}
+        {quality && <GraphicsMenu quality={quality} onChange={onQualityChange} />}
       </div>
 
       {/* Bottom Right: Zoom & Orientation Controls */}

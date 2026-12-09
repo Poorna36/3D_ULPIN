@@ -402,42 +402,6 @@ class RegistryStore:
             rows = cursor.fetchall()
             return [{"id_system": r["id_system"], "legacy_value": r["legacy_value"]} for r in rows]
 
-    def append_audit_log(
-        self,
-        rid: str,
-        action: str,
-        actor: str,
-        payload: Dict[str, Any],
-        finding_id: Optional[str] = None
-    ) -> str:
-        created_at = datetime.now(timezone.utc).isoformat()
-        payload_json = json.dumps(payload, sort_keys=True)
-
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT this_hash FROM audit_log ORDER BY log_id DESC LIMIT 1;")
-            last = cursor.fetchone()
-            prev_hash = last["this_hash"] if last else GENESIS_HASH
-
-            hash_payload = f"{prev_hash}|{rid}|{action}|{actor}|{payload_json}|{created_at}"
-            this_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
-
-            cursor.execute("""
-                INSERT INTO audit_log (
-                    rid, action, actor, finding_id, payload_json,
-                    prev_hash, this_hash, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-            """, (
-                rid, action, actor, finding_id, payload_json,
-                prev_hash, this_hash, created_at
-            ))
-            conn.commit()
-            return this_hash
-
-    # --------------------------------------------------------------------------
-    # Resolution & Lineage
-    # --------------------------------------------------------------------------
-
     def resolve_rid(self, rid: str, include_geometry: bool = False) -> Optional[Dict[str, Any]]:
         """Resolves RID state (sub-millisecond indexed read)."""
         with self._get_connection() as conn:
@@ -564,11 +528,16 @@ class RegistryStore:
         payload: Dict[str, Any],
         finding_id: Optional[str] = None
     ) -> str:
-        """Appends an entry to the tamper-evident hash-chained audit log."""
+        """Appends an entry to the tamper-evident hash-chained audit log.
+
+        BEGIN IMMEDIATE takes the write lock before reading the chain head, so
+        concurrent writers cannot both link to the same previous entry.
+        """
         created_at = datetime.now(timezone.utc).isoformat()
         payload_json = json.dumps(payload, sort_keys=True)
         with self._get_connection() as conn:
             cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE;")
             cursor.execute("SELECT this_hash FROM audit_log ORDER BY log_id DESC LIMIT 1;")
             last = cursor.fetchone()
             prev_hash = last["this_hash"] if last else GENESIS_HASH
@@ -583,6 +552,39 @@ class RegistryStore:
             """, (rid, action, actor, finding_id, payload_json, prev_hash, this_hash, created_at))
             conn.commit()
             return this_hash
+
+    def list_audit_entries(self, rid: str, action_prefix: Optional[str] = None,
+                           limit: int = 200) -> List[Dict[str, Any]]:
+        """Audit-log rows for one record, newest first."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            if action_prefix:
+                cursor.execute("""SELECT * FROM audit_log WHERE rid = ? AND action LIKE ?
+                                  ORDER BY log_id DESC LIMIT ?;""", (rid, action_prefix + "%", limit))
+            else:
+                cursor.execute("SELECT * FROM audit_log WHERE rid = ? ORDER BY log_id DESC LIMIT ?;",
+                               (rid, limit))
+            return [{"log_id": r["log_id"], "rid": r["rid"], "action": r["action"], "actor": r["actor"],
+                     "finding_id": r["finding_id"], "payload": json.loads(r["payload_json"]),
+                     "this_hash": r["this_hash"], "created_at": r["created_at"]} for r in cursor.fetchall()]
+
+    def verify_audit_chain(self) -> Dict[str, Any]:
+        """Recompute every audit-log hash. Any edited, inserted or deleted row breaks the chain."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM audit_log ORDER BY log_id ASC;")
+            expected_prev = GENESIS_HASH
+            count = 0
+            for r in cursor.fetchall():
+                count += 1
+                hash_payload = (f"{r['prev_hash']}|{r['rid']}|{r['action']}|{r['actor']}|"
+                                f"{r['finding_id'] or ''}|{r['payload_json']}|{r['created_at']}")
+                computed = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
+                if r["prev_hash"] != expected_prev or r["this_hash"] != computed:
+                    return {"valid": False, "entries": count, "first_invalid_log_id": r["log_id"],
+                            "reason": "broken link" if r["prev_hash"] != expected_prev else "hash mismatch"}
+                expected_prev = r["this_hash"]
+            return {"valid": True, "entries": count, "first_invalid_log_id": None, "head": expected_prev}
 
     def get_audit_log_finding(self, finding_id: str) -> Optional[Dict[str, Any]]:
         """Retrieves an ExplainObject audit log finding by finding_id."""

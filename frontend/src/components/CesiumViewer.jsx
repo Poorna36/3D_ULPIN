@@ -1,8 +1,9 @@
+import { ACTIVE_QUALITY, applyQualityToViewer, setActiveQuality } from '../utils/graphicsQuality.js';
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
 import { ensureBuildingULPIN, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import {
-  Viewer, Ion, Cartesian3, Cartographic, Color, HeightReference,
+  Viewer, Ion, ArcGisMapServerImageryProvider, Cartesian3, Cartographic, Color, HeightReference,
   VerticalOrigin, HorizontalOrigin, LabelStyle, Cartesian2,
   ScreenSpaceEventHandler, ScreenSpaceEventType,
   createOsmBuildingsAsync, createGooglePhotorealistic3DTileset,
@@ -16,14 +17,20 @@ import {
   sampleTerrainMostDetailed, RequestScheduler,
   GoogleMaps,
   DistanceDisplayCondition,
+  SingleTileImageryProvider, Rectangle, Matrix4, Ellipsoid,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
-// ── Cesium Ion Token ─────────────────────────────────────────────────────────
-// Asset 2275207 = Google Photorealistic 3D Tiles (Google Maps Platform 3D Photogrammetry Mesh)
-// Tile server: tile.googleapis.com:443  |  CesiumJS: ^1.145.0
-const CESIUM_ION_DEFAULT_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Im1fdHMtZlgyVUlLckFFMW0iLCJqdGkiOiJmODlmMDIxZi1hZTNiLTQwYTQtYTQ3Ny0xNjU0Y2Y5OGJlZDAiLCJpZCI6NDc2MjM5LCJzdWIiOiJ6b2dyYXRpcyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJoYWNrYXRob24iLCJpYXQiOjE3ODk3MzU5Njh9.JQSDT4EmP0MXaKawkKy4AHPE-qc1iG_Chm2kim7wFTs';
-Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN || CESIUM_ION_DEFAULT_TOKEN;
+// ── Cesium ion ───────────────────────────────────────────────────────────────
+// The token comes only from the environment (VITE_CESIUM_ION_TOKEN in
+// frontend/.env.local or the deploy settings). Without one the globe still
+// works: ArcGIS World Imagery (keyless) and a smooth ellipsoid instead of ion
+// imagery and terrain; OSM Buildings (ion only) are skipped, and the Google 3D
+// mesh needs either ion or VITE_GOOGLE_MAPS_API_KEY.
+const ION_TOKEN = import.meta.env.VITE_CESIUM_ION_TOKEN || '';
+const ION_ENABLED = Boolean(ION_TOKEN);
+if (ION_ENABLED) Ion.defaultAccessToken = ION_TOKEN;
+const ARCGIS_WORLD_IMAGERY = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer';
 
 // ── Google Maps direct API key (optional) ────────────────────────────────────
 // When VITE_GOOGLE_MAPS_API_KEY is set, CesiumJS streams tiles directly from
@@ -46,41 +53,11 @@ try {
   RequestScheduler.requestsByServer['ibasemaps-api.arcgis.com:443']     = 8;
 } catch {}
 
-// ── Quality preset table ──────────────────────────────────────────────────────
-// Select via ?quality=balanced in the URL. Default is `high` (original quality).
-// `balanced` enables all Round-2 perf trade-offs. Opt-in only.
-//
-// Fields:
-//   maxDpr        – caps resolutionScale (Infinity = native)
-//   globeSseCity  – globe SSE when zoomed to a city (lower = more tiles)
-//   globeSseOrbit – globe SSE in orbit view
-//   googleSse     – Google 3D tileset maximumScreenSpaceError
-//   msaa          – scene.msaaSamples (1 = FXAA only, 2 = FXAA+MSAA)
-//   hdr           – scene.highDynamicRange
-//   osmDefault    – whether OSM Buildings are shown by default
-//   slabDist      – max camera distance (m) for storey-slab entities; Infinity = always
-//   labelDist     – max camera distance (m) for non-selected building labels; Infinity = always
-//   spinMinMs     – minimum ms between orbit spin frames (0 = uncapped)
-//   antialias     – WebGL contextOptions.antialias
-//   prewarm       – run camera pre-warm after viewer mounts
-const QUALITY = {
-  high: {
-    maxDpr: Infinity, globeSseCity: 2, globeSseOrbit: 8, googleSse: 12,
-    msaa: 2, hdr: true,  osmDefault: true,  slabDist: Infinity, labelDist: Infinity,
-    spinMinMs: 0, antialias: true, prewarm: true,
-  },
-  balanced: {
-    maxDpr: 1.5, globeSseCity: 4, globeSseOrbit: 8, googleSse: 16,
-    msaa: 1, hdr: false, osmDefault: false, slabDist: 4000,    labelDist: 9000,
-    spinMinMs: 33, antialias: false, prewarm: false,
-  },
-};
-
-// Read quality preset from URL (?quality=balanced → balanced, else high)
-const _qualityParam = new URLSearchParams(
-  typeof window !== 'undefined' ? window.location.search : ''
-).get('quality');
-const Q = QUALITY[_qualityParam] || QUALITY.high;
+// ── Graphics quality ──────────────────────────────────────────────────────────
+// Presets (low / balanced / high / ultra), detection and live application live in
+// utils/graphicsQuality.js. `Q` is the live preset object; it is updated in place
+// when the user changes quality, so reads below always see current values.
+const Q = ACTIVE_QUALITY;
 
 // Derive named constants from the active preset (keep call-sites readable)
 const HOVER_PICK_MS   = 120;   // scene.pick() re-renders the scene; limit to ~8 Hz
@@ -710,14 +687,72 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
   return ents;
 }
 
+// ── Drone surveys on the globe ───────────────────────────────────────────────
+// ODM heights follow the photos' GPS altitude (usually above mean sea level);
+// Cesium works in ellipsoid heights, so a mesh can sit tens of metres off.
+// Sample the terrain at the survey centre and lift the tileset so the survey's
+// ground lands on it. With no terrain (no ion token) the ground goes to the
+// ellipsoid, matching the flat globe.
+async function alignSurveyTileset(viewer, tileset, survey) {
+  const t = survey.tileset;
+  let [lon, lat] = t.center || [];
+  if (lon == null) {
+    const c = Cartographic.fromCartesian(tileset.boundingSphere.center);
+    lon = CesiumMath.toDegrees(c.longitude);
+    lat = CesiumMath.toDegrees(c.latitude);
+  }
+  let terrainHeight = 0;
+  try {
+    const [sample] = await sampleTerrainMostDetailed(viewer.terrainProvider, [Cartographic.fromDegrees(lon, lat)]);
+    if (Number.isFinite(sample?.height)) terrainHeight = sample.height;
+  } catch { /* ellipsoid terrain has nothing to sample */ }
+  if (t.groundElevation == null || viewer.isDestroyed() || tileset.isDestroyed()) return;
+  const offset = terrainHeight - t.groundElevation;
+  const up = Ellipsoid.WGS84.geodeticSurfaceNormal(Cartesian3.fromDegrees(lon, lat, 0), new Cartesian3());
+  tileset.modelMatrix = Matrix4.fromTranslation(Cartesian3.multiplyByScalar(up, offset, new Cartesian3()));
+  viewer.scene.requestRender();
+}
+
+function addSurveyToViewer(viewer, survey, visible) {
+  const entry = { imagery: null, tileset: null, removed: false, visible };
+  if (survey.orthophoto) {
+    const [w, s, e, n] = survey.orthophoto.bounds;
+    entry.imagery = ImageryLayer.fromProviderAsync(
+      SingleTileImageryProvider.fromUrl(survey.orthophoto.url, { rectangle: Rectangle.fromDegrees(w, s, e, n) }));
+    entry.imagery.show = visible;
+    viewer.imageryLayers.add(entry.imagery);
+  }
+  if (survey.tileset) {
+    Cesium3DTileset.fromUrl(survey.tileset.url, { maximumScreenSpaceError: Q.googleSse })
+      .then(async (ts) => {
+        if (entry.removed || viewer.isDestroyed()) { ts.destroy(); return; }
+        ts.show = entry.visible;          // the layer may have been toggled while loading
+        viewer.scene.primitives.add(ts);
+        entry.tileset = ts;
+        await alignSurveyTileset(viewer, ts, survey);
+      })
+      .catch(err => console.warn(`Survey ${survey.jobId} 3D Tiles:`, err?.message || err));
+  }
+  return entry;
+}
+
+function removeSurveyFromViewer(viewer, entry) {
+  entry.removed = true;
+  if (viewer.isDestroyed()) return;
+  if (entry.imagery) viewer.imageryLayers.remove(entry.imagery, true);
+  if (entry.tileset) viewer.scene.primitives.remove(entry.tileset);
+}
+
 export default function CesiumViewer({
   city, flyTimestamp, buildings, parcels = [], allBuildings, allParcels = [], layers, selectedBuilding, onBuildingClick, onCitySelect, _explodedFloor,
   onFlyToFloorReady, interiorMode, currentFloorIdx = 0, onCameraControlsReady,
+  quality, paused = false, surveys = [],
 }) {
   const containerRef         = useRef(null);
   const viewerRef            = useRef(null);
   const entityMapRef         = useRef({});
   const googleOkRef          = useRef(null); // null = loading, true = ok, false = failed
+  const googleInitRef        = useRef(null); // starts the Google tileset on demand
   const mountTimeRef         = useRef(0); // set to performance.now() on mount for prewarm guard
   // Latest props mirrored into refs so effects can read them without re-running
   const layersRef            = useRef(layers);
@@ -1024,15 +1059,17 @@ export default function CesiumViewer({
 
     // High-resolution photorealistic satellite imagery via ESRI World Imagery (Maxar/DigitalGlobe sub-meter)
     // Delivers 30cm to 1m per-pixel crisp optical satellite photography worldwide (including Bengaluru, Mumbai, Netherlands, Singapore)
-    const baseLayer = ImageryLayer.fromWorldImagery({
-      style: IonWorldImageryStyle.AERIAL,
-    });
+    const baseLayer = ION_ENABLED
+      ? ImageryLayer.fromWorldImagery({ style: IonWorldImageryStyle.AERIAL })
+      : ImageryLayer.fromProviderAsync(ArcGisMapServerImageryProvider.fromUrl(ARCGIS_WORLD_IMAGERY));
 
-    // 3D elevation terrain with realistic water masking & normals
-    const terrain = Terrain.fromWorldTerrain({
-      requestWaterMask: true,
-      requestVertexNormals: false, // only needed for globe lighting, which is disabled
-    });
+    // 3D elevation terrain with realistic water masking (ion only; else the ellipsoid)
+    const terrain = ION_ENABLED
+      ? Terrain.fromWorldTerrain({
+          requestWaterMask: true,
+          requestVertexNormals: false, // only needed for globe lighting, which is disabled
+        })
+      : undefined;
 
     const viewer = new Viewer(containerRef.current, {
       animation:            false,
@@ -1074,13 +1111,8 @@ export default function CesiumViewer({
     // useBrowserRecommendedResolution=false lets us set resolutionScale explicitly.
     // `high` preset: Infinity → no cap → native DPR → resolutionScale = 1.0.
     // `balanced` preset: cap at 1.5 → fewer pixels on HiDPI screens.
-    viewer.useBrowserRecommendedResolution = false;
-    {
-      const dpr = window.devicePixelRatio || 1;
-      viewer.resolutionScale = Q.maxDpr === Infinity ? 1.0 : Math.min(dpr, Q.maxDpr) / dpr;
-    }
-    try { viewer.scene.msaaSamples = Q.msaa; } catch {}       // high: 2 (FXAA+MSAA); balanced: 1
-    viewer.scene.highDynamicRange = Q.hdr;                    // high: true; balanced: false
+    // Resolution scale, MSAA, HDR, FXAA, globe detail, water, atmosphere: from the preset.
+    applyQualityToViewer(viewer, Q);
     // Add ?perf to the URL to show the FPS counter
     if (new URLSearchParams(window.location.search).has('perf')) {
       viewer.scene.debugShowFramesPerSecond = true;
@@ -1151,7 +1183,7 @@ export default function CesiumViewer({
 
     // Post-processing: FXAA on (cheap anti-alias). Bloom OFF — expensive GPU pass.
     if (viewer.scene.postProcessStages?.fxaa) {
-      viewer.scene.postProcessStages.fxaa.enabled = true;
+      viewer.scene.postProcessStages.fxaa.enabled = Q.fxaa;
     }
     try {
       if (viewer.scene.postProcessStages?.bloom) {
@@ -1180,14 +1212,14 @@ export default function CesiumViewer({
     globe.baseColor                 = Color.fromCssColorString('#02090f');
     globe.preloadAncestors          = true;
     globe.preloadSiblings           = false;  // Never load off-screen tiles (main cause of stutter)
-    globe.tileCacheSize             = 600;    // Reduced: less memory pressure
+    globe.tileCacheSize             = Q.tileCacheSize; // preset-driven memory budget
     globe.loadingDescendantLimit    = 4;      // Fewer simultaneous LOD levels = less threadlock
-    globe.maximumScreenSpaceError   = 8.0;    // Balanced: good quality without demanding too many tiles
+    globe.maximumScreenSpaceError   = Q.globeSseOrbit; // preset-driven detail
     globe.depthTestAgainstTerrain   = false;  // Required: keeps extruded polygons above terrain
     globe.enableLighting            = false; // Full illumination — true satellite daylight everywhere
     globe.showGroundAtmosphere      = true;  // Natural atmospheric haze on limb horizon
     // Enable water animation/shimmer on ocean surfaces
-    try { globe.showWaterEffect = true; } catch {}
+    try { globe.showWaterEffect = Q.water; } catch {}
     // Occlusion culling for underground features
     try { globe.undergroundColor = Color.fromCssColorString('#000000').withAlpha(0.0); } catch {}
 
@@ -1197,7 +1229,7 @@ export default function CesiumViewer({
       viewer.scene.skyAtmosphere.brightnessShift   = 0.20;  // Brighter, more vivid limb glow
       viewer.scene.skyAtmosphere.saturationShift   = 0.45;  // Rich saturated blue sky at horizon
       viewer.scene.skyAtmosphere.hueShift          = 0.0;   // Pure natural hue
-      try { viewer.scene.skyAtmosphere.perFragmentAtmosphere = true; } catch {} // Per-pixel smooth gradient
+      try { viewer.scene.skyAtmosphere.perFragmentAtmosphere = Q.atmosphere; } catch {} // Per-pixel smooth gradient
     }
 
     // SkyBox: keep default Cesium stars for authentic deep space look in orbit view
@@ -1283,6 +1315,7 @@ export default function CesiumViewer({
     const removePreRender = { removeEventListener: () => { if (spinRafId) cancelAnimationFrame(spinRafId); } };
 
     let isCancelled = false;
+    let googleLoading = false;     // Google 3D Tiles request in flight for this viewer
 
     // ── Google Photorealistic 3D Tiles ── Ion Asset 2275207 ─────────────────────
     // Dataset  : Google Maps Platform 3D Photogrammetry Mesh
@@ -1290,6 +1323,11 @@ export default function CesiumViewer({
     // Server   : tile.googleapis.com:443  (HTTP/2, global CDN)
     // Library  : cesium ^1.145.0  |  vite-plugin-cesium ^1.2.23
     async function initGoogle3DTiles() {
+      if (!ION_ENABLED && !_gmapsKey) {
+        googleOkRef.current = false;   // no way to authenticate: skip quietly
+        tileReadyRef.current = true;
+        return;
+      }
       try {
         const tilesetOptions = {
           maximumScreenSpaceError:        Q.googleSse, // high: 12; balanced: 16
@@ -1308,8 +1346,8 @@ export default function CesiumViewer({
           dynamicScreenSpaceErrorDensity: 0.002,
           dynamicScreenSpaceErrorFactor:  4.0,
           // maximumMemoryUsage was removed in Cesium 1.110 (silently ignored). Use cacheBytes.
-          cacheBytes:                     384 * MB,
-          maximumCacheOverflowBytes:      192 * MB,
+          cacheBytes:                     Q.googleCacheMb * MB,
+          maximumCacheOverflowBytes:      (Q.googleCacheMb / 2) * MB,
         };
 
         let googleTileset;
@@ -1354,9 +1392,19 @@ export default function CesiumViewer({
         });
       }
     }
-    initGoogle3DTiles().then(() => {
+    // Google 3D Tiles are the heaviest layer. Presets that start with them off
+    // (Low) do not download them at all until the user turns the layer on.
+    googleInitRef.current = () => {
+      // The guard is per viewer: a viewer created again (React StrictMode, remount) must load
+      // its own tileset, even while the destroyed viewer's request is still in flight.
+      if (googleLoading || googleTilesetRef.current) return Promise.resolve();
+      googleLoading = true;
+      return initGoogle3DTiles().finally(() => { googleLoading = false; });
+    };
+    const googleStart = (layers.google3d ?? Q.google3d) ? googleInitRef.current() : Promise.resolve();
+    googleStart.then(() => {
       // Once Google 3D tiles are initialized, pre-warm city mesh tiles.
-      // `high` preset only; skip if user already selected a city within 2 s.
+      // Presets with prewarm only; skip if user already selected a city within 2 s.
       preWarmCityViews(viewer, cityRef, mountTimeRef);
     }).catch(() => {
       // Even if Google tiles fail, still pre-warm imagery and terrain
@@ -1365,6 +1413,7 @@ export default function CesiumViewer({
 
     // ── 3D Architectural Buildings Layer (OSM) ──────────────────────────────
     async function init3DBuildings() {
+      if (!ION_ENABLED) return;        // OSM Buildings are an ion asset
       try {
         const osmTileset = await createOsmBuildingsAsync({
           defaultColor: Color.fromCssColorString('#ded8c4'),
@@ -1541,6 +1590,7 @@ export default function CesiumViewer({
 
     return () => {
       isCancelled = true;
+      googleTilesetRef.current = null;   // belonged to this viewer, destroyed with it
       if (resumeTimer) clearTimeout(resumeTimer);
       if (hoverRaf) cancelAnimationFrame(hoverRaf);
       canvas.removeEventListener('pointerdown', startInteraction);
@@ -1573,8 +1623,50 @@ export default function CesiumViewer({
     if (googleTilesetRef.current) {
       googleTilesetRef.current.show = layers?.google3d ?? true;
       viewerRef.current?.scene?.requestRender();
+    } else if (layers?.google3d && googleInitRef.current) {
+      googleInitRef.current();   // first time on: load the tileset now
     }
   }, [layers?.google3d]);
+
+  // ── Graphics quality: apply a new preset without recreating the viewer ──────
+  useEffect(() => {
+    if (!quality) return;
+    setActiveQuality(quality);
+    applyQualityToViewer(viewerRef.current, Q, { googleTileset: googleTilesetRef.current, city });
+    if (tilesetRef.current && layers.tileset3d === undefined) tilesetRef.current.show = Q.osmDefault;
+  }, [quality]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Drone surveys: add new ones, drop removed ones, follow the layer toggle ──
+  const surveyEntriesRef = useRef(new Map());
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed()) return;
+    const visible = layers?.surveys !== false;
+    const wanted = new Map((surveys || []).map(sv => [sv.jobId, sv]));
+    for (const [id, entry] of surveyEntriesRef.current) {
+      if (!wanted.has(id)) {
+        removeSurveyFromViewer(viewer, entry);
+        surveyEntriesRef.current.delete(id);
+      }
+    }
+    for (const [id, sv] of wanted) {
+      if (!surveyEntriesRef.current.has(id)) surveyEntriesRef.current.set(id, addSurveyToViewer(viewer, sv, visible));
+    }
+    for (const entry of surveyEntriesRef.current.values()) {
+      entry.visible = visible;
+      if (entry.imagery) entry.imagery.show = visible;
+      if (entry.tileset) entry.tileset.show = visible;
+    }
+    viewer.scene.requestRender();
+  }, [surveys, layers?.surveys]);
+
+  // ── Pause rendering while a full-screen page covers the globe ──────────────
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed()) return;
+    viewer.useDefaultRenderLoop = !paused;
+    if (!paused) viewer.scene.requestRender();
+  }, [paused]);
 
   // ── Reactive toggle for dynamic solar shadows ─────────────────────────────
   useEffect(() => {

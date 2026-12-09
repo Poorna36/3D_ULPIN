@@ -4,14 +4,25 @@ Exposes the 7 core cadastral REST endpoints conforming strictly to docs/contract
 """
 import os
 import json
+import logging
+
+# Read .env before any module that looks at the environment at import time
+# (CORS_ORIGINS, NODEODM_URL, ULPIN_* settings). Real environment variables win.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"), override=False)
+except ImportError:  # python-dotenv is in requirements.txt; tolerate its absence
+    pass
+
 import trimesh
 import numpy as np
 from contextlib import asynccontextmanager
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Path, status
 from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 from backend.api.schemas import (
     AllocateRequest, AllocateResponse,
@@ -146,6 +157,11 @@ async def lifespan(app: FastAPI):
     get_rrr_store()
     get_allocator()
     get_h4_validator()
+    if _jobs_startup is not None:
+        try:
+            _jobs_startup()
+        except Exception as exc:  # noqa: BLE001 - jobs must not block the API from starting
+            logging.getLogger("tesseract").warning("photogrammetry job startup failed: %s", exc)
     yield
     # Shutdown
 
@@ -159,11 +175,15 @@ app = FastAPI(
 
 from fastapi.staticfiles import StaticFiles
 
+# CORS: the frontend sends no cookies or auth headers, so credentials stay off.
+# "*" with credentials on would let any website make credentialed calls.
+# Restrict origins in production with CORS_ORIGINS="https://app.example.org,https://other".
+_cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -191,17 +211,58 @@ try:
 except ImportError:
     validation_engine = None
 
-# Isolated Photogrammetry & Drone Ingestion Module (mounted as sub-router)
+# Isolated Photogrammetry & Drone Ingestion Module (mounted as sub-routers)
 try:
     from photogrammetry.api.routes import router as photogrammetry_router
     app.include_router(photogrammetry_router)
-except ImportError:
-    pass
+except ImportError as exc:
+    logging.getLogger("tesseract").warning("demo drone routes unavailable: %s", exc)
+
+try:
+    from photogrammetry.api.jobs_routes import router as photogrammetry_jobs_router
+    from photogrammetry.api.jobs_routes import startup as _jobs_startup
+    app.include_router(photogrammetry_jobs_router)
+except ImportError as exc:
+    _jobs_startup = None
+    logging.getLogger("tesseract").warning(
+        "photogrammetry jobs API unavailable (pip install -r requirements.txt): %s", exc)
 
 
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse(url="/docs")
+
+
+class ExaminerActionRequest(BaseModel):
+    building_id: str = Field(..., min_length=1, max_length=120)
+    action: Literal["ACCEPT", "REJECT", "OVERRIDE"]
+    examiner: str = Field(..., min_length=2, max_length=80)
+    note: str = Field("", max_length=2000)
+    finding_id: Optional[str] = Field(None, max_length=200)
+    tier: Optional[str] = Field(None, max_length=8)
+
+
+@app.post("/api/examiner/actions", status_code=201, summary="Record an examiner decision on a finding")
+def record_examiner_action(req: ExaminerActionRequest):
+    """Appends the decision to the hash-chained audit log. Overrides need a justification."""
+    if req.action == "OVERRIDE" and len(req.note.strip()) < 10:
+        raise HTTPException(status_code=422, detail="A statutory override needs a justification of at least 10 characters")
+    store = get_registry_store()
+    this_hash = store.append_audit_log(
+        rid=req.building_id, action=f"EXAMINER_{req.action}", actor=req.examiner.strip(),
+        payload={"note": req.note.strip(), "tier": req.tier}, finding_id=req.finding_id)
+    return store.list_audit_entries(req.building_id, "EXAMINER_", limit=1)[0] | {"this_hash": this_hash}
+
+
+@app.get("/api/examiner/actions", summary="Examiner decisions recorded for a building")
+def list_examiner_actions(building_id: str = Query(..., min_length=1, max_length=120)):
+    return get_registry_store().list_audit_entries(building_id, "EXAMINER_")
+
+
+@app.get("/audit/verify", summary="Verify the hash-chained audit log")
+def verify_audit_log():
+    """Recomputes every audit-log hash; reports the first row that was altered, if any."""
+    return get_registry_store().verify_audit_chain()
 
 
 @app.get("/health", summary="Health check endpoint")
@@ -214,7 +275,8 @@ def health_check():
         "endpoints": [
             "/allocate", "/resolve/{rid}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/console",
-            "/api/drone/surveys", "/api/drone/process"
+            "/api/drone/surveys", "/api/drone/process",
+            "/api/drone/profiles", "/api/drone/hardware", "/api/drone/jobs"
         ]
     }
 

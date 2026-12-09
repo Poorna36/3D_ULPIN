@@ -3052,3 +3052,652 @@ We will authenticate the push non-interactively without persisting, logging, or 
 
 ### Status
 In progress.
+
+---
+
+## Entry 0086 — 2026-12-05 18:30 IST
+
+### Type
+CHANGE — REAL PHOTOGRAMMETRY PIPELINE (OpenDroneMap) REPLACES SIMULATED RECONSTRUCTION
+
+### Context & Goal
+Audit finding: no branch processed imagery. `PhotogrammetryEngine` invented 16 camera positions, a
+box footprint and a fixed 36 m / 48 m roof; `ODMClient` never sent a request. Outputs were labelled
+`AUTHORITATIVE_SURVEY` / "FIXED (Survey of India CORS)", contradicting AGENT_CONTRACT rules 6-8.
+
+### Changes
+1. `photogrammetry/ingestion/odm_client.py`: real NodeODM REST client (init -> batched upload -> commit ->
+   poll -> download all.zip -> safe unzip). Verified against NodeODM 3.6.2 (`/options`, download route).
+2. `photogrammetry/geometry/building_extraction.py`: buildings from nDSM = DSM - DTM; excess-green
+   vegetation mask; smooth roof cores grown over elevated area (roughness alone shrank footprints by
+   the filter window); polygonise, simplify, ground from DTM ring, height from nDSM p90, floors inferred.
+3. `photogrammetry/pipeline.py` + `photogrammetry/run_survey.py`: photos -> ODM -> buildings -> floors ->
+   validation -> `buildings.json` / `buildings.geojson`; building-level prototype 3D ID; `--country`.
+4. Vertical slicer: floors now exactly fill ground..roof (they overshot: 4 m ground floor + round(h/3)
+   floors); optional `floor_count`; `confidence` recorded; basements labelled `ASSUMED`.
+5. Validator: floors outside the envelope are errors; missing parent parcel is `SKIP`, not `PASS`;
+   ISO timestamps instead of a hard-coded "IST" suffix.
+6. Demo path (`/api/drone/process`) kept but labelled `SYNTHETIC`; fixed its footprint (4th vertex
+   repeated the 1st, producing a triangle).
+7. Stale test fixed: BLR-BLD-00001 was renamed to "Vishweshwariah Towers" in the data.
+8. `requirements.txt`: `rasterio`.
+
+### Errors & Fixes
+- First extractor version lost ~1.5 m on every wall (roughness fires on roof edges) -> two-pass
+  seed-and-grow. Caught by the synthetic-house test (205 m2 vs 300 m2).
+
+### Tests
+`pytest photogrammetry/tests tests`: all pass (new: ODM client, extraction, pipeline, slicer envelope).
+
+### Status
+Complete.
+
+---
+
+## Entry 0087 — 2026-12-05 18:40 IST
+
+### Type
+CHANGE — PROCESSING PROFILES (lite / standard / high / ultra) AND CPU / GPU WORKERS
+
+### Context & Goal
+Photogrammetry cost depends on the machine. A user whose hardware cannot run full quality must be
+able to pick a lighter category; others can pick heavier ones.
+
+### Changes
+1. `photogrammetry/profiles.py`: four profiles, each a complete set of ODM options (all verified
+   against NodeODM 3.6.2 `/options`) that always keeps DSM + DTM; a memory model calibrated on ODM's
+   published sizing; `recommend_profile` picks the best fit (15 % headroom) and explains every verdict;
+   local hardware detection (RAM, cores, NVIDIA GPUs via nvidia-smi).
+2. `run_survey.py`: `--profile auto|lite|standard|high|ultra` (replaces `--fast`); `auto` sizes against
+   the worker's `/info`; per-profile extraction tuning (e.g. coarser simplification on lite).
+3. `docker-compose.yml`: `nodeodm` (CPU) and `nodeodm-gpu` (NVIDIA, `--profile gpu`), loopback only.
+4. README: profile table and worker setup.
+
+### Tests
+`test_profiles.py`: option names, ordering, recommendation matrix, GPU note, CLI auto choice.
+
+### Status
+Complete.
+
+---
+
+## Entry 0088 — 2026-12-05 18:50 IST
+
+### Type
+CHANGE — PHOTOGRAMMETRY JOBS API (upload, progress, cancel, results, publish)
+
+### Changes
+1. `photogrammetry/jobs.py`: background jobs with on-disk state (`runs/<id>/job.json`, atomic writes);
+   CREATED -> UPLOADING -> QUEUED -> PROCESSING -> DOWNLOADING -> EXTRACTING -> COMPLETED / FAILED /
+   CANCELED; ODM log tail and stage messages; cancel forwards to NodeODM; restart re-attaches to the
+   running ODM task instead of re-uploading; re-extraction with new thresholds; upload validation
+   (type, count, size, sanitised names; failed creations leave nothing behind).
+2. `photogrammetry/api/jobs_routes.py`: `/api/drone/profiles`, `/hardware`, `/samples`, `/jobs` CRUD,
+   `/result`, `/buildings.geojson`, `/extract`, `/publish`, `/jobs/from-sample` (server-side datasets
+   only, by name).
+3. `photogrammetry/api/publish.py`: results -> the app's building records (real footprints,
+   `DERIVED`, provenance, legal-status note); re-publish replaces; published jobs restored at startup.
+4. `backend/api/main.py`: mounts the router, resumes jobs on startup; import failures are logged
+   instead of silently swallowed.
+5. Profiles: warn when a worker has less free memory than a profile needs right now; local hardware
+   reports free memory.
+
+### Tests
+`test_jobs.py` (fake NodeODM): full run, validation, sanitising, failure, offline worker, cancel,
+restart + resume without re-upload, re-extract, samples, HTTP upload -> poll -> result -> publish.
+Live check: `/api/drone/hardware?images=87` against the local NodeODM 3.6.2 worker.
+
+### Status
+Complete.
+
+---
+
+## Entry 0089 — 2026-12-05 19:00 IST
+
+### Type
+CHANGE — PHOTOGRAMMETRY STUDIO UI ON THE REAL JOBS API
+
+### Context
+The studio page animated six fake pipeline steps on 120 ms timers, listed three invented surveys,
+showed a hard-coded "13/13 Tests Passing" badge, and its CRS converter computed
+`easting = lon * 10000 + 1234.5`. The API client returned a fabricated successful reconstruction
+whenever the backend was unreachable.
+
+### Changes
+1. New studio (`frontend/src/photogrammetry/`): New survey (upload photos or a folder, or a server
+   sample; name, city incl. non-pilot cities, country), profile cards with the hardware
+   recommendation for this survey's photo count and megapixels; Jobs (live list and progress, ODM
+   stage and log, cancel, delete); Results (footprint map with scale and north arrow, building table,
+   per-building checks and IDs, re-run detection with sliders, GeoJSON download, publish and fly to
+   the building on the globe with the rest of its survey); Tools (real CRS conversion, method notes).
+2. Live worker status chip (cores, RAM, queue) instead of the static badge.
+3. API client without fabricated fallbacks; errors are shown.
+4. `GET /api/drone/crs/convert` (pyproj) backs the converter.
+5. The studio is reachable from the globe view (drone surveys are not limited to pilot cities).
+6. Removed `PhotogrammetryPanel.jsx` (simulated steps).
+
+### Verification
+`oxlint`: 0 warnings. `vite build` passes. Screenshots of New survey (sample selected: Standard
+recommended, High/Ultra flagged too heavy for a 15 GB worker) and Tools (EPSG:32643 781 481.020 E,
+1 435 426.407 N) taken with Playwright against the live backend and NodeODM.
+
+### Status
+Complete.
+
+---
+
+## Entry 0090 — 2026-12-05 19:20 IST
+
+### Type
+CHANGE — GRAPHICS QUALITY PRESETS FOR THE 3D GLOBE (low / balanced / high / ultra, auto-detect)
+
+### Context
+Quality was a hidden `?quality=balanced` URL switch with two presets; weak GPUs had no way in the
+UI to lighten the globe, and the Google 3D mesh always downloaded.
+
+### Changes
+1. `frontend/src/utils/graphicsQuality.js`: four presets; auto-detection from the WebGL renderer,
+   device memory and cores (software -> Low, integrated/mobile -> Balanced, dedicated -> High; Ultra
+   only by choice); URL > saved choice > auto; live application to the viewer (resolution scale,
+   MSAA, HDR, FXAA, globe SSE and cache, water, atmosphere, Google tileset SSE and cache).
+2. `GraphicsMenu` next to Layers: Auto (with the detection reason) + four presets, average frame
+   time, remembered per device; switching also sets the preset's default heavy layers.
+3. `CesiumViewer`: reads the live preset; Google 3D Tiles load only when their layer is on (Low does
+   not download them); new props `quality` and `paused`; rendering pauses while the full-screen
+   photogrammetry studio is open (it was drawing an invisible globe).
+4. `npm test` (node --test) with detection and preset tests; frontend README replaced (was the Vite
+   template).
+
+### Verification
+Playwright (SwiftShader): Auto resolved to Low with the software-rendering reason; switching to High
+live changed MSAA 1 -> 2, HDR off -> on, globe SSE -> 8, and saved the choice. `npm test` 7/7,
+`oxlint` clean, `vite build` passes.
+
+### Status
+Complete.
+
+---
+
+## Entry 0091 — 2026-12-05 19:40 IST
+
+### Type
+FIX — SECRETS, CORS, CONFIGURATION, AUDIT-LOG INTEGRITY, CRS HANDLING
+
+### Findings and fixes
+1. A Cesium ion access token was hard-coded in `CesiumViewer.jsx` of a public repository (since the
+   first commit). Removed; the token now comes only from `VITE_CESIUM_ION_TOKEN`. Without a token
+   the globe uses ArcGIS World Imagery (keyless) and the ellipsoid, skips ion-only layers, and shows
+   a dismissible notice. The exposed token must be revoked at ion.cesium.com (it remains in history).
+2. CORS used `allow_origins=["*"]` with `allow_credentials=True` (any site could make credentialed
+   calls). Credentials off (the frontend sends none); origins configurable with `CORS_ORIGINS`.
+3. `.gitignore` excluded even `.env.example`, so configuration was undocumented. Added
+   `.env.example` and `frontend/.env.example`; the backend now loads `.env` (python-dotenv was a
+   dependency but never used).
+4. Audit log: `append_audit_log` was defined twice (the first dead); the "tamper-evident" chain was
+   never verified; concurrent writers could link to the same head and fork it (reproduced: 3/3
+   failures with 4 threads x 10 writes). Now `BEGIN IMMEDIATE` before reading the head,
+   `RegistryStore.verify_audit_chain()`, and `GET /audit/verify`.
+5. `GISReader.read_vector`: a file without CRS was stamped with the *target* CRS, so lon/lat read
+   with a UTM target was mislabelled as metres. Now assumed WGS84 and reprojected; the source CRS
+   and transformation are recorded in provenance notes.
+6. `run.sh` for Linux/macOS (venv + npm install on first run, optional NodeODM worker, TMPDIR on
+   disk for uploads); README quick start and a repository map that only lists files that exist.
+7. Unused imports removed from the photogrammetry package (pyflakes clean).
+
+### Tests
+`tests/test_security_config.py` (CORS, no JWTs in tracked source), `tests/unit/test_audit_chain.py`
+(valid, tampered, deleted row, concurrency), CRS-less vector test. Full suite: 219 passed.
+
+### Status
+Complete.
+
+---
+
+## Entry 0092 — 2026-12-05 19:50 IST
+
+### Type
+FEATURE — DRONE SURVEYS ON THE GLOBE (orthophoto drape and 3D mesh)
+
+### Changes
+1. `photogrammetry/overlays.py`: per survey, the orthophoto warped to EPSG:4326 as a transparent PNG
+   (max 4096 px) with exact bounds; the ODM 3D Tiles path; survey centre and ground elevation.
+   Built in the pipeline; built on demand for older jobs; overlay failures never fail a job.
+2. API: `GET /jobs/{id}/overlays`, `/overlays/orthophoto.png`, `/tiles/{path}` (only files under
+   `odm/3d_tiles`, known 3D Tiles types, path traversal rejected).
+3. Standard profile now also produces 3D Tiles.
+4. Studio: orthophoto under the footprint map (toggle); "Publish to globe" passes the survey layers.
+5. Globe: survey orthophoto as an imagery layer, ODM mesh as a 3D tileset lifted by
+   (terrain height at the survey centre - survey ground elevation), because ODM heights follow the
+   photos' GPS altitude (MSL) and Cesium uses ellipsoid heights; "Drone Surveys" layer toggle;
+   published surveys restored after reload.
+
+### Tests
+`photogrammetry/tests/test_overlays.py`: warp to lon/lat with the right width, alpha, pipeline
+integration, tiles route incl. traversal attempts, on-demand overlays, bad input never raises.
+
+### Status
+Complete.
+
+---
+
+## Entry 0093 — 2026-12-05 23:15 IST
+
+### Type
+FEATURE — SURVEY PREFLIGHT CHECK
+
+### Context
+A survey without usable GPS or overlap only fails after an hour of reconstruction. The EXIF reader
+fixed in #8 makes a fast check possible.
+
+### Changes
+1. `photogrammetry/preflight.py`: per-photo EXIF/XMP -> GPS share, cameras, megapixels, flight height
+   and its range, GSD, photo footprint, flight area (hull of camera positions), forward overlap from
+   along-line photo spacing, side overlap from the nearest photo on another line, oblique count.
+   Errors: < 5 readable photos; < 50 % with GPS and no gcp_list.txt. Warnings: unreadable photos,
+   partial GPS, several cameras, altitude only from GPS (estimates), height varying > 30 %,
+   forward < 60 %, side < 45 %.
+2. Jobs: new `CHECKING` stage before upload; the report is stored on the job; failures stop the job
+   without contacting NodeODM. Injectable for tests.
+3. `GET /api/drone/samples/{name}/preflight`; CLI prints the report, `--skip-preflight` overrides.
+4. UI: photo-check card in job details and when a sample dataset is selected.
+
+### Verification
+Toledo (87 real photos, 3.8 s): all with GPS, ~120 m, GSD 5.2 cm, 2.8 ha, and a real finding: two
+cameras (DJI FC300X x39, FC350 x48) from two flights. Tests on generated JPEGs with real EXIF/GPS:
+lawnmower survey (spacing 20 m / lines 30 m recovered), no GPS fails and passes with GCPs, sparse
+survey warns, mixed cameras warn, a job without GPS fails before upload.
+
+### Status
+Complete.
+
+---
+
+## Entry 0094 — 2026-12-05 23:20 IST
+
+### Type
+VALIDATION + FIX — BUILDING EXTRACTION ON REAL ODM OUTPUT (Toledo)
+
+### Context
+First real ODM products with DSM/DTM (Toledo, 87 photos). The extractor found 28 "buildings": 6 real,
+22 trees. Causes: ODM's DSM is smoothed (fastrasterfilter window 51), so DSM roughness misses crowns;
+autumn leaves fail the excess-green test; ODM's openpointclass labelled most of the forest as
+building (class 6), so its classification cannot be trusted here.
+
+### Changes
+1. Point-cloud canopy test: height spread of non-ground points per 1 m cell (chunked LAZ reading);
+   spread > 0.5 m cannot seed a building, > 1.0 m cannot be grown into, detections with > 20 %
+   canopy cells are dropped; canopy share recorded per building and used in the confidence score.
+2. Orthophoto texture test: grey-level std over ~0.5 m after removing the ~2 m mean; textured pixels
+   cannot seed (> 12) or be grown into (> 24); detections with median > 14 are dropped.
+3. Pipeline passes ODM's point cloud to the extractor; stats report rejections.
+4. README: measured results, why, remaining misses, memory measurement, how to recover a run
+   without DEMs (`rerun-from odm_georeferencing`; `odm_dem` left no ground points -> killed).
+
+### Results (same products)
+28 detections (6 buildings) -> 19 (+ point cloud) -> 6, all buildings. Misses: bottom house split in
+two under trees; north house east wing. Tests reproduce the failure (smooth autumn tree) and check
+both new tests reject it. 234 tests pass.
+
+### Status
+Complete.
+
+---
+
+## Entry 0095 — 2026-12-05 23:35 IST
+
+### Type
+FIX — CITY SELECTION CRASH, SILENT PASS IN THE VALIDATION CONSOLE, UNDEFINED REFERENCES
+
+### Findings and fixes
+1. `App.jsx` read `selected` (undefined; the state is `selectedBuilding`) whenever the city changed:
+   choosing a city or a search result in another city blanked the whole app (ReferenceError,
+   introduced in a1bb457). Fixed.
+2. `oxlint` had no browser environment and no `no-undef`, so this class of bug passed lint. Enabled;
+   it found three more: `mock/api.js` offline fallbacks used removed globals (`bengaluruBuildings`
+   etc.; now `loadAllPilotBuildings()`), `App.jsx` called the nonexistent `setShowAtlas` (dead prop
+   removed), `WorkbenchCockpit` called the nonexistent `setDropdownOpen` in a hidden dead block
+   (removed).
+3. Validation console: without stored tier results every building showed T0–T4 PASS with nothing
+   run ("zero silent PASS" was violated by the console itself); a clicked finding got an invented
+   explain object (confidence 0.94, evidence EV-001, "spatial conflict"); examiner actions lived only
+   in React state under a hard-coded "EXAMINER-OFFICER-401". Now: the console runs
+   `POST /api/validation/run` and maps the real checks to T0–T2 (T3/T4 UNVERIFIABLE with the reason;
+   unreachable backend -> all UNVERIFIABLE); passed checks are listed; explain shows only recorded
+   fields; actions go to `POST /api/examiner/actions` (hash-chained audit log; override needs a
+   justification) and the trail comes from `GET /api/examiner/actions`.
+4. Detail panel: "● ISO 19152 Valid" was hard-coded green for every building. Now the real status
+   (a FAIL in stored tier results is never shown as VALID) and it opens the console, which was
+   reachable only from the conflict-workflow demo.
+
+### Verification
+Playwright: search -> select -> console -> accept a finding; the decision appears in
+`/api/examiner/actions` with its hash. De Rotterdam (no stored tiers) shows live checks, T2 FAIL
+from the validator, T3/T4 UNVERIFIABLE. `npm test` 10/10, `oxlint` clean with no-undef, build OK;
+backend tests pass.
+
+### Status
+Complete.
+
+---
+
+## Entry 0096 — 2026-12-05 23:45 IST
+
+### Type
+FEATURE — FAILURE DIAGNOSIS AND RETRY WITH A LIGHTER PROFILE
+
+### Context
+Two real runs on this machine died with "Not enough memory". A user whose hardware cannot finish a
+profile should be told so and be able to switch to one it can handle without uploading again.
+
+### Changes
+1. `diagnose_failure`: out of memory (ODM "Not enough memory", exit 137, "Killed") -> message and the
+   next lighter profile; worker offline; photos that could not be matched; preflight failure; other.
+   Stored as `job.failure`.
+2. `JobManager.retry` / `POST /api/drone/jobs/{id}/retry {profile?}`: new job on the same photos,
+   default one profile lighter after an out-of-memory failure; uploads are hard-linked (no extra
+   disk; survives deleting the original), samples re-linked; `retry_of` recorded.
+3. Studio: failed jobs show the diagnosis, "Retry with <lighter>" and a profile picker; error details
+   collapsed. Stage message says "ODM n%" so it is not confused with the overall progress bar.
+
+### Tests
+Out-of-memory job suggests the lighter profile, retry completes, hard link verified (same inode),
+retry survives deleting the original; retry rules; HTTP retry. Screenshot of a real running job
+(Toledo, standard profile) with its photo check.
+
+### Status
+Complete.
+
+---
+
+## Entry 0097 — 2026-12-05 23:55 IST
+
+### Type
+FIX — A DROPPED CONNECTION TO NODEODM FAILED AN HOUR-LONG JOB
+
+### Context
+End-to-end run through the jobs API (Toledo sample, standard profile): after 162 s the job failed
+with `RemoteDisconnected('Remote end closed connection without response')` on one status poll,
+while the ODM task kept running unwatched (confirmed via NodeODM: RUNNING, 24.75 %).
+
+### Changes
+1. Status polls: requests connection errors, timeouts and chunked-encoding errors are transient;
+   polling backs off (up to 60 s) and the job fails only after the worker has been unreachable for
+   `ULPIN_ODM_UNREACHABLE_S` (default 900 s), with a clear message (diagnosed as worker offline).
+   Log-tail fetch errors are ignored the same way.
+2. Product download: up to three attempts on transient errors.
+
+### Verification
+Tests: three dropped connections then success -> COMPLETED; worker gone past the limit -> FAILED
+"not reachable". Real: the stranded job was set back to PROCESSING and the API restarted on this
+code; it re-attached to the same ODM task (no re-upload) and continued from 25 %.
+
+### Status
+Complete.
+
+---
+
+## Entry 0098 — 2026-12-06 00:00 IST
+
+### Type
+DOCS — IMPLEMENTATION STATUS OF H1–H4
+
+### Change
+`docs/aiml.md` described H1 as a ResNet-34 U-Net + KPConv and H3 as a GNN; neither exists. Added an
+implementation-status table (what each subsystem does in code, what is not implemented, and the
+only evidence available) and corrected the summary in `docs/pipeline.md`. The target designs are
+kept as designs.
+
+### Status
+Complete.
+
+---
+
+## Entry 0099 — 2026-12-06 00:10 IST
+
+### Type
+PERFORMANCE — LOAD HEAVY UI ON DEMAND
+
+### Change
+The main bundle was 1 066 kB (280 kB gzip): three.js (landing Earth, interior view) and seven
+on-demand panels were imported up front. Now lazy: InteriorWalkthrough, ValidationConsole,
+ConflictWorkflowModal, VerticalStrataExplorer, OpenAPISandboxModal, CadastreExportModal,
+PhotogrammetryPage, and the landing ModelEarth (with an empty placeholder while it loads).
+Main bundle 356 kB (105 kB gzip); three.js is its own chunk.
+
+### Verification
+Build; Playwright: landing renders the Earth, the app launches, the studio opens; no page errors.
+
+### Status
+Complete.
+
+---
+
+## Entry 0100 — 2026-12-06 00:25 IST
+
+### Type
+FIX — VALIDATOR: UNDERGROUND ASSETS AND INVENTED FOOTPRINTS
+
+### Findings
+Running the topology validator over all 93 stored pilot records: 25 INVALID. Causes:
+1. Underground infrastructure (metro tunnels, subsea bores, utility corridors: ground = roof by
+   design) failed "roof must be above ground" and "zero volume" — the PS explicitly covers
+   underground infrastructure.
+2. Basement levels without an `is_underground` flag were treated as above-ground floors.
+3. Records without a footprint got an invented 30 m square, so ring, area and volume checks
+   "passed" on made-up geometry (e.g. Vishweshwariah Towers "1081.5 m²"). No stored record has a
+   footprint, so every T1 PASS for pilot buildings was of this kind.
+
+### Changes
+- Underground assets: vertical extent from their levels, which must be ordered and below ground;
+  volume over the actual levels; storey-height warnings do not apply; levels sharing exactly the
+  same depth band (twin bores) are REVIEW ("record separate footprints"), partial overlaps still fail.
+- Levels with a negative index are underground even without the flag; underground levels above
+  ground fail.
+- No footprint: ring, area and volume checks are SKIP (the console shows T1 UNVERIFIABLE).
+
+### Result on stored data
+25 INVALID -> 2 INVALID (genuine data errors, left unchanged for the data owners: BLR-BLD-00001
+basement 917–920.5 m above its 916 m ground; NLD-BLD-00001 floor 44 ends 0.5 m above the roof),
+12 REVIEW, 79 VALID. 246 tests pass.
+
+### Status
+Complete.
+
+---
+
+## Entry 0101 — 2026-12-06 00:50 IST
+
+### Type
+FIX — ROOT CAUSE OF THE DROPPED NODEODM CONNECTIONS; LIMITS FOR SHARED DEPLOYMENTS
+
+### Root cause (follow-up to 0097)
+The end-to-end job kept logging "Worker not answering (ConnectionError)" while NodeODM answered in
+3 ms. NodeODM (Node.js) closes idle keep-alive connections after ~5 s and jobs poll every 5 s, so a
+poll often reuses a connection the server has just closed: reproduced against the live worker, 4 of
+16 polls at 5 s intervals failed with RemoteDisconnected. `ODMClient`'s default session now retries
+idempotent GETs on a fresh connection (urllib3 Retry, GET only; uploads and commits are never
+retried): 0 of 16 failed. The resilience from 0097 stays as the second line of defence.
+
+### Limits
+`ULPIN_MAX_ACTIVE_JOBS` (default 3) and `ULPIN_MIN_FREE_DISK_GB` (default 5): new jobs are refused
+with a clear 400 when either is exceeded, and uploads stop if the disk runs low mid-upload, so a
+public deployment cannot be filled up. Documented in `.env.example` and the photogrammetry README.
+
+### Status
+Complete.
+
+---
+
+## Entry 0102 — 2026-12-06 01:05 IST
+
+### Type
+VALIDATION — FULL END-TO-END RUN THROUGH THE PRODUCT; SHAPE AND SURVEY-EDGE FILTERS
+
+### End-to-end run
+Toledo sample through the jobs API (what the studio uses), standard profile: preflight ->
+upload -> NodeODM (27 min processing) -> download -> extraction -> overlays (orthophoto PNG and
+the ODM 3D Tiles mesh) -> COMPLETED. The job survived an API restart (re-attached to its ODM task)
+and the keep-alive drops fixed in 0101.
+
+### Finding
+7 detections, 5 real (hall, three houses, the bottom house in two parts), 2 false positives: a
+thin jagged blob in bare trees at the forest edge (area / minimum rotated rectangle 0.27) and a
+sliver on the ragged survey edge. Real buildings measured 0.45–0.79 on that ratio over both runs.
+
+### Change
+`min_rectangularity` 0.35 and `max_edge_nodata` 0.2 (share of the 2 m ring around a blob that lies
+outside the reconstruction); stats report each rejection reason.
+
+### Result
+Earlier reconstruction: 6 detections, all buildings (unchanged). End-to-end reconstruction: 5, all
+buildings. Garage missed in the second run (partly under trees).
+
+### Status
+Complete.
+
+---
+
+## Entry 0103 — 2026-12-06 01:30 IST
+
+### Type
+DATA — REAL BUILDING OUTLINES FOR PILOT BUILDINGS; SYNTHETIC DATA NO LONGER LABELLED REAL
+
+### Findings
+1. `data/real/*_overture_footprints.geojson` were random axis-aligned rectangles generated by
+   `backend/ingestion/seed_phase0.py` (np.random) and labelled `data_provenance: REAL`, "Overture",
+   "ODbL"; `data/PROVENANCE_INDEX.json` repeated the claim. `bhuvan_dem_*.json` are metadata only
+   (no raster) but were labelled REAL.
+2. No pilot building had a footprint, so geometry validation could not run on any of them (see 0100).
+
+### Changes
+1. `scripts/fetch_pilot_footprints.py`: Overture Maps buildings around each pilot building; keeps the
+   outline that contains the point, else the nearest within 15 m, else nothing. Handles the
+   catalogue's rate limit (HTTP 429), per-query timeouts, and resumes. Result:
+   `data/real/pilot_footprints_overture.geojson`, 68 of 93 matched (31 contain, 37 nearest); the 25
+   others have no building at their point (mostly tunnels and other underground assets).
+2. `services/api/store.py` attaches them as `footprint` + `footprint_source` (Overture id, upstream
+   datasets, match, distance, attribution). The detail panel shows the source and the OSM credit.
+3. Relabelled: placeholder footprints SYNTHETIC (generator, files, index); DEM stubs METADATA_ONLY.
+   `docs/data.md` lists what is actually in `data/`; the hero-tower metadata (names, RERA ids) is
+   flagged as not re-verified.
+
+### Result
+Stored records with the validator: 84 VALID, 7 REVIEW, 2 INVALID (the two data errors from 0100);
+geometry checks now run on real outlines for 68 buildings.
+
+### Status
+Complete.
+
+## Entry 0104 — 2026-12-06 IST
+
+### Type
+FIX — UNVERIFIED RECORDS AND UNBACKED UI CLAIMS
+
+### Findings
+1. The four hero-tower records (names, RERA ids, unit counts) were labelled REAL. A web search found
+   no page confirming them; the official portals were not queried.
+2. The landing page claimed "authoritative" parcels, "< 0.05 m" precision and "100% watertight
+   solids"; nothing measures the last two, and the project must not claim legal authority.
+3. Cadastre exports labelled a building with no provenance as REAL.
+4. `DigitalTwinTelemetryCard` (hardcoded telemetry, AUTHORITATIVE badge) was unreachable.
+
+### Changes
+New ledger tag UNVERIFIED, applied to the hero records, their index entries and the seed generator;
+landing copy replaced with statements about what exists; export fallback is UNKNOWN; the API sandbox
+example allocates SYNTHETIC; the dead telemetry card is removed.
+
+### Not changed
+BLR-BLD-00001 (basement above ground) and NLD-BLD-00001 (floor 44 above roof) stay flagged INVALID:
+the correct values are not known. A ledger database created earlier keeps its old rows (append-only).
+
+### Status
+Complete.
+
+## Entry 0105 — 2026-12-06 IST
+
+### Request
+Restore the landing page design from before the Nov 21 restyle, which replaced it with a plain look.
+
+### Changes
+LandingPage.jsx restored from 1e3dd8f (PRODUCTION branch): Syne display type, starfield, white pill
+Launch button, round globe badge. Kept from later work: lazy-loaded globe, and the factual stats
+(UAV / ISO 19152 / 4 pilot cities) instead of "< 0.05 m" and "100% watertight". Added a phone layout
+(globe behind the text, stats wrap) and stopped the stat labels squeezing on mid-size screens.
+
+### Verification
+Screenshots at 1440x900, 1024x700 and 390x844; Launch enters the app; lint, 10 frontend tests and build pass.
+
+### Status
+Complete.
+
+## Entry 0106 — 2026-12-06 IST
+
+### Request
+Globe quality dropped compared with before the photogrammetry/quality work; restore it.
+
+### Root causes
+1. Google Photorealistic 3D Tiles never appeared. The "already loading" guard was a ref that outlived
+   the viewer: when the viewer was created a second time (React StrictMode in dev, or any remount),
+   the new viewer saw the old viewer's request in flight and skipped loading. The globe then showed
+   only the base imagery: blurry from orbit, flat in cities, with OSM boxes instead of the mesh.
+2. Auto-detection put every integrated GPU on Balanced (capped resolution, no MSAA/HDR). Before
+   the presets existed every device ran what is now High; Intel Arc (the maintainer's laptop),
+   Iris Xe and Radeon 680M/780M handle it.
+3. Locally the Cesium token was missing (it is now env-only), so ion terrain, imagery and Google
+   tiles were all off. Fixed by setting VITE_CESIUM_ION_TOKEN in frontend/.env (not committed).
+
+### Changes
+CesiumViewer: the loading guard is per viewer; the tileset ref is cleared when its viewer is
+destroyed. graphicsQuality: only older integrated GPUs (Intel HD/UHD, Vega iGPUs) default to
+Balanced; tests cover both groups.
+
+### Verification
+Same token, GPU-rendered Chromium on Intel Arc 140V: orbit and Bengaluru views match the original
+code (High, Google tileset streaming, 76 tiles selected in orbit). Lint, 11 frontend tests, build pass.
+
+### Status
+Complete.
+
+## Entry 0107 — 2026-12-09 IST
+
+### Request
+Drone photogrammetry studio: gray and white theme, and the same fonts as the rest of the site.
+
+### Changes
+studio.css overrides the theme variables on `.ps-page` only (the globe and other panels keep theirs):
+black / near-black surfaces, gray text, white accents instead of blue; Syne for headings and
+figures and Space Grotesk for the interface, as on the landing page. Primary buttons are white
+pills with black text, like the landing page's Launch button. Map footprints are white. Links are
+underlined, since they are no longer blue. Status colours: pink for done/OK (was green), blue for
+warnings (was amber), red for errors.
+
+### Verification
+Screenshots of New survey, Jobs & results (Toledo verify run) and Tools; lint, 11 frontend tests, build pass.
+
+### Status
+Complete.
+
+## Entry 0108 — 2026-12-09 IST
+
+### Request
+A simple switch between best quality and a faster, lower-quality option; best quality by default.
+
+### Measurements (Toledo, 87 x 20 MP photos, 8-core / 16 GB laptop)
+- Standard, battery + power-saver: 47.3 min (dense point cloud 27.5). Same settings plugged in earlier: 26.2 min.
+- Lite, battery + power-saver: 8.1 min. Photo map fine; 3 detections, 2 of them trees, houses missed.
+- High, plugged in + performance: 25.6 min, >= 4 GB free throughout. 5 detections, 4 real, fuller
+  outlines than Standard (central building almost whole, bottom house one piece); garage missed.
+
+### Changes
+- New Survey: "Best quality" (High, default) and "Fast preview" (Lite, marked lower quality, with
+  what it cannot do). All four tiers remain under "Show all quality tiers". The hardware advice no
+  longer switches the user's choice; it only notes when a tier may be too heavy.
+- profiles.py: DEFAULT_PROFILE = high; Lite described honestly; High memory model calibrated on the
+  run above (per image 0.12 -> 0.065 GB; 87 x 20 MP now estimates 12.4 GB, was ~20).
+
+### Verification
+Backend photogrammetry tests (93) pass; lint, 11 frontend tests and build pass; toggle checked in the
+browser against the restarted API (default = high).
+
+### Status
+Complete.
