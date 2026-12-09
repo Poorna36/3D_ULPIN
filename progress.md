@@ -3676,3 +3676,28 @@ Screenshots of New survey, Jobs & results (Toledo verify run) and Tools; lint, 1
 
 ### Status
 Complete.
+
+## Entry 0108 — 2026-12-09 IST
+
+### Request
+A simple switch between best quality and a faster, lower-quality option; best quality by default.
+
+### Measurements (Toledo, 87 x 20 MP photos, 8-core / 16 GB laptop)
+- Standard, battery + power-saver: 47.3 min (dense point cloud 27.5). Same settings plugged in earlier: 26.2 min.
+- Lite, battery + power-saver: 8.1 min. Photo map fine; 3 detections, 2 of them trees, houses missed.
+- High, plugged in + performance: 25.6 min, >= 4 GB free throughout. 5 detections, 4 real, fuller
+  outlines than Standard (central building almost whole, bottom house one piece); garage missed.
+
+### Changes
+- New Survey: "Best quality" (High, default) and "Fast preview" (Lite, marked lower quality, with
+  what it cannot do). All four tiers remain under "Show all quality tiers". The hardware advice no
+  longer switches the user's choice; it only notes when a tier may be too heavy.
+- profiles.py: DEFAULT_PROFILE = high; Lite described honestly; High memory model calibrated on the
+  run above (per image 0.12 -> 0.065 GB; 87 x 20 MP now estimates 12.4 GB, was ~20).
+
+### Verification
+Backend photogrammetry tests (93) pass; lint, 11 frontend tests and build pass; toggle checked in the
+browser against the restarted API (default = high).
+
+### Status
+Complete.
