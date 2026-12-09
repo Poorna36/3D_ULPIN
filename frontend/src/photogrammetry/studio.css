@@ -1,7 +1,7 @@
 /* Drone photogrammetry studio. Gray and white, in the landing page's type: Syne for headings
    and figures, Space Grotesk for the interface. Theme variables from index.css are overridden
-   here only, so the globe and other panels keep theirs. Status colours (green, amber, red)
-   stay: they carry meaning. */
+   here only, so the globe and other panels keep theirs. Status colours: pink = done / OK,
+   blue = warning, red = error. */
 
 .ps-page {
   --bg-deep:        #000000;
@@ -17,6 +17,8 @@
   --cyan-bright:    #ffffff;
   --cyan-dim:       rgba(255, 255, 255, 0.08);
   --grad-primary:   #ffffff;
+  --green:          #f472b6;      /* done / OK: pink */
+  --amber:          #60a5fa;      /* warning: blue */
   --font-display:   'Syne', 'Space Grotesk', system-ui, sans-serif;
   --font-ui:        'Space Grotesk', 'Inter', system-ui, sans-serif;
 
@@ -102,8 +104,8 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
   display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--r-pill);
   font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid currentColor;
 }
-.ps-chip-ok { color: var(--green); background: rgba(16, 185, 129, .1); }
-.ps-chip-warn { color: var(--amber); background: rgba(245, 158, 11, .1); }
+.ps-chip-ok { color: var(--green); background: rgba(244, 114, 182, .1); }
+.ps-chip-warn { color: var(--amber); background: rgba(96, 165, 250, .1); }
 .ps-chip-bad { color: var(--red); background: rgba(239, 68, 68, .1); }
 .ps-chip-muted { color: var(--text-dim); }
 .ps-chip-busy { color: var(--cyan); background: var(--cyan-dim); }
@@ -188,7 +190,7 @@ code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-bright)
 .ps-check input { accent-color: var(--cyan); }
 .ps-fp { fill: rgba(255, 255, 255, .22); stroke: #ffffff; cursor: pointer; vector-effect: non-scaling-stroke; }
 .ps-fp:hover { fill: rgba(255, 255, 255, .42); }
-.ps-fp-warn { fill: rgba(245, 158, 11, .25); stroke: var(--amber); }
+.ps-fp-warn { fill: rgba(96, 165, 250, .25); stroke: var(--amber); }
 .ps-fp-bad { fill: rgba(239, 68, 68, .25); stroke: var(--red); }
 .ps-fp-sel { fill: rgba(255, 255, 255, .55); stroke: #fff; stroke-width: 2.5; }
 .ps-scale { fill: var(--text-secondary); }

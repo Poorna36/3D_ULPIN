@@ -3668,7 +3668,8 @@ studio.css overrides the theme variables on `.ps-page` only (the globe and other
 black / near-black surfaces, gray text, white accents instead of blue; Syne for headings and
 figures and Space Grotesk for the interface, as on the landing page. Primary buttons are white
 pills with black text, like the landing page's Launch button. Map footprints are white. Links are
-underlined, since they are no longer blue. Status colours (green, amber, red) are kept.
+underlined, since they are no longer blue. Status colours: pink for done/OK (was green), blue for
+warnings (was amber), red for errors.
 
 ### Verification
 Screenshots of New survey, Jobs & results (Toledo verify run) and Tools; lint, 11 frontend tests, build pass.
