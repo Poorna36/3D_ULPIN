@@ -3975,3 +3975,35 @@ Step 4 of the approved plan: fix every finding of the audit (A1 to A16), each wi
 
 ### Status
 Complete. The documents in `docs/` are aligned in step 7.
+
+## Entry 0118 — 2026-12-24 IST
+
+### Request
+Step 5 of the approved plan: methods M1 to M5.
+
+### Changes
+- **M3, rooms to flats** (`delineation/{rooms,scores,grouping,units}.py`): boosted trees trained on real Swiss homes score
+  pairs of rooms; an integer program finds the best grouping without contradictions. Models in `models/units` (ONNX).
+- **M4, floor count as a range** (`reconstruction/floor_count.py`): trained and calibrated on New York; it can abstain.
+- **M5, signed Merkle checkpoints** (`identity/checkpoint.py`, command `python -m ulpin3d.identity.checkpoint`).
+- M1 and M2 were finished in step 4.
+- Experiments E5, E6 and E7 in `experiments/`, with split by site or city block and confidence intervals.
+
+### Results so far
+- E5 (117,143 New York test buildings): the range holds the true count in 95.8% (promised 95%). Up to 5 floors it
+  answers in 98% of cases; above that it nearly always abstains. "Height / 3 m" is exactly right in 35%.
+- E6 (Mumbai and Bengaluru, OpenStreetMap, PROXY): the New York promise of 95% drops to 84%. After adapting with local
+  buildings it holds again, but then almost every answer is "cannot tell".
+- E7, **trial on 400 of the test storeys only, no result file yet**: with labels and doors M3 recovers 83% of flats
+  exactly, the best simple rule 78%, the old H3 0.8%.
+
+### Error found by a test
+- M3 gave 98% confidence to eight rooms drawn without walls, labels or doors. Its confidence was measured only on plans
+  that show walls, so none is claimed for other plans now.
+
+### Open
+- The graph network for the High-end mode is written and was still training; it is not in this commit.
+- E7 on all test storeys. Entry point for the checkpoint command in pyproject.toml. Model cards. Then steps 6 and 7.
+
+### Status
+Partly complete.

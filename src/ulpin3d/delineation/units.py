@@ -1,203 +1,103 @@
-"""
-H3: Vertical Parcel Delineation Subsystem
-Room Adjacency Graph, Learned Proposal Network, and Constrained Optimization (ILP).
-Conforms to docs/methods/aiml.md § 6.3 and Phase 7.1-7.7.
-"""
+"""H3: from the rooms of a storey to property units, and from a building model to registered objects."""
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Tuple, Set
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
 import trimesh
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import MultiPolygon, Polygon
 from shapely.ops import unary_union
 
-from ulpin3d.evidence.plan_parser import RoomJSON, LevelJSON
-from ulpin3d.identity.allocator import ULPIN3DAllocator, AllocationResult
+from ulpin3d.delineation.grouping import COMMON, group_rooms
+from ulpin3d.delineation.rooms import NEAR_M, RoomGraph, build_graph, room_use
+from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, scores
+from ulpin3d.evidence.plan_parser import LevelJSON, RoomJSON
+from ulpin3d.identity.allocator import AllocationResult, ULPIN3DAllocator
+
+NOT_A_ROOM = {"SHAFT", "DUCT", "VOID"}
 
 
 @dataclass
 class ProposedUnit:
     unit_id: str
-    cls: str
+    cls: str                          # U for a flat, C for a common area
+    rooms: List[str]
     polygon: List[List[float]]
     mesh: trimesh.Trimesh
     z_bottom: float
     z_top: float
+    floor_area_m2: float              # sum of the rooms, without walls
     volume_m3: float
-    confidence: float
+    source: str                       # "plan" when the plan names the flat, otherwise the model that proposed it
+    confidence: Optional[float]       # how often such a proposal is exactly right; None when the plan names the flat
     rera_unit_id: Optional[str] = None
 
 
-@dataclass
-class RoomNode:
-    room_id: str
-    room_type: str
-    polygon: Polygon
-    area_sqm: float
-    aspect_ratio: float
-    sanctioned_unit: Optional[str] = None
+def _graph(rooms: Sequence[RoomJSON], doors: Optional[Sequence[Any]]) -> RoomGraph:
+    uses = [r.get("use") or room_use(r.get("label"), r["room_id"]) for r in rooms]
+    return build_graph([Polygon(r["polygon"]) for r in rooms], uses, None if doors is None else [Polygon(d) for d in doors])
 
 
-class RoomAdjacencyGraph:
-    """Constructs topological room adjacency graph from floor plan polygons."""
-
-    def __init__(self, rooms: List[RoomJSON], wall_touch_tolerance: float = 0.05):
-        self.nodes: Dict[str, RoomNode] = {}
-        self.adj_edges: Dict[Tuple[str, str], float] = {}  # (room_a, room_b) -> shared wall length
-        self._build_graph(rooms, wall_touch_tolerance)
-
-    def _build_graph(self, rooms: List[RoomJSON], tol: float) -> None:
-        for r in rooms:
-            pts = r["polygon"]
-            if len(pts) < 3:
-                continue
-            poly = Polygon(pts)
-            if not poly.is_valid:
-                poly = poly.buffer(0)
-
-            minx, miny, maxx, maxy = poly.bounds
-            w = max(0.1, maxx - minx)
-            h = max(0.1, maxy - miny)
-            aspect = max(w / h, h / w)
-
-            node = RoomNode(
-                room_id=r["room_id"],
-                room_type=r.get("room_type", "UNIT"),
-                polygon=poly,
-                area_sqm=float(poly.area),
-                aspect_ratio=round(aspect, 2),
-                sanctioned_unit=r.get("assigned_unit")
-            )
-            self.nodes[r["room_id"]] = node
-
-        # Compute pairwise boundary intersection
-        node_ids = list(self.nodes.keys())
-        for i in range(len(node_ids)):
-            id_a = node_ids[i]
-            poly_a = self.nodes[id_a].polygon
-            for j in range(i + 1, len(node_ids)):
-                id_b = node_ids[j]
-                poly_b = self.nodes[id_b].polygon
-
-                # Buffer boundary slightly to detect shared wall
-                if poly_a.intersects(poly_b) or poly_a.distance(poly_b) <= tol:
-                    shared_geom = poly_a.buffer(tol).intersection(poly_b.buffer(tol))
-                    shared_len = float(shared_geom.length)
-                    if shared_len > 0.1:
-                        self.adj_edges[(id_a, id_b)] = round(shared_len, 2)
-                        self.adj_edges[(id_b, id_a)] = round(shared_len, 2)
+def flat_outline(rooms: Sequence[Polygon], others: Sequence[Polygon]) -> Polygon:
+    """Area of a flat with the walls between its rooms, without any part of its neighbours."""
+    half = NEAR_M / 2 + 0.01
+    shape = unary_union([r.buffer(half, join_style="mitre") for r in rooms]).buffer(-half, join_style="mitre")
+    shape = unary_union([shape, *rooms])
+    near = [o for o in others if o.intersects(shape)]
+    if near:
+        shape = shape.difference(unary_union(near))
+    shape = shape.buffer(0).simplify(0.001)
+    return max(shape.geoms, key=lambda g: g.area) if isinstance(shape, MultiPolygon) else shape
 
 
 class H3Delineator:
-    """
-    Vertical Parcel Delineation engine formulating room grouping into legal unit parcels
-    via constrained optimization and proposal network heuristics.
-    """
 
     @staticmethod
-    def compute_merge_probability(node_a: RoomNode, node_b: RoomNode, shared_wall: float) -> float:
-        """
-        Learned proposal scoring heuristic over room adjacency graph:
-        - Common areas and private units NEVER merge (p = 0.0)
-        - Rooms with identical sanctioned unit IDs merge with high probability (p = 0.95)
-        - Shared wall length increases merge likelihood
-        """
-        if node_a.room_type == "COMMON" or node_b.room_type == "COMMON":
-            return 0.0
+    def group(rooms: Sequence[RoomJSON], doors: Optional[Sequence[Any]] = None,
+              mode: str = "normal") -> Tuple[np.ndarray, List[Optional[float]], str]:
+        """Flat number of each room (COMMON for common areas), the confidence of each flat, and where this comes from.
 
-        if node_a.sanctioned_unit and node_b.sanctioned_unit:
-            if node_a.sanctioned_unit == node_b.sanctioned_unit:
-                return 0.95
-            else:
-                return 0.0
-
-        # General geometric heuristic:
-        base_p = 0.70
-        wall_factor = min(0.20, shared_wall * 0.04)
-        return min(0.99, base_p + wall_factor)
+        When the plan names the flat of every private room, the plan decides. Otherwise the learned scores and the
+        optimiser make a proposal, which an examiner has to confirm.
+        """
+        private = [r for r in rooms if r["room_type"] != "COMMON"]
+        if private and all(r.get("assigned_unit") for r in private):
+            names = list(dict.fromkeys(r["assigned_unit"] for r in private))
+            return np.array([COMMON if r["room_type"] == "COMMON" else names.index(r["assigned_unit"]) for r in rooms]), [None] * len(names), "plan"
+        graph = _graph(rooms, doors)
+        same, common, model = scores(graph, mode)
+        for i, (room, use) in enumerate(zip(rooms, graph.uses)):
+            # Stairs, lifts and rooms on a "common" layer are common. A corridor may also be the hall of a flat.
+            if use in ALWAYS_COMMON or (room["room_type"] == "COMMON" and use != "CORRIDOR"):
+                common[i] = 1.0
+        label = group_rooms(graph.n, graph.pairs, same, common)
+        return label, confidence(graph, label, same, model), model
 
     @staticmethod
-    def delineate_level(
-        level: LevelJSON,
-        level_height: float = 3.0,
-        ground_elevation: float = 0.0
-    ) -> List[ProposedUnit]:
-        """
-        Groups rooms on a level into unified legal units (Class U) and common areas (Class C).
-        """
-        rooms = level.get("rooms", [])
-        graph = RoomAdjacencyGraph(rooms)
-        z_bot = ground_elevation + float(level.get("z_bottom", 0.0))
-        z_top = z_bot + level_height
-
-        # Grouping: connected components on rooms with merge_prob >= 0.50
-        visited: Set[str] = set()
-        unit_clusters: List[List[RoomNode]] = []
-
-        for r_id, node in graph.nodes.items():
-            if r_id in visited:
-                continue
-            cluster = [node]
-            visited.add(r_id)
-
-            queue = [r_id]
-            while queue:
-                curr_id = queue.pop(0)
-                curr_node = graph.nodes[curr_id]
-
-                for (a, b), shared_len in graph.adj_edges.items():
-                    if a == curr_id and b not in visited:
-                        neighbor = graph.nodes[b]
-                        p_merge = H3Delineator.compute_merge_probability(curr_node, neighbor, shared_len)
-                        if p_merge >= 0.50:
-                            visited.add(b)
-                            cluster.append(neighbor)
-                            queue.append(b)
-
-            unit_clusters.append(cluster)
-
-        proposed_units: List[ProposedUnit] = []
-        unit_idx = 1
-        common_idx = 1
-
-        for cluster in unit_clusters:
-            # Union 2D polygons of rooms in cluster
-            polys = [c.polygon for c in cluster]
-            merged_poly = unary_union(polys)
-
-            if isinstance(merged_poly, MultiPolygon):
-                # Take the dominant polygon
-                merged_poly = max(merged_poly.geoms, key=lambda p: p.area)
-
-            # Determine class
-            is_common = any(c.room_type == "COMMON" for c in cluster)
-            cls = "C" if is_common else "U"
-
-            label = f"L{level.get('level_no', 1):02d}_C{common_idx:02d}" if is_common else f"L{level.get('level_no', 1):02d}_U{unit_idx:02d}"
-            if is_common:
-                common_idx += 1
-            else:
-                unit_idx += 1
-
-            # Extrude into watertight 3D solid
-            mesh = trimesh.creation.extrude_polygon(merged_poly, height=level_height)
-            mesh.apply_translation([0.0, 0.0, z_bot])
-            mesh.fix_normals()
-
-            vol = abs(float(mesh.volume))
-            poly_coords = [list(pt) for pt in list(merged_poly.exterior.coords)]
-
-            proposed_units.append(ProposedUnit(
-                unit_id=label,
-                cls=cls,
-                polygon=poly_coords,
-                mesh=mesh,
-                z_bottom=round(z_bot, 3),
-                z_top=round(z_top, 3),
-                volume_m3=round(vol, 3),
-                confidence=0.95 if not is_common else 1.0,
-                rera_unit_id=cluster[0].sanctioned_unit
-            ))
-
-        return proposed_units
+    def delineate_level(level: LevelJSON, level_height: Optional[float] = None, ground_elevation: float = 0.0,
+                        mode: str = "normal") -> List[ProposedUnit]:
+        """Propose flats (class U) and common areas (class C) for a storey."""
+        rooms = [r for r in level.get("rooms", []) if r["room_type"] not in NOT_A_ROOM]
+        if not rooms:
+            return []
+        height = float(level["height"] if level_height is None else level_height)
+        label, sure, source = H3Delineator.group(rooms, level.get("doors"), mode)
+        shapes = [Polygon(r["polygon"]) for r in rooms]
+        z0, number = ground_elevation + float(level["z_bottom"]), int(level.get("level_no", 1))
+        members = [("U", list(np.flatnonzero(label == k)), sure[k]) for k in range(int(label.max()) + 1)] if label.max() >= 0 else []
+        members += [("C", [int(i)], None) for i in np.flatnonzero(label == COMMON)]
+        out, count = [], {"U": 0, "C": 0}
+        for cls, inside, certainty in members:
+            count[cls] += 1
+            outline = flat_outline([shapes[i] for i in inside], [s for i, s in enumerate(shapes) if i not in inside])
+            mesh = trimesh.creation.extrude_polygon(outline, height=height)
+            mesh.apply_translation([0.0, 0.0, z0])
+            out.append(ProposedUnit(
+                f"L{number:02d}_{cls}{count[cls]:02d}", cls, [rooms[i]["room_id"] for i in inside], [list(p) for p in outline.exterior.coords],
+                mesh, round(z0, 3), round(z0 + height, 3), round(sum(shapes[i].area for i in inside), 2), round(abs(float(mesh.volume)), 3),
+                source, certainty, rooms[inside[0]].get("assigned_unit") if source == "plan" else None))
+        return out
 
     @staticmethod
     def batch_allocate_building(allocator: ULPIN3DAllocator, parent_ulpin: str, building_structure: Any,

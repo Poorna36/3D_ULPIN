@@ -124,6 +124,19 @@ def test_a05_extra_floors_are_named():
     assert sum(f.predicate == "T3_EXTRA_LEVEL" and f.status == "FAIL" for f in findings) == 2
 
 
+def test_a06_no_confidence_is_claimed_without_evidence():
+    """Eight equal rooms without labels, walls or doors: the old code called them one flat with 95% confidence."""
+    def room(i):
+        x, y = 5 * (i % 4), 5 * (i // 4)
+        return {"room_id": f"r{i}", "room_type": "UNIT", "area_sqm": 25.0, "assigned_unit": None,
+                "polygon": [[x, y], [x + 5, y], [x + 5, y + 5], [x, y + 5], [x, y]]}
+    level = {"level_no": 1, "level_name": "x", "z_bottom": 0.0, "height": 3.0, "rooms": [room(i) for i in range(8)]}
+    units = H3Delineator.delineate_level(level)
+    assert {(u.source, u.confidence) for u in units} == {("trees", None)}
+    named = H3Delineator.delineate_level(level | {"rooms": [r | {"assigned_unit": f"F{i // 4}"} for i, r in enumerate(level["rooms"])]})
+    assert [(u.source, u.confidence, len(u.rooms)) for u in named] == [("plan", None, 4)] * 2
+
+
 # ---------------------------------------------------------------- identity
 def test_a08_the_key_depends_on_shape_and_place_only():
     a = box()

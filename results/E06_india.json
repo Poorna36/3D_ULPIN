@@ -1,0 +1,81 @@
+{
+ "experiment": "E06_india",
+ "question": "Does the floor count learned in New York hold in India?",
+ "data_label": "PROXY",
+ "data": "Mumbai and Bengaluru buildings with height and floor count in OpenStreetMap (ODbL)",
+ "buildings": {
+  "with both values": 494,
+  "plausible": 374
+ },
+ "median_storey_m": 3.41,
+ "promised_coverage": 0.95,
+ "repeats": 300,
+ "exact_shortcuts": {
+  "height / 3 m": 0.6952,
+  "height / 3.5 m": 0.6818
+ },
+ "results": {
+  "New York as it is": {
+   "local_buildings": 0,
+   "range_holds_truth": 0.8422,
+   "ci95": [
+    0.8018,
+    0.8757
+   ],
+   "answers": 0.1845,
+   "exact": 0.6898,
+   "right_when_answering": 0.4058
+  },
+  "adapted with 20 local buildings": {
+   "local_buildings": 20,
+   "range_holds_truth": 1.0,
+   "spread_5_95": [
+    1.0,
+    1.0
+   ],
+   "answers": 0.0,
+   "exact": 0.6897,
+   "right_when_answering": null
+  },
+  "adapted with 50 local buildings": {
+   "local_buildings": 50,
+   "range_holds_truth": 0.9964,
+   "spread_5_95": [
+    0.9599,
+    1.0
+   ],
+   "answers": 0.0331,
+   "exact": 0.6925,
+   "right_when_answering": 0.9432
+  },
+  "adapted with 100 local buildings": {
+   "local_buildings": 100,
+   "range_holds_truth": 0.9982,
+   "spread_5_95": [
+    1.0,
+    1.0
+   ],
+   "answers": 0.0161,
+   "exact": 0.6964,
+   "right_when_answering": 0.9439
+  },
+  "adapted with 200 local buildings": {
+   "local_buildings": 200,
+   "range_holds_truth": 0.9991,
+   "spread_5_95": [
+    1.0,
+    1.0
+   ],
+   "answers": 0.0087,
+   "exact": 0.6925,
+   "right_when_answering": 0.943
+  }
+ },
+ "environment": {
+  "date": "2026-12-24",
+  "commit": "4b1f515+changes",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

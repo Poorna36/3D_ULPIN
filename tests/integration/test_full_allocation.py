@@ -8,7 +8,10 @@ from ulpin3d.identity.grammar import verify_check_symbol
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.allocator import ULPIN3DAllocator
 from ulpin3d.simulation.building_gen import generate_mz1_hero_tower
-from ulpin3d.delineation.units import H3Delineator, RoomAdjacencyGraph
+from shapely.geometry import Polygon
+
+from ulpin3d.delineation.rooms import build_graph
+from ulpin3d.delineation.units import H3Delineator
 
 
 def test_room_adjacency_and_delineation():
@@ -24,10 +27,10 @@ def test_room_adjacency_and_delineation():
         {"room_id": "CORRIDOR", "room_type": "COMMON", "polygon": [(0, 5), (12, 5), (12, 7), (0, 7)], "area_sqm": 24.0, "assigned_unit": None}
     ]
 
-    graph = RoomAdjacencyGraph(rooms)
-    assert len(graph.nodes) == 4
+    graph = build_graph([Polygon(r["polygon"]) for r in rooms], ["UNKNOWN"] * 4)
+    assert graph.n == 4
     # Check shared wall detected between Living and Bed
-    assert ("R1_LIVING", "R1_BED") in graph.adj_edges
+    assert [0, 1] in graph.pairs.tolist()
 
     level_data = {
         "level_no": 1,
