@@ -1,0 +1,298 @@
+% Draft. Every measured number is a command from numbers.tex, which scripts/check_claims.py --paper writes from results/.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,array,booktabs,tikz,cite,url}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{figures/}}
+\input{numbers}
+\newcommand{\pass}{\textsc{pass}}
+\newcommand{\fail}{\textsc{fail}}
+\newcommand{\unver}{\textsc{unverifiable}}
+
+\begin{document}
+\title{What Can a Survey Prove? Identifying and Checking Vertical Property Units Under Measurement Error}
+\author{\IEEEauthorblockN{The 3D ULPIN Team}\IEEEauthorblockA{Author names and affiliations to be added}}
+\maketitle
+
+\begin{abstract}
+India numbers its land parcels, but not the flats, floors and tunnels above and below them. Systems that check such units against an approved plan
+usually compare a measurement with a fixed limit and answer yes or no. We present an open prototype that first asks what the survey is able to prove.
+(1)~Every check ends in pass, fail or \emph{unverifiable}, and reports the smallest violation that this survey could have proved. In simulated surveys,
+buildings that just keep a limit are accused in at most \oursAccusedTwo{} of cases, against up to \fixedAccusedFifty{} with fixed limits. (2)~A key computed from
+the geometry of a unit survives \keyFive{} of new surveys with an error of 5\,cm and notices \keySeesHalf{} of walls moved by 50\,cm. (3)~A graph network and an integer
+program group the rooms of a plan into flats. They recover \flatsBoth{} of \flatsTest{} real Swiss flats exactly; the best simple rule recovers \simpleBoth{}. We also report
+what did not work: a floor-count model keeps its promise of 95\% in New York but only \indiaHolds{} in two Indian cities, and a photo model almost seven times larger does not find
+buildings measurably better. No Indian building with known truth was available to us. Code, models and result files are public.
+\end{abstract}
+
+\begin{IEEEkeywords}
+3D cadastre, land administration, measurement uncertainty, conformity assessment, floor plans, graph neural networks, India
+\end{IEEEkeywords}
+
+\section{Introduction}
+A flat is property in three dimensions, but land records are flat. India's Unique Land Parcel Identification Number (ULPIN) has 14 digits and is computed from the
+coordinates of a parcel's corners~\cite{dolr_concept}. The Survey of India writes that it ``applies to both horizontal and vertical properties''~\cite{gupta2023}; we found
+no published method for units inside a building. At the same time the programme NAKSHA has begun to survey towns with drones~\cite{satyarthi2026}, so what stands on a parcel
+can now be measured, and compared with what was approved.
+
+Two tasks follow: giving each unit an identity, and checking it. Both start from measurements, and measurements have errors. Suppose a survey places a wall 2.90\,m from the
+boundary where 3.00\,m are required. Whether this proves a violation depends on how exact the survey is. In the work on 3D cadastre that we found, tolerances protect against rounding in the
+computer~\cite{thompson2011} or equal one standard deviation of the survey~\cite{stoter2005}, and the answer is yes or no. Both mistakes are costly. A wrong accusation can lead to
+an order to demolish a home; a missed violation can leave an unsafe storey standing.
+
+This paper makes four contributions.
+\begin{itemize}
+\item \textbf{One decision rule for all measured checks (M1)}: overlap, storey heights, outline, setback and area. It follows the probability of conformity used in
+metrology~\cite{jcgm106}, may answer \unver{}, and reports the smallest violation the survey could have proved. Geodesy knows this number as the minimal detectable
+bias~\cite{proszynski2015}; we found no earlier work that reports it for property rules.
+\item \textbf{A natural key that a new survey can reproduce (M2).} We apply the code-offset construction of Dodis et al.~\cite{dodis2008} to walls and measure how often the key survives.
+\item \textbf{A method that groups rooms into flats (M3)}, scored on real homes. A recent review names this step as an open problem~\cite{gautam2026}.
+\item \textbf{An open prototype} with every data source, result file and negative result.
+\end{itemize}
+
+We do not claim that proposing 3D identifiers for India is new, nor that decisions based on probability are. Our identifiers are proposals and not official ULPINs.
+
+\section{Related Work}
+\textbf{Validation of 3D parcels.} Thompson and van Oosterom give axioms for valid 3D parcels~\cite{thompson2011}, Karki et al.\ rules for digital lodgement~\cite{karki2013}, and Ledoux a
+validator for solids~\cite{ledoux2018}. Asghari et al.\ argue that checks belong in every step~\cite{asghari2021}; Vi\v{s}njevac et al.\ order quality management by phase~\cite{visnjevac2024}. We found no
+undecided outcome in these works. Meliana and Hajji test the buildingSMART standard IDS on a condominium in Morocco~\cite{meliana2026}. Sums of shares and overlaps cannot be expressed in it, and a rule
+passes when there is nothing to check, which they call a vacuous pass. The first version of our own system had the same fault.
+
+\textbf{Decisions under uncertainty.} JCGM~106 defines the probability of conformity~\cite{jcgm106}, and ILAC-G8 describes decision rules with more than two outcomes~\cite{ilacg8}. The closest work to ours is
+that of Subashini et al.~\cite{subashini2026}, who propose the probability that the area of a flat deviates by more than a legal limit, with an inconclusive outcome. They state that their numbers are
+not experimental. We add the smallest provable violation, use one rule for all checks, and measure the result.
+
+\textbf{Plan against reality.} Acar finds unauthorised buildings in a drone survey by comparing roof outlines, widened by a fixed 50\,cm, with the base map~\cite{acar2026}. Koeva et al.\ detect indoor changes
+between two scans~\cite{koeva2019}. Tasnim et al.\ classify setback violations in street photos with at most 65.4\% accuracy~\cite{tasnim2026}.
+
+\textbf{Keys from geometry.} The Unique Building Identifier combines the grid cell of the centroid with the extents of the outline; two buildings match when their boxes overlap
+enough~\cite{wang2019ubid,ubid_spec}. The public project STRATA hashes unit geometry rounded to 10\,cm~\cite{strata}.
+
+\textbf{Flats from rooms.} Networks classify the use of rooms~\cite{paudel2021,ziaee2025}, and data on whole storeys exists~\cite{swissdwellings,msd2024}. Van Engelenburg et al.\ obtain flats by cutting
+the room graph at entrances that the data already marks~\cite{vanengelenburg2025}. A review of 2026 found no study that separates the individual apartments of a plan, and suggests graph partitioning as
+future work~\cite{gautam2026}. That is what we do.
+
+\textbf{Counting floors.} Roy et al.\ predict the number of floors of Dutch homes with 94.5\% accuracy up to five floors and 52.3\% above~\cite{roy2022}. Conformal methods give ranges with a promised coverage;
+calibration in one region need not hold in another~\cite{lou2024geocp,lou2026geocrc}.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=4mm and 3.6mm,
+  box/.style={draw=black!45, rounded corners=1.5pt, align=center, minimum height=9.5mm, inner xsep=4pt, inner ysep=2pt, fill=white},
+  key/.style={box, draw=blue!60!black, line width=0.9pt, fill=blue!5}, line/.style={-{Stealth[length=1.8mm]}, black!65, line width=0.6pt}]
+\node[box] (a) {Intake\\[-1pt]\scriptsize source, label};
+\node[box, right=of a] (b) {Coordinates\\[-1pt]\scriptsize zone, height, error};
+\node[box, above right=-3.4mm and 3.6mm of b] (c) {Expected model\\[-1pt]\scriptsize plans, IFC};
+\node[box, below right=-3.4mm and 3.6mm of b] (d) {Observed model\\[-1pt]\scriptsize drone, LiDAR, scan};
+\path (c.east) -- (d.east) coordinate[midway] (m);
+\node[box, right=3.6mm of m] (e) {Align\\[-1pt]\scriptsize one offset};
+\node[key, right=of e] (f) {Units\\[-1pt]\scriptsize rooms to flats};
+\node[key, right=of f] (g) {Identity\\[-1pt]\scriptsize ID, natural key};
+\node[key, right=of g] (h) {Checks T0--T4\\[-1pt]\scriptsize decision rule};
+\node[box, right=of h] (i) {Examiner\\[-1pt]\scriptsize decides the rest};
+\node[box, right=of i] (j) {Registry\\[-1pt]\scriptsize log, export};
+\draw[line] (a) -- (b); \draw[line] (b.east) -- (c.west); \draw[line] (b.east) -- (d.west); \draw[line] (c.east) -- (e.west); \draw[line] (d.east) -- (e.west);
+\draw[line] (e) -- (f); \draw[line] (f) -- (g); \draw[line] (g) -- (h); \draw[line] (h) -- (i); \draw[line] (i) -- (j);
+\end{tikzpicture}}
+\caption{Workflow. The three steps in blue are the methods of this paper. Models only make proposals; rules decide, and an examiner handles everything that is not a clear pass.}
+\label{fig:workflow}
+\end{figure*}
+
+\section{System}
+Fig.~\ref{fig:workflow} shows the workflow. Three rules hold everywhere: a check that did not run is \unver{}, never a pass; a measurement whose error is unknown can never end in a pass; and no
+output of a model reaches the registry without a person.
+
+\textbf{Four names.} Each object has a permanent ID made of parcel number, building, class, running number and an ISO~7064 check character; a natural key computed from its geometry; the grid cells it touches; and a random public ID. The
+official 2D number changes whenever a parcel is divided~\cite{dolr_concept}. Separating the permanent name from the key keeps both advantages: the name never changes, and the key can be recomputed by anyone. The public ID
+follows a suggestion of the same paper, which wants the parcel number kept from the public because it reveals the place. The check
+character finds every single wrong character and \typoCaught{} of swapped neighbours.
+
+\textbf{Five tiers of checks} are listed in Table~\ref{tab:checks}. Exact data, such as two plans, is compared directly. Everything measured goes through the decision rule of Section~\ref{sec:rule}.
+
+\begin{table}[t]
+\caption{Checks. Those marked * use the decision rule}
+\label{tab:checks}
+\centering\footnotesize
+\begin{tabular}{@{}lp{0.80\columnwidth}@{}}
+\toprule
+T0 & Source label, coordinate system, height reference, hash chain \\
+T1 & Closed solid, positive volume, one piece, no face through another \\
+T2 & No overlap with neighbours*, inside the parent*, no unowned space, storey order* \\
+T3 & Storey heights*, building height*, missing or extra levels*, outline*, setbacks* \\
+T4 & Shares sum to 100\%, shares follow from private areas, carpet area*, legal basis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methods}
+\subsection{A decision rule that knows its limits}\label{sec:rule}
+Let $y$ be the measured value of a quantity whose true value $X$ must not exceed $T$, and $u$ the standard uncertainty of $y$. With no preference for any true value beforehand, the rule is met with
+probability
+\begin{equation}
+p = P(X \le T \mid y) = \Phi\!\left(\frac{T-y}{u}\right). \label{eq:p}
+\end{equation}
+The result is \pass{} if $p \ge 0.95$, \fail{} if $1-p \ge 0.95$, and \unver{} otherwise. If $u$ is unknown, the result is always \unver{}.
+
+For a two-sided limit $|X| \le T$, a pass needs $P(|X| \le T) \ge 0.95$, but a violation has to be proven \emph{on one side}. Otherwise a hopeless survey would prove violations, because the probability of lying inside a
+narrow band is small whenever $u$ is large.
+
+\textbf{Smallest provable violation.} With each result we report
+\begin{equation}
+\delta = (z_{0.95} + z_{0.90})\,u \approx 2.93\,u , \label{eq:delta}
+\end{equation}
+the size of a violation that this survey would find with 90\% certainty while accusing at most 5\% of buildings that keep the limit. For an open case we also report the uncertainty with which the same measured value would settle it. The examiner
+therefore does not read ``cannot tell'', but ``this survey could only prove 15\,cm; an error of 6\,cm would settle the question''.
+
+\textbf{Shared errors.} The error of a position has two parts: one for each wall or floor, and one that shifts the whole survey. The second cancels between objects of the same survey and
+does not shrink with more points. A wall that two flats of one survey share cannot overlap itself.
+
+\textbf{Many checks at once.} A building has many storeys, walls and neighbours. For checks of one kind the 5\% are divided by their number, so that a correct building is not accused somewhere by chance.
+
+\subsection{A natural key that survives a new survey}\label{sec:key}
+Hashing coordinates gives a name that everyone can compute, but two surveys never agree exactly, and a hash changes with the smallest difference. Rounding does not help enough: a corner close to the edge of a grid cell
+falls into the next one.
+
+At registration we take the outline and the two heights of the unit in map coordinates. Details smaller than a limit $d$ are removed; $d$, between 5 and 50\,cm, is chosen in the middle of the widest range in which the number of corners does not change. For each
+corner $c_i$ we store the offset $o_i = c_i \bmod s$ inside its cell of size $s=50$\,cm, and hash the class, map zone, $d$, all $o_i$ and the cell numbers $\lfloor c_i/s \rfloor$.
+
+For a new survey with corners $c'_i$ we remove details with the stored $d$, walk around the outline to find which corner is which, and compute the cells as
+$\mathrm{round}((c'_i - o_i)/s)$. Each corner lands in its old cell as long as it moved by less than $s/2$ along each axis, however many corners there are. The hash is then the same. This is a secure sketch~\cite{dodis2008} without the secrecy: the
+offsets do not say in which cells the corners are. A key fails when the survey finds another number of corners; the system then compares the volumes and reports a drift.
+
+\subsection{From rooms to flats}\label{sec:flats}
+Plans show rooms, but property needs flats. We treat a storey as a graph. Rooms closer than 60\,cm are linked, and each link knows the thickness of the wall, the length of the shared boundary and the doors in it. In our
+data the median wall is \wallBetween{}\,cm thick between flats and \wallInside{}\,cm inside a flat.
+
+A graph network with five rounds of message passing and \networkSize{} parameters gives each link the probability $p_{ij}$ that both rooms belong to one flat, and each room the probability $q_i$ that it is a common area. In training, room labels and doors
+are hidden at random, so that one network serves all kinds of plans.
+
+Such scores contradict each other: $A$ belongs to $B$ and $B$ to $C$, but $A$ not to $C$. We therefore solve a correlation clustering problem~\cite{bansal2004}. With $x_{ij}=1$ if rooms $i$ and $j$ share a flat and $k_i=1$ if room $i$ is common,
+\begin{align}
+\max_{x,k\in\{0,1\}} \;& \sum_{(i,j)} x_{ij} \log\frac{p_{ij}}{1-p_{ij}} + \sum_i k_i \log\frac{q_i}{1-q_i} \label{eq:ilp}\\
+\text{s.t. } & x_{ij} + k_i \le 1, \quad x_{ij} + k_j \le 1, \nonumber\\
+& \textstyle\sum_{e \in P} x_e - x_{ij} \le |P| - 1 \nonumber
+\end{align}
+for every pair $(i,j)$ and every path $P$ from $i$ to $j$. Path constraints are added only when a solution breaks them. A small logistic model, fitted on other homes, turns each proposal into the probability that it is exactly right. For plans without wall thickness this was never
+measured, so no probability is given.
+
+\subsection{Supporting parts}
+These combine known methods. \emph{Floor counts from outside} come from boosted trees on height and footprint, with conformal calibration~\cite{angelopoulos2024}: the answer is a range that should hold the true count in 95\% of cases, or no answer
+when more than two counts remain. \emph{Buildings in drone surveys} are found where the surface stands at least 2.5\,m above the ground and a published photo network~\cite{flairhub} sees a building; what only the heights show is kept and
+marked as disputed. \emph{Signed checkpoints} of the log~\cite{crosby2009,rfc6962} let anyone detect an administrator who rewrites old entries together with their hash chain.
+
+\section{Experiments}
+\subsection{Data and protocol}
+Table~\ref{tab:data} lists the data. Parts for training, validation and test are split by site or city block with a fixed hash, so that neighbours never fall into different parts. Settings were chosen on data that is not in the test. Intervals are 95\%
+intervals; for flats, floors in New York and buildings they come from a bootstrap over whole sites, city blocks or squares.
+
+\begin{table}[t]
+\caption{Test data}
+\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.44\columnwidth}>{\raggedright\arraybackslash}p{0.25\columnwidth}@{}}
+\toprule
+Question & Data & Size \\
+\midrule
+Decision rule & Simulated surveys of buildings with a known violation & \ruleRepeats{} per case \\
+Natural key & Real Swiss flat outlines~\cite{swissdwellings}, simulated surveys & \keyFlats{} flats \\
+Rooms to flats & Swiss Dwellings~\cite{swissdwellings}, unseen sites & \flatsTest{} flats, \sitesTest{} sites \\
+Floors, NYC & City footprints and tax lots & \floorTest{} buildings \\
+Floors, India & OpenStreetMap, Mumbai and Bengaluru, entered by volunteers & \indiaBuildings{} buildings \\
+Buildings & Dutch heights, photos and building register & \blocks{} blocks, \squares{} squares \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Decision rule}
+We simulate four violations (two flats overlap, wall too close to the boundary, wall outside the plan, storey too high) of different sizes and compare three rules: ours, a fixed limit (the measured value counts as true), and a tolerance of two standard errors.
+Fig.~\ref{fig:rule} shows the result. With fixed limits, a building whose true value lies on the limit is accused in \fixedAccusedTwo{} to \fixedAccusedFifty{} of surveys, because the largest of several measured deviations counts. The two-sigma tolerance accuses rarely, but rewards bad
+surveys: with an error of 50\,cm it passes \sigmaPassedFifty{} of the violations on average. Our rule accuses wrongly in \oursAccusedTen{} to \oursAccusedTwo{} of surveys and passes at most \oursPassedFifty{} of the violations on average.
+
+\begin{figure*}[t]
+\centering\includegraphics{decision_rule.pdf}
+\caption{Three rules on simulated surveys. Left: worst case over four checks and all true values that keep the limit. Right: average over all violations of 5\,cm to 2\,m.}
+\label{fig:rule}
+\end{figure*}
+
+\textbf{The price} is that many cases stay open. With an error of 5\,cm, a storey too many in a building of twelve is found in \storeyFive{} of surveys, but a correct building is never confirmed as a whole either: it stays \unver{} in
+\correctOpenFive{} of surveys. With an error of 1\,m, the additional storey itself is found in only \storeyMetre{}.
+
+\textbf{What a survey can prove.} Equation~\eqref{eq:delta} gives \provableTwo{}\,cm for an error of 2\,cm, \provableFive{}\,cm for 5\,cm and \provableTen{}\,cm for 10\,cm. For the published height error of a global satellite dataset in Asia, 5.9\,m~\cite{zhu2025gba}, it gives \provableAsia{}\,m: such data
+cannot show an illegal storey. In 20\,000 simulated surveys, violations of the predicted size were found in \provableFound{} of cases with \provableAlarms{} false alarms (error of 5\,cm). Fig.~\ref{fig:calibration} (left) shows that the stated probabilities are right.
+
+\subsection{Natural key}
+Each of \keyFlats{} real outlines is turned at random, registered, and measured again with errors of 1 to 10\,cm. We compare our key with corners rounded to 10\,cm (as in~\cite{strata}), with plain 50\,cm cells, with one common shift per axis (our previous version), and with centre and extents in
+3\,m cells, which is our transfer of the idea of~\cite{wang2019ubid} to equality of keys; the original is matched by overlap.
+
+Fig.~\ref{fig:key} shows both sides of the problem. Our key survives \keyTwo{} of surveys with an error of 2\,cm and \keyFive{} with 5\,cm; at 10\,cm this falls to \keyTen{}. Rounding survives in \keyRoundTwo{} and \keyRoundFive{}. Up to 5\,cm, centre and extents survive as often as our key, and at 10\,cm more often (\keyBoxTen{}),
+but they notice only \keyBoxSeesHalf{} of walls moved by 50\,cm, against \keySeesHalf{}. When a surveyed flat is searched among \keyRegistered{} registered ones, the right one is found in \keyFoundTwo{} (2\,cm) and \keyFoundFive{} (5\,cm) of cases and nothing is found otherwise; a wrong flat was never returned.
+
+\begin{figure*}[t]
+\centering\includegraphics{natural_key.pdf}
+\caption{Natural keys on \keyFlats{} real flat outlines. A good key stays high on the left (survives a survey) and rises early on the right (notices a real change).}
+\label{fig:key}
+\end{figure*}
+
+\subsection{Rooms to flats}
+A flat counts only if exactly its rooms are found. Table~\ref{tab:flats} shows four kinds of plans, from full information to bare room shapes. The network with the optimiser recovers \flatsBoth{} of flats when the plan shows labels and doors, and still \flatsShapes{} from shapes alone. The optimiser is worth \gainLeast{} to \gainMost{} points over
+cutting weak links. Boosted trees that score each pair of rooms alone are clearly weaker, which suggests that the context of the whole storey matters. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth, a little too high for weak proposals. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside
+the test set.
+
+\begin{table}[t]
+\caption{Flats recovered exactly, by what the plan shows}
+\label{tab:flats}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Labels+doors & Labels & Doors & Shapes \\
+\midrule
+Best simple rule & \simpleBoth & \simpleLabels & \simpleDoors & \simpleShapes \\
+Trees + optimiser & \treesBoth & \treesLabels & \treesDoors & \treesShapes \\
+Network, weak links cut & \networkBoth & \networkLabels & \networkDoors & \networkShapes \\
+\textbf{Network + optimiser} & \textbf{\flatsBoth} & \textbf{\flatsLabels} & \textbf{\flatsDoors} & \textbf{\flatsShapes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics{calibration.pdf}
+\caption{Claimed against true shares, for the decision rule (left) and for proposed flats (right). Dashed: perfect agreement.}
+\label{fig:calibration}
+\end{figure}
+
+\subsection{Where the evidence is weak}
+\textbf{Floor counts.} In New York the range holds the true count for \floorHolds{} of \floorTest{} buildings. The usual shortcut, height divided by 3\,m, is exactly right for \floorByThree{}. The promise holds only on average: for 6 to 10 floors it is \floorMidHolds{}. In Mumbai and Bengaluru it breaks: \indiaHolds{} instead of
+95\%. Calibrating with 50 local buildings restores it (\indiaLocalHolds{}), but then the model answers in only \indiaLocalAnswers{} of cases. Height alone is not enough evidence in these cities.
+
+\textbf{Buildings in photos.} On \squares{} Dutch squares, heights alone reach an overlap (IoU) of \iouHeights{} with the official register, and \iouSmall{} together with the small photo network. A network almost seven times larger reaches \iouLarge{}: a difference of \largeGain{} points, with an interval from \largeGainLow{} to
+\largeGainHigh{}. Of the buildings that only the heights showed, \disputedRight{} were real, which is why the system keeps them.
+
+\subsection{System}
+With one million registered objects on a laptop, looking up an ID takes \msResolve{}\,ms, registering a unit \msRegister{}\,ms and running all checks \msChecks{}\,ms (medians). Five synthetic buildings with \exportObjects{} objects were exported to CityJSON and IFC. The outside validator val3dity~\cite{ledoux2018} accepted all
+\exportSolids{} solids, and the same natural key was computed from the IFC file for \exportSameKey{} of \exportObjects{} objects.
+
+\section{Discussion}
+\textbf{``Cannot tell'' is a result.} A registry that must answer yes or no hides how good its evidence is. The smallest provable violation turns this into a number that can be planned with. An office that wants to prove violations of 30\,cm knows from~\eqref{eq:delta} that the checked value needs a standard uncertainty of about 10\,cm, before it pays for a
+flight.
+
+\textbf{Limits.} None of our methods was measured on an Indian building with known truth; we found no open data that has both an approved plan and a survey. Swiss plans may differ from Indian ones in walls, shafts and corridors. Simulated surveys have normally distributed errors and one common shift; real ones also have gross
+errors. Nearly all limits in the prototype are our own choice, and an authority would have to set them. The legal mapping of object classes needs a lawyer. The high-end mode of the prototype has not been run on the graphics card it is made for.
+
+\textbf{Responsibility.} The probability in~\eqref{eq:p} speaks about a rule and a survey, not about guilt, and nobody should act on it without a visit and a hearing. Homes without an approved plan, as in informal settlements, get \unver{} everywhere. That must never be read as illegal. IDs, keys and plans
+reveal where and how people live, so only the public ID should ever be published.
+
+\section{Conclusion}
+Vertical property can be identified and checked with open tools today, if the system says how much its evidence is worth. A rule from metrology, a stored offset for each corner and an optimiser over a graph network each solve one part, and each was measured against simpler methods. What is missing is not another model. It is one Indian building
+with an approved plan, a drone survey and an indoor scan, open to all.
+
+\section*{Acknowledgment}
+\emph{To be completed by the authors: data providers, funding, and the use of AI tools as the publisher requires.}
+
+\section*{Availability}
+Code, models, experiments and result files: \url{https://github.com/piyushshukla11/3D_ULPIN}, branch \texttt{backtobasics}. Literature log, legal sources and an audit of the first version: branch \texttt{research}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
