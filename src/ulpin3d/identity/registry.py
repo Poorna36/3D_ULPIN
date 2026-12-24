@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional, Sequence
 
-from ulpin3d.identity.grammar import CROCKFORD_BASE32
+from ulpin3d.identity.grammar import CROCKFORD_BASE32, new_public_id
 from ulpin3d.identity.placement import degrees, geographic_box
 
 GENESIS_HASH = "0" * 64
@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS objects (
     data_provenance TEXT NOT NULL CHECK(data_provenance IN (
         'REAL', 'PROXY', 'SYNTHETIC', 'REAL-FOREIGN', 'REAL-OWN')),
     legal_basis_status TEXT DEFAULT 'ASSUMED',
-    jurisdiction TEXT DEFAULT 'IN_MH');
+    jurisdiction TEXT DEFAULT 'IN_MH',
+    public_id TEXT);
 CREATE TABLE IF NOT EXISTS binding_versions (
     version_id INTEGER PRIMARY KEY AUTOINCREMENT,
     rid TEXT NOT NULL REFERENCES objects(rid),
@@ -101,6 +102,7 @@ CREATE TABLE IF NOT EXISTS legacy_index (
     created_at TEXT NOT NULL,
     PRIMARY KEY (id_system, legacy_value));
 CREATE INDEX IF NOT EXISTS idx_objects_building ON objects(ulpin14, bld_seq, cls);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_objects_public ON objects(public_id);
 CREATE INDEX IF NOT EXISTS idx_observations_rid ON observations(rid);
 CREATE INDEX IF NOT EXISTS idx_audit_rid ON audit_log(rid);
 CREATE INDEX IF NOT EXISTS idx_audit_finding ON audit_log(finding_id);
@@ -165,7 +167,14 @@ class RegistryStore:
                 conn.execute("ALTER TABLE binding_versions ADD COLUMN nk_json TEXT DEFAULT '{}'")
                 conn.execute("ALTER TABLE binding_versions ADD COLUMN hash_version INTEGER DEFAULT 1")
                 conn.execute("ALTER TABLE binding_versions ADD COLUMN private_area_sqm REAL")
+            columns = [c["name"] for c in conn.execute("PRAGMA table_info(objects)")]
+            if columns and "public_id" not in columns:
+                conn.execute("ALTER TABLE objects ADD COLUMN public_id TEXT")
             conn.executescript(SCHEMA)
+            nameless = conn.execute("SELECT rid, issuer_node_id FROM objects WHERE public_id IS NULL").fetchall()
+            if nameless:
+                with self.transaction():
+                    conn.executemany("UPDATE objects SET public_id = ? WHERE rid = ?", [(new_public_id(r["issuer_node_id"]), r["rid"]) for r in nameless])
             if old:  # boxes without a map anchor were stored in metres next to boxes in degrees
                 conn.execute("DELETE FROM spatial_index WHERE version_id IN (SELECT version_id FROM binding_versions "
                              "WHERE json_extract(geometry_json, '$.origin') IS NULL)")
@@ -227,13 +236,16 @@ class RegistryStore:
     def insert_object(self, rid: str, cls: str, ulpin14: str, bld_seq: str, seq: str, issuer_node_id: str,
                       data_provenance: str, parent_rid: Optional[str] = None, status: str = "ALLOCATED",
                       legal_basis_status: str = "ASSUMED", spans: Optional[List[str]] = None,
-                      jurisdiction: str = "IN_MH") -> None:
+                      jurisdiction: str = "IN_MH") -> str:
+        """Returns the public ID of the new object."""
+        public_id = new_public_id(issuer_node_id)
         with self.transaction() as conn:
             conn.execute("INSERT INTO objects (rid, cls, ulpin14, bld_seq, seq, parent_rid, issuer_node_id, birth_ts, "
-                         "status, data_provenance, legal_basis_status, jurisdiction) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                         "status, data_provenance, legal_basis_status, jurisdiction, public_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                          (rid, cls, ulpin14, bld_seq, seq, parent_rid, issuer_node_id, _now(), status, data_provenance,
-                          legal_basis_status, jurisdiction))
+                          legal_basis_status, jurisdiction, public_id))
             conn.executemany("INSERT INTO spans (rid, spanned_ulpin) VALUES (?, ?)", [(rid, s) for s in spans or []])
+        return public_id
 
     def append_binding_version(self, rid: str, nk_digest: str, nk_locator: str, sa_cover: Sequence[str],
                                geometry_json: str, plan_version: str, evidence_class: str,
@@ -317,6 +329,13 @@ class RegistryStore:
         with self._connection() as conn:
             return [dict(r) for r in conn.execute("SELECT id_system, legacy_value FROM legacy_index WHERE rid = ?", (rid,))]
 
+    def by_public_id(self, public_id: str) -> Optional[Dict[str, Any]]:
+        """What anybody may know about an object: nothing that leads to the place, the people or the shape."""
+        with self._connection() as conn:
+            r = conn.execute("SELECT public_id, cls, status, issuer_node_id, birth_ts, data_provenance FROM objects WHERE public_id = ?",
+                             (public_id,)).fetchone()
+        return dict(r) if r else None
+
     def resolve_rid(self, rid: str, include_geometry: bool = False) -> Optional[Dict[str, Any]]:
         """Current state of an object, or None."""
         with self._connection() as conn:
@@ -326,7 +345,7 @@ class RegistryStore:
             version = conn.execute("SELECT * FROM binding_versions WHERE rid = ? ORDER BY version_num DESC LIMIT 1",
                                    (rid,)).fetchone()
             spans = [r["spanned_ulpin"] for r in conn.execute("SELECT spanned_ulpin FROM spans WHERE rid = ?", (rid,))]
-        out = {"rid": rid, "cls": obj["cls"], "status": obj["status"], "parent_rid": obj["parent_rid"],
+        out = {"rid": rid, "public_id": obj["public_id"], "cls": obj["cls"], "status": obj["status"], "parent_rid": obj["parent_rid"],
                "parent_ulpin": obj["ulpin14"], "current_parcel_ulpin": obj["ulpin14"], "bld_seq": obj["bld_seq"],
                "issuer_node_id": obj["issuer_node_id"], "birth_ts": obj["birth_ts"],
                "data_provenance": obj["data_provenance"], "legal_basis_status": obj["legal_basis_status"],

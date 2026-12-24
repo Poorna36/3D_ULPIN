@@ -87,6 +87,7 @@ class AllocateRequest(BaseModel):
 
 class AllocateResponse(BaseModel):
     rid: str
+    public_id: str = Field(..., description="The name to show in public. It says nothing about the parcel or the place")
     nk_digest: str
     nk_locator: str
     ict_result: ICTResultType
@@ -105,8 +106,19 @@ class LegacyId(BaseModel):
     legacy_value: str
 
 
+class PublicResponse(BaseModel):
+    public_id: str
+    kind: str
+    status: str
+    issued_by: str
+    issued_on: str
+    data_provenance: str
+    note: str = "A proposed ID, not an official ULPIN. It says nothing about ownership."
+
+
 class ResolveResponse(BaseModel):
     rid: str
+    public_id: Optional[str] = None
     cls: str
     status: str
     parent_rid: Optional[str] = None

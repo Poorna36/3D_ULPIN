@@ -1,6 +1,8 @@
 """
 Grammar and check character of the prototype 3D identifier (docs/specification/identifiers.md).
 """
+import re
+import secrets
 from dataclasses import dataclass
 from typing import Set
 
@@ -159,3 +161,23 @@ def parse_rid(rid: str) -> RIDComponents:
         chk=chk,
         raw=rid
     )
+
+
+# ------------------------------------------------------------------ public ID
+_PUBLIC_ID = re.compile(rf"[A-Z]{{2}}-[{CROCKFORD_BASE32}]{{10}}-[0-9A-Z]")
+
+
+def new_public_id(state: str) -> str:
+    """A name that may be shown to anybody: the state, ten random characters and a check character.
+
+    The ID contains the number of the parcel, which the Department of Land Resources computes from its coordinates and
+    wants kept from the public. Its concept paper suggests a random number with the code of the state instead.
+    """
+    code = state.upper() if re.fullmatch(r"[A-Za-z]{2}", state or "") else "XX"
+    number = "".join(secrets.choice(CROCKFORD_BASE32) for _ in range(10))
+    return f"{code}-{number}-{compute_check_symbol(code + number)}"
+
+
+def is_public_id(text: str) -> bool:
+    """Well formed and with the right check character. Says nothing about whether it was ever issued."""
+    return bool(_PUBLIC_ID.fullmatch(text)) and compute_check_symbol(text[:-1]) == text[-1]

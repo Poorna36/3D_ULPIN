@@ -13,7 +13,7 @@ import trimesh
 
 from ulpin3d.solids import SolidError, overlap
 
-SAME = 0.90         # shared part of the volume from which two shapes count as the same (E2 tests this choice)
+SAME = 0.90         # shared part of the volume from which two shapes count as the same (our own choice)
 PART = 0.60         # below this share, a shape is only a part of the other one
 APART = 0.05        # below this overlap the shapes have nothing to do with each other
 

@@ -42,6 +42,7 @@ class AllocationResult:
     binding_record_hash: str
     version: int
     interior_point: tuple
+    public_id: str
 
 
 class ULPIN3DAllocator:
@@ -100,14 +101,15 @@ class ULPIN3DAllocator:
             same_object = ict.decision == ICTDecision.CONTINUE and existing_rid is not None
             if same_object:
                 rid = existing_rid
+                public_id = self.store.resolve_rid(rid)["public_id"]
             else:
                 registered = self.find_registered(mesh, cls, ulpin14, bld_seq, geo_anchor)
                 if registered:
                     raise AlreadyRegistered(registered)
                 seq = self.store.next_sequence(ulpin14, bld_seq, cls)
                 rid = format_rid(ulpin14, bld_seq, cls, seq)
-                self.store.insert_object(rid, cls, ulpin14, bld_seq, seq, issuer_node_id, data_provenance, parent_rid,
-                                         "ALLOCATED", legal_basis_status, spans, jurisdiction)
+                public_id = self.store.insert_object(rid, cls, ulpin14, bld_seq, seq, issuer_node_id, data_provenance, parent_rid,
+                                                     "ALLOCATED", legal_basis_status, spans, jurisdiction)
                 if existing_rid:
                     self.store.insert_lineage_edge(existing_rid, rid, EDGE.get(ict.decision, "SUPERSEDES"))
             if legacy_system and legacy_value:
@@ -118,10 +120,10 @@ class ULPIN3DAllocator:
                 nk_parameters=nk.parameters())
             self.store.append_audit_log(rid, "REVISE" if same_object else "ALLOCATE", f"NODE_{issuer_node_id}", {
                 "ict_decision": ict.decision.value, "reason": ict.details["reason"], "nk_digest": nk.digest,
-                "version_num": version.version_num, "version_hash": version.this_hash})
+                "version_num": version.version_num, "version_hash": version.this_hash, "public_id": public_id})
 
         return AllocationResult(rid, nk.digest, nk.locator, cover, ict.decision.value, version.this_hash,
-                                version.version_num, nk.interior_point)
+                                version.version_num, nk.interior_point, public_id)
 
 
 def _geometry(mesh: trimesh.Trimesh, geo_anchor: Optional[Sequence[float]], height_reference: str = "UNKNOWN") -> Dict[str, Any]:

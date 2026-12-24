@@ -27,7 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from ulpin3d.api.schemas import (
-    AllocateRequest, AllocateResponse,
+    AllocateRequest, AllocateResponse, PublicResponse,
     ResolveResponse, CurrentNK, LegacyId, StatutoryAnchorModel,
     VerifyRequest, VerifyResponse, ObserveRequest, ObserveResponse,
     LineageResponse, VersionRecord, LineageEdge,
@@ -37,13 +37,14 @@ from ulpin3d.api.schemas import (
 from ulpin3d.compute.models import PHOTO_MODELS
 from ulpin3d.compute.modes import MODES, detect_hardware, resolve, why_not_high
 from ulpin3d.evidence.sigma_propagation import PositionError
+from ulpin3d.identity.grammar import is_public_id
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.ict import ict_evaluate
 from ulpin3d.identity.allocator import AlreadyRegistered, ULPIN3DAllocator
 from ulpin3d.identity.natural_key import VERSION, compute_nk
 from ulpin3d.identity.placement import placed_mesh
 from ulpin3d.rights.cityjson import export_record
-from ulpin3d.rights.export import ExportBuilding, to_cityjson, to_ifc, to_ladm
+from ulpin3d.rights.export import CLASS_NAME, ExportBuilding, to_cityjson, to_ifc, to_ladm
 from ulpin3d.rights.rrr_model import RRRStore
 from ulpin3d.rights.statutes import get_statutory_anchor
 from ulpin3d.solids import SolidError, to_solid
@@ -262,7 +263,7 @@ def health_check():
         "version": __version__,
         "cadastral_registry": "active",
         "endpoints": [
-            "/allocate", "/resolve/{rid}", "/verify", "/lineage/{rid}",
+            "/allocate", "/resolve/{rid}", "/public/{public_id}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/observe/{rid}",
             "/export/{ulpin14}/{building_seq}", "/api/compute",
             "/api/drone/surveys", "/api/drone/process",
@@ -377,7 +378,7 @@ def allocate_rid(req: AllocateRequest):
         raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
-    return AllocateResponse(rid=res.rid, nk_digest=res.nk_digest, nk_locator=res.nk_locator, ict_result=res.ict_result,
+    return AllocateResponse(rid=res.rid, public_id=res.public_id, nk_digest=res.nk_digest, nk_locator=res.nk_locator, ict_result=res.ict_result,
                             binding_record_hash=res.binding_record_hash, version=res.version)
 
 
@@ -400,13 +401,26 @@ def resolve_rid(
     rec = _registered(rid)
     anchor = get_statutory_anchor(rec["cls"], rec["jurisdiction"])
     return ResolveResponse(
-        rid=rec["rid"], cls=rec["cls"], status=rec["status"], parent_rid=rec["parent_rid"], parent_ulpin=rec["parent_ulpin"],
+        rid=rec["rid"], public_id=rec["public_id"], cls=rec["cls"], status=rec["status"], parent_rid=rec["parent_rid"], parent_ulpin=rec["parent_ulpin"],
         current_nk=CurrentNK(**rec["current_nk"]), current_parcel_ulpin=rec["current_parcel_ulpin"],
         data_provenance=rec["data_provenance"], legal_basis_status=rec["legal_basis_status"],
         jurisdiction=rec["jurisdiction"], statutory_anchor=StatutoryAnchorModel(**anchor.to_dict()),
         sanctioned_carpet_area_sqm=rec.get("sanctioned_carpet_area_sqm"),
         legacy_ids=[LegacyId(**item) for item in rec["legacy_ids"]], spans=rec["spans"],
         geometry=rec.get("geometry") if include_geometry else None, issuer_node_id=rec["issuer_node_id"])
+
+
+@app.get("/public/{public_id}", response_model=PublicResponse, summary="What anybody may know about an object")
+def public_record(public_id: str):
+    """Looks up a public ID. The answer never contains the parcel, the building, the place, the shape or any right."""
+    public_id = public_id.strip().upper()
+    if not is_public_id(public_id):
+        raise HTTPException(status_code=422, detail="This is not a public ID. The check character does not fit, so there is probably a typing error.")
+    r = get_registry_store().by_public_id(public_id)
+    if r is None:
+        raise HTTPException(status_code=404, detail="No object has this public ID")
+    return PublicResponse(public_id=public_id, kind=CLASS_NAME[r["cls"]], status=r["status"], issued_by=r["issuer_node_id"],
+                          issued_on=r["birth_ts"][:10], data_provenance=r["data_provenance"])
 
 
 @app.post("/verify", response_model=VerifyResponse, summary="Is this geometry the registered object?")
