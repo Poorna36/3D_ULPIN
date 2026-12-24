@@ -55,7 +55,7 @@ class Hardware:
     cpu_cores: int
     memory_gb: float
     gpus: Tuple[Gpu, ...] = ()
-    runtimes: Tuple[str, ...] = ("cpu",)   # what the installed ONNX Runtime can use: cuda, openvino, cpu
+    runtimes: Tuple[str, ...] = ("cpu",)   # devices that really run a model here, see compute/models.py
 
     @property
     def nvidia(self) -> Optional[Gpu]:
@@ -137,13 +137,8 @@ def _memory_gb() -> float:
 
 
 def _runtimes() -> Tuple[str, ...]:
-    from ulpin3d.compute.models import LOCAL_PROVIDERS
-    try:
-        import onnxruntime
-        have = onnxruntime.get_available_providers()
-    except ImportError:
-        return ()
-    return tuple(name for name, provider in LOCAL_PROVIDERS.items() if provider in have)
+    from ulpin3d.compute.models import LOCAL_PROVIDERS, works
+    return tuple(name for name in LOCAL_PROVIDERS if works(name))
 
 
 @lru_cache(maxsize=1)
@@ -156,7 +151,7 @@ def detect_hardware() -> Hardware:
 class Choice:
     """The mode that is used, where the wish came from, and why."""
     mode: str                 # normal or high
-    device: str               # cuda, openvino or cpu
+    device: str               # cuda, intel-gpu, openvino or cpu
     requested: str            # auto, normal or high
     source: str               # job, environment or automatic
     reason: str
@@ -180,7 +175,7 @@ def why_not_high(hardware: Hardware) -> str:
     if (card.memory_gb or 0) < MIN_GPU_GB:
         return f"the {card.name} has {card.memory_gb:g} GB of memory, {MIN_GPU_GB:.0f} GB are needed"
     if "cuda" not in hardware.runtimes:
-        return f"the {card.name} is there, but ONNX Runtime was installed without NVIDIA support (make setup-nvidia)"
+        return f"the {card.name} is there, but ONNX Runtime cannot use it: NVIDIA support or its driver is missing (make setup-nvidia)"
     return ""
 
 
@@ -195,7 +190,7 @@ def resolve(requested: Optional[str] = None, hardware: Optional[Hardware] = None
     if wish not in CHOICES:
         raise ValueError(f"unknown compute mode {wish!r}; choose one of {', '.join(CHOICES)}")
     obstacle = why_not_high(hardware)
-    normal_device = next((r for r in ("openvino", "cpu") if r in hardware.runtimes), "cpu")
+    normal_device = next((r for r in ("intel-gpu", "openvino") if r in hardware.runtimes), "cpu")
     gpus = [asdict(g) for g in hardware.gpus]
     if wish == "normal":
         return Choice("normal", normal_device, wish, source, "Normal was chosen.", gpus=gpus)

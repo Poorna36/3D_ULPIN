@@ -14,6 +14,7 @@ MACHINES = {
     "no card": Hardware("Linux", 4, 8.0, (), ("cpu",)),
     "Intel laptop": Hardware("Linux", 8, 16.0, (Gpu("Arc Graphics 140V", "Intel"),), ("cpu",)),
     "Intel with OpenVINO": Hardware("Linux", 8, 16.0, (Gpu("Arc Graphics 140V", "Intel"),), ("openvino", "cpu")),
+    "Intel with driver": Hardware("Linux", 8, 16.0, (Gpu("Arc Graphics 140V", "Intel"),), ("intel-gpu", "openvino", "cpu")),
     "AMD desktop": Hardware("Windows", 16, 32.0, (Gpu("Radeon RX 7900", "AMD"),), ("cpu",)),
     "small NVIDIA": Hardware("Linux", 8, 16.0, (Gpu("GTX 1650", "NVIDIA", 4.0),), ("cuda", "cpu")),
     "NVIDIA without runtime": Hardware("Linux", 8, 16.0, (RTX,), ("cpu",)),
@@ -32,14 +33,14 @@ def test_every_machine_gets_a_mode_it_can_run(machine, wish):
     c = resolve(wish, MACHINES[machine])
     able = machine == "large NVIDIA"
     assert c.mode == ("high" if able and wish != "normal" else "normal")
-    assert c.device == ("cuda" if c.mode == "high" else "openvino" if "OpenVINO" in machine else "cpu")
+    assert c.device == ("cuda" if c.mode == "high" else {"Intel with OpenVINO": "openvino", "Intel with driver": "intel-gpu"}.get(machine, "cpu"))
     assert (c.warning == "High-end GPU not found, running Normal.") == (wish == "high" and not able)     # never silent
     assert c.reason
 
 
 def test_reasons_name_the_obstacle():
     assert "4 GB of memory, 8 GB are needed" in resolve("high", MACHINES["small NVIDIA"]).reason
-    assert "without NVIDIA support" in resolve("high", MACHINES["NVIDIA without runtime"]).reason
+    assert "ONNX Runtime cannot use it" in resolve("high", MACHINES["NVIDIA without runtime"]).reason
     assert MIN_GPU_GB == 8
 
 
@@ -63,8 +64,26 @@ def test_rules_never_look_at_the_mode():
 
 
 def test_no_provider_leaves_the_machine():
-    assert set(models.LOCAL_PROVIDERS.values()) == {"CUDAExecutionProvider", "OpenVINOExecutionProvider", "CPUExecutionProvider"}
-    assert models.providers("cpu") == ["CPUExecutionProvider"]
+    assert {name for name, _ in models.LOCAL_PROVIDERS.values()} == {"CUDAExecutionProvider", "OpenVINOExecutionProvider", "CPUExecutionProvider"}
+    assert models.providers("cpu") == [("CPUExecutionProvider", {})]
+
+
+def test_a_device_counts_only_when_it_really_runs(monkeypatch):
+    """ONNX Runtime falls back to the processor with nothing but a warning. That must not be recorded as the wanted device."""
+    import onnxruntime
+
+    class Session:
+        def __init__(self, *args, **kwargs): pass
+        def get_providers(self): return ["CPUExecutionProvider"]
+    monkeypatch.setattr(onnxruntime, "get_available_providers", lambda: ["CUDAExecutionProvider", "CPUExecutionProvider"])
+    monkeypatch.setattr(onnxruntime, "InferenceSession", Session)
+    models._session.cache_clear(), models.works.cache_clear()
+    try:
+        assert modes._runtimes() == ("cpu",)
+        with pytest.raises(RuntimeError, match="does not start"):
+            models.run(models.MODELS / "units" / "network.onnx", {}, device="cuda")
+    finally:
+        models._session.cache_clear(), models.works.cache_clear()
 
 
 def test_models_are_pinned_to_a_revision_and_a_hash():

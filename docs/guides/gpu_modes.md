@@ -41,7 +41,11 @@ ulpin3d-models fetch flair-large      High-end
 ```
 
 The three builds of ONNX Runtime cannot be installed side by side, so each command removes the others. AMD cards run on the
-processor for now. Intel graphics need the driver `intel-compute-runtime`; without it OpenVINO uses the processor.
+processor for now. Intel graphics need the driver `intel-compute-runtime`. Without it OpenVINO uses the processor, which is still
+about 30% faster than the plain runtime, with the same results.
+
+A device counts only after it has really run a model. ONNX Runtime itself would continue on the processor with nothing but a
+warning.
 
 Without the photo model, buildings are found from their heights alone, and the result says so. `ULPIN_PHOTO_MODEL=off` switches it off.
 

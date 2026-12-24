@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
@@ -13,8 +13,12 @@ from ulpin3d.paths import ROOT
 
 MODELS = ROOT / "models"
 # Only providers that compute on this machine. Some builds also offer a cloud provider, which must never be used.
-LOCAL_PROVIDERS = {"cuda": "CUDAExecutionProvider", "openvino": "OpenVINOExecutionProvider", "cpu": "CPUExecutionProvider"}
-
+LOCAL_PROVIDERS: Dict[str, Tuple[str, Dict[str, str]]] = {
+    "cuda": ("CUDAExecutionProvider", {}),
+    "intel-gpu": ("OpenVINOExecutionProvider", {"device_type": "GPU"}),
+    "openvino": ("OpenVINOExecutionProvider", {"device_type": "CPU"}),       # the processor, about a third faster than "cpu"
+    "cpu": ("CPUExecutionProvider", {}),
+}
 IGN = "https://huggingface.co/IGNF/{0}/resolve/{1}/{0}.safetensors"
 
 
@@ -51,16 +55,13 @@ PHOTO_MODELS: Dict[str, PhotoModel] = {m.name: m for m in (
 )}
 
 
-def providers(device: str) -> List[Any]:
-    """Provider for a device, with the CPU behind it for operations the device does not know."""
+def providers(device: str) -> List[Tuple[str, Dict[str, str]]]:
+    """Provider for a device, with the processor behind it for operations the device does not know."""
     import onnxruntime
     wanted = LOCAL_PROVIDERS[device]
-    if wanted not in onnxruntime.get_available_providers():
+    if wanted[0] not in onnxruntime.get_available_providers():
         raise RuntimeError(f"this installation of ONNX Runtime cannot use {device}")
-    if device == "cpu":
-        return [wanted]
-    # On Intel, OpenVINO takes the graphics card when its driver is installed, otherwise the processor.
-    return [(wanted, {"device_type": "AUTO:GPU,CPU"}) if device == "openvino" else wanted, LOCAL_PROVIDERS["cpu"]]
+    return [wanted] if device == "cpu" else [wanted, LOCAL_PROVIDERS["cpu"]]
 
 
 @lru_cache(maxsize=16)
@@ -69,7 +70,21 @@ def _session(path: str, device: str):
     options = onnxruntime.SessionOptions()
     options.log_severity_level = 3
     options.intra_op_num_threads = int(os.environ.get("ULPIN_THREADS", 0))      # 0: all cores
-    return onnxruntime.InferenceSession(path, options, providers=providers(device))
+    session = onnxruntime.InferenceSession(path, options, providers=providers(device))
+    if session.get_providers()[0] != LOCAL_PROVIDERS[device][0]:
+        # ONNX Runtime would go on with the processor and only print a warning.
+        raise RuntimeError(f"{device} is installed but does not start on this machine")
+    return session
+
+
+@lru_cache(maxsize=8)
+def works(device: str) -> bool:
+    """Can this device really run a model? Being installed is not enough: drivers may be missing."""
+    try:
+        _session(str(MODELS / "units" / "network.onnx"), device)
+        return True
+    except Exception:  # noqa: BLE001 - whatever the reason, the device cannot be used
+        return False
 
 
 def run(path: Path, inputs: Dict[str, np.ndarray], outputs: Sequence[str] = (), device: str = "cpu") -> Tuple[np.ndarray, ...]:
