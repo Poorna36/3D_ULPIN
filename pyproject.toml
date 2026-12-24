@@ -16,6 +16,7 @@ dev = ["jsonschema>=4.20", "ruff>=0.6"]
 
 [project.scripts]
 ulpin3d-survey = "ulpin3d.reconstruction.photogrammetry.run_survey:main"
+ulpin3d-checkpoint = "ulpin3d.identity.checkpoint:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -100,8 +100,10 @@ def build_graph(rooms: Sequence[Polygon], uses: Sequence[str], doors: Optional[S
     m = len(pairs)
     left, right = shapes[pairs[:, 0]], shapes[pairs[:, 1]]
     thickness = shapely.distance(left, right)
-    # The wall they share: the part of one outline that runs close to the other room.
-    shared = shapely.length(shapely.intersection(shapely.boundary(left), shapely.buffer(right, thickness + 0.10, quad_segs=2)))
+    # The wall they share: how much of each outline runs close to the other room, on average of both.
+    reach = thickness + 0.10
+    shared = (shapely.length(shapely.intersection(shapely.boundary(left), shapely.buffer(right, reach, quad_segs=2)))
+              + shapely.length(shapely.intersection(shapely.boundary(right), shapely.buffer(left, reach, quad_segs=2)))) / 2
     links = np.zeros((n, n), bool)
     links[pairs[:, 0], pairs[:, 1]] = links[pairs[:, 1], pairs[:, 0]] = True
 

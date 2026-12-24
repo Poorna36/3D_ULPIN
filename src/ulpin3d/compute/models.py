@@ -1,6 +1,7 @@
 """Neural networks and tree models as ONNX files, run by ONNX Runtime."""
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
@@ -28,6 +29,7 @@ def _session(path: str, device: str):
     import onnxruntime
     options = onnxruntime.SessionOptions()
     options.log_severity_level = 3
+    options.intra_op_num_threads = int(os.environ.get("ULPIN_THREADS", 0))      # 0: all cores
     return onnxruntime.InferenceSession(path, options, providers=providers(device))
 
 

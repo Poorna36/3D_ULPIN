@@ -1,4 +1,8 @@
-"""M3: how likely do two rooms belong to one flat, and is a room a common area? Learned from real homes."""
+"""M3: how likely do two rooms belong to one flat, and is a room a common area? Learned from real homes.
+
+The graph network sees the whole storey when it judges a pair. It is small enough for any processor, so both compute modes
+use it. The boosted trees judge each pair on its own; they are kept as a baseline for experiment E7.
+"""
 from __future__ import annotations
 
 import json
@@ -15,7 +19,7 @@ FOLDER = MODELS / "units"
 
 
 def tree_scores(graph: RoomGraph) -> Tuple[np.ndarray, np.ndarray]:
-    """Probabilities (pair is one flat, room is common) from the boosted trees of the Normal mode."""
+    """The same two probabilities from the boosted trees, the baseline of experiment E7."""
     same = run(FOLDER / "trees_same_flat.onnx", {"x": graph.edge}, ["probabilities"])[0][:, 1] if len(graph.pairs) else np.zeros(0)
     common = run(FOLDER / "trees_common_area.onnx", {"x": graph.context}, ["probabilities"])[0][:, 1] if graph.n else np.zeros(0)
     return same, common
@@ -35,22 +39,13 @@ def network_inputs(graph: RoomGraph) -> Tuple[np.ndarray, np.ndarray]:
 
 
 def network_scores(graph: RoomGraph, device: str = "cpu") -> Tuple[np.ndarray, np.ndarray]:
-    """The same two probabilities from the graph network of the High-end mode."""
+    """Probabilities (pair is one flat, room is common) from the graph network."""
     if len(graph.pairs) == 0:
         return np.zeros(0), np.zeros(graph.n)
     node, pair = network_inputs(graph)
     same, common = run(FOLDER / "network.onnx", {"node": node, "pair": pair, "index": graph.pairs.T.astype(np.int64),
                                                  "graph": np.zeros(graph.n, np.int64), "graph_ids": np.zeros(1, np.int64)}, device=device)
     return 1 / (1 + np.exp(-same.astype(float))), 1 / (1 + np.exp(-common.astype(float)))
-
-
-def scores(graph: RoomGraph, mode: str = "normal", device: str = "cpu") -> Tuple[np.ndarray, np.ndarray, str]:
-    """Pair and common-area probabilities of the chosen mode, and the name of the model that gave them."""
-    if mode == "high":
-        return (*network_scores(graph, device), "network")
-    if mode == "normal":
-        return (*tree_scores(graph), "trees")
-    raise ValueError(f"unknown mode {mode!r}")
 
 
 def flat_features(graph: RoomGraph, label: np.ndarray, same: np.ndarray) -> np.ndarray:

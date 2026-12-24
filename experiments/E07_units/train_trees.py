@@ -1,4 +1,4 @@
-"""Train the Normal-mode models of M3: boosted trees that score pairs of rooms and find common areas.
+"""Train the baseline of experiment E7: boosted trees that score each pair of rooms on its own.
 
     python experiments/E07_units/train_trees.py data/external/swiss_rooms.pkl models/units
 """

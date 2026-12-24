@@ -15,16 +15,16 @@ from common import split  # noqa: E402
 from run import PLANS, groups  # noqa: E402
 
 from ulpin3d.delineation.grouping import group_rooms  # noqa: E402
-from ulpin3d.delineation.scores import FOLDER, flat_features, scores  # noqa: E402
+from ulpin3d.delineation.scores import FOLDER, flat_features, network_scores, tree_scores  # noqa: E402
 
 
 def proposals(g):
     out = {}
-    for mode in ("normal", "high") if (FOLDER / "network.onnx").exists() else ("normal",):
+    for model, score in (("trees", tree_scores), ("network", network_scores)):
         rows = []
         for hide in PLANS.values():
             h = g.without(**hide)
-            same, common, model = scores(h, mode)
+            same, common = score(h)
             label = group_rooms(h.n, h.pairs, same, common)
             truth = groups(g.truth)
             right = [frozenset(np.flatnonzero(label == k)) in truth for k in range(int(label.max(initial=-1)) + 1)]

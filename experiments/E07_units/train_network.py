@@ -1,9 +1,9 @@
-"""Train the High-end model of M3: a graph neural network that scores pairs of rooms and finds common areas.
+"""Train M3: a graph neural network that scores pairs of rooms and finds common areas.
 
     python experiments/E07_units/train_network.py data/external/swiss_rooms.pkl models/units [--device cuda]
 
-Unlike the trees, the network sees the whole storey when it scores one pair. It runs on any device; a GPU only makes
-training faster.
+The network sees the whole storey when it scores one pair. Training takes about 20 minutes on a laptop processor; a GPU
+only makes it faster. The finished model runs on any processor.
 """
 import argparse
 import json
@@ -64,7 +64,8 @@ class RoomNet(nn.Module):
             e = e + self.pair_step[k](torch.cat([x + y, (x - y).abs(), self.pair_norm[k](e), around[a]], 1))
             gate = torch.sigmoid(self.gate[k](e))
             total = self.collect(gate, a, n) + self.collect(gate, b, n)
-            message = (self.collect(gate * self.send[k](y), a, n) + self.collect(gate * self.send[k](x), b, n)) / (total + 1e-6)
+            # 0.1 keeps the division stable when all gates are nearly closed; without it the result depended on rounding.
+            message = (self.collect(gate * self.send[k](y), a, n) + self.collect(gate * self.send[k](x), b, n)) / (total + 0.1)
             h = h + self.node_step[k](torch.cat([self.node_norm[k](h), message, around], 1))
         around = self.storey(h, graph, graphs)
         x, y = h[a], h[b]
@@ -154,9 +155,17 @@ def main():
                       dynamic_axes={"node": {0: "rooms"}, "pair": {0: "pairs"}, "index": {1: "pairs"}, "graph": {0: "rooms"},
                                     "graph_ids": {0: "storeys"}, "same_flat": {0: "pairs"}, "common_area": {0: "rooms"}},
                       opset_version=17, dynamo=False)
+    import onnxruntime
+    batch, graphs = next(batches(valid, 32, None))
+    session = onnxruntime.InferenceSession(str(target / "network.onnx"), providers=["CPUExecutionProvider"])
+    feed = dict(zip(names, (batch["node"], batch["pair"], batch["index"], batch["graph"], torch.arange(graphs))))
+    with torch.no_grad():
+        gap = float(np.abs(session.run(None, {k: v.numpy() for k, v in feed.items()})[0] - net(*feed.values())[0].numpy()).max())
+    if gap > 1e-3:
+        raise RuntimeError(f"the exported file differs from the trained network by {gap}")
     (target / "network_training.json").write_text(json.dumps({
         "storeys": {k: len(v) for k, v in parts.items()}, "parameters": sum(v.numel() for v in net.parameters()), "width": a.width,
-        "depth": a.depth, "epochs": a.epochs, "device": a.device, "seconds": round(time.time() - start),
+        "depth": a.depth, "epochs": a.epochs, "device": a.device, "seconds": round(time.time() - start), "largest_export_difference": gap,
         "history": {"columns": ["epoch", "pair_loss", "common_loss", "pairs_right"], "rows": history}}, indent=1) + "\n")
 
 

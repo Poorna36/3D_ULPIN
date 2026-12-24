@@ -11,7 +11,7 @@ from shapely.ops import unary_union
 
 from ulpin3d.delineation.grouping import COMMON, group_rooms
 from ulpin3d.delineation.rooms import NEAR_M, RoomGraph, build_graph, room_use
-from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, scores
+from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, network_scores
 from ulpin3d.evidence.plan_parser import LevelJSON, RoomJSON
 from ulpin3d.identity.allocator import AllocationResult, ULPIN3DAllocator
 
@@ -54,8 +54,8 @@ def flat_outline(rooms: Sequence[Polygon], others: Sequence[Polygon]) -> Polygon
 class H3Delineator:
 
     @staticmethod
-    def group(rooms: Sequence[RoomJSON], doors: Optional[Sequence[Any]] = None,
-              mode: str = "normal") -> Tuple[np.ndarray, List[Optional[float]], str]:
+    def group(rooms: Sequence[RoomJSON],
+              doors: Optional[Sequence[Any]] = None) -> Tuple[np.ndarray, List[Optional[float]], str]:
         """Flat number of each room (COMMON for common areas), the confidence of each flat, and where this comes from.
 
         When the plan names the flat of every private room, the plan decides. Otherwise the learned scores and the
@@ -66,23 +66,22 @@ class H3Delineator:
             names = list(dict.fromkeys(r["assigned_unit"] for r in private))
             return np.array([COMMON if r["room_type"] == "COMMON" else names.index(r["assigned_unit"]) for r in rooms]), [None] * len(names), "plan"
         graph = _graph(rooms, doors)
-        same, common, model = scores(graph, mode)
+        same, common = network_scores(graph)
         for i, (room, use) in enumerate(zip(rooms, graph.uses)):
             # Stairs, lifts and rooms on a "common" layer are common. A corridor may also be the hall of a flat.
             if use in ALWAYS_COMMON or (room["room_type"] == "COMMON" and use != "CORRIDOR"):
                 common[i] = 1.0
         label = group_rooms(graph.n, graph.pairs, same, common)
-        return label, confidence(graph, label, same, model), model
+        return label, confidence(graph, label, same, "network"), "network"
 
     @staticmethod
-    def delineate_level(level: LevelJSON, level_height: Optional[float] = None, ground_elevation: float = 0.0,
-                        mode: str = "normal") -> List[ProposedUnit]:
+    def delineate_level(level: LevelJSON, level_height: Optional[float] = None, ground_elevation: float = 0.0) -> List[ProposedUnit]:
         """Propose flats (class U) and common areas (class C) for a storey."""
         rooms = [r for r in level.get("rooms", []) if r["room_type"] not in NOT_A_ROOM]
         if not rooms:
             return []
         height = float(level["height"] if level_height is None else level_height)
-        label, sure, source = H3Delineator.group(rooms, level.get("doors"), mode)
+        label, sure, source = H3Delineator.group(rooms, level.get("doors"))
         shapes = [Polygon(r["polygon"]) for r in rooms]
         z0, number = ground_elevation + float(level["z_bottom"]), int(level.get("level_no", 1))
         members = [("U", list(np.flatnonzero(label == k)), sure[k]) for k in range(int(label.max()) + 1)] if label.max() >= 0 else []
