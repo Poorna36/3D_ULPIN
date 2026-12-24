@@ -71,7 +71,7 @@ export const startSampleJob = (payload) =>
  * Upload photos as a new job. Uses XHR for upload progress (fetch has none).
  * onProgress(fraction 0..1). Returns the created job.
  */
-export function uploadJob({ files, name, city, countryCode, profile, minHeight, minArea }, onProgress) {
+export function uploadJob({ files, name, city, countryCode, profile, compute, minHeight, minArea }, onProgress) {
   return new Promise((resolve, reject) => {
     const form = new FormData();
     for (const f of files) form.append('photos', f, f.name);
@@ -79,6 +79,7 @@ export function uploadJob({ files, name, city, countryCode, profile, minHeight, 
     form.append('city', city);
     form.append('country_code', countryCode);
     form.append('profile', profile);
+    form.append('compute', compute || 'auto');
     if (minHeight != null && minHeight !== '') form.append('min_height_m', String(minHeight));
     if (minArea != null && minArea !== '') form.append('min_area_m2', String(minArea));
 

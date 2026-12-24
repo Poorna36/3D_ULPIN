@@ -32,6 +32,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Dict, Iterable, List, Optional, Tuple
 
+from ulpin3d.compute.modes import resolve
 from ulpin3d.reconstruction.photogrammetry.geometry.building_extraction import ExtractionParams
 from ulpin3d.reconstruction.photogrammetry.ingestion.odm_client import (IMAGE_EXTENSIONS, AUX_FILENAMES, ODMClient, ODMError,
                                                  TaskStatus, find_images)
@@ -88,6 +89,8 @@ class Job:
     odm_engine_version: Optional[str] = None
     odm_options: List[Dict[str, Any]] = field(default_factory=list)
     extraction: Dict[str, Any] = field(default_factory=dict)
+    compute: str = "auto"                 # mode the user asked for: auto, normal or high
+    compute_used: Dict[str, Any] = field(default_factory=dict)     # mode, device and model that ran, and why
     building_count: Optional[int] = None
     error: Optional[str] = None
     log_tail: List[str] = field(default_factory=list)
@@ -224,15 +227,19 @@ class JobManager:
                            f"(need {self.min_free_disk_gb:.0f} GB free); delete old jobs first")
 
     def _new_job(self, name: str, city: str, country_code: str, profile: str,
-                 extraction: Optional[Dict[str, Any]]) -> Job:
+                 extraction: Optional[Dict[str, Any]], compute: Optional[str] = None) -> Job:
         prof = get_profile(profile)
+        try:
+            choice = resolve(compute)
+        except ValueError as exc:
+            raise JobError(str(exc))
         self._check_capacity()
         params = dict(prof.extraction)
         params.update({k: float(v) for k, v in (extraction or {}).items()
                        if k in ExtractionParams.__dataclass_fields__ and v is not None})
         job = Job(id=uuidlib.uuid4().hex[:12], name=name.strip()[:120] or "Drone survey",
                   city=(city or "survey").strip().lower()[:40], country_code=(country_code or "IN")[:2].upper(),
-                  profile=prof.id, extraction=params)
+                  profile=prof.id, extraction=params, compute=choice.requested, compute_used=choice.to_dict())
         (self._dir(job.id) / "images").mkdir(parents=True)
         with self._lock:
             self._jobs[job.id] = job
@@ -241,8 +248,8 @@ class JobManager:
 
     def create_from_uploads(self, files: Iterable[Tuple[str, BinaryIO]], name: str, city: str,
                             country_code: str = "IN", profile: Optional[str] = None,
-                            extraction: Optional[Dict[str, Any]] = None) -> Job:
-        job = self._new_job(name, city, country_code, profile, extraction)
+                            extraction: Optional[Dict[str, Any]] = None, compute: Optional[str] = None) -> Job:
+        job = self._new_job(name, city, country_code, profile, extraction, compute)
         img_dir = self._dir(job.id) / "images"
         count = 0
         try:
@@ -270,13 +277,14 @@ class JobManager:
         return job
 
     def create_from_sample(self, sample: str, name: Optional[str], city: str, country_code: str = "IN",
-                           profile: Optional[str] = None, extraction: Optional[Dict[str, Any]] = None) -> Job:
+                           profile: Optional[str] = None, extraction: Optional[Dict[str, Any]] = None,
+                           compute: Optional[str] = None) -> Job:
         names = {s["name"] for s in self.list_samples()}
         if sample not in names:
             raise JobError(f"Unknown sample dataset {sample!r}")
         src = self.samples_dir / sample
         src = src / "images" if (src / "images").is_dir() else src
-        job = self._new_job(name or f"Sample: {sample}", city, country_code, profile, extraction)
+        job = self._new_job(name or f"Sample: {sample}", city, country_code, profile, extraction, compute)
         img_dir = self._dir(job.id) / "images"
         for p in src.iterdir():
             if p.suffix.lower() in IMAGE_EXTENSIONS or p.name in AUX_FILENAMES:
@@ -372,7 +380,7 @@ class JobManager:
             raise JobError(f"Job {job_id} is {old.status}; only finished jobs can be retried")
         target = profile or old.failure.get("suggested_profile") or old.profile
         get_profile(target)                                   # KeyError for unknown ids
-        job = self._new_job(f"{old.name} (retry, {target})", old.city, old.country_code, target, old.extraction)
+        job = self._new_job(f"{old.name} (retry, {target})", old.city, old.country_code, target, old.extraction, old.compute)
         src_dir, dst_dir = self._dir(old.id) / "images", self._dir(job.id) / "images"
         try:
             for p in src_dir.iterdir():
@@ -416,10 +424,12 @@ class JobManager:
     def _extract(self, job: Job, params: Dict[str, Any]) -> Dict[str, Any]:
         jdir = self._dir(job.id)
         products = products_from_dir(jdir / "odm")
-        return process_products(
+        result = process_products(
             products, jdir, job.survey_id or job.id.upper(), job.city, job.country_code,
             ExtractionParams(**params),
-            odm_meta={"uuid": job.odm_uuid, "engine_version": job.odm_engine_version, "profile": job.profile})
+            odm_meta={"uuid": job.odm_uuid, "engine_version": job.odm_engine_version, "profile": job.profile}, compute=job.compute)
+        self._update(job, compute_used=result["compute"])
+        return result
 
     def _run(self, job: Job, cancel: threading.Event) -> None:
         jdir = self._dir(job.id)

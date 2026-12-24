@@ -15,6 +15,7 @@ const OpenAPISandboxModal = lazy(() => import('./components/OpenAPISandboxModal.
 const CadastreExportModal = lazy(() => import('./components/CadastreExportModal.jsx'));
 const PhotogrammetryPage = lazy(() => import('./components/PhotogrammetryPage.jsx'));
 import { QUALITY_PRESETS, detectQuality, resolveQuality, saveQualityChoice } from './utils/graphicsQuality.js';
+import { graphicsFor, resolveCompute, saveCompute } from './utils/computeMode.js';
 import { getJobOverlays, listJobs, surveyLayerFor } from './photogrammetry/api.js';
 import { getBuildings, getParcels, getAllPilotDataAsync, ALL_FALLBACK_PARCELS } from './mock/api.js';
 
@@ -104,6 +105,7 @@ export default function App() {
   const [selectedBuilding, setSelected]   = useState(null);
   const [layers, setLayers]               = useState(DEFAULT_LAYERS);
   const [quality, setQuality]             = useState(INITIAL_QUALITY);
+  const [compute, setCompute]             = useState(() => resolveCompute());
   // Drone surveys shown on the globe (orthophoto drape + 3D mesh), one per job.
   const [surveyLayers, setSurveyLayers]   = useState([]);
   const addSurveyLayer = useCallback((survey) => {
@@ -133,6 +135,12 @@ export default function App() {
     setLayers(prev => ({ ...prev, google3d: QUALITY_PRESETS[id].google3d,
                          tileset3d: QUALITY_PRESETS[id].osmDefault }));
   }, []);
+  // Performance mode: travels with every survey job and sets the matching graphics.
+  const handleComputeChange = useCallback((choice) => {
+    saveCompute(choice);
+    setCompute({ choice, source: 'saved' });
+    handleQualityChange(graphicsFor(choice, detectQuality().id));
+  }, [handleQualityChange]);
   const [explodedFloor, setExplodedFloor] = useState(null);
   const [showPhotogrammetryPage, setShowPhotogrammetryPage] = useState(false);
   const [cityBanner, setCityBanner]       = useState(null);
@@ -363,6 +371,8 @@ export default function App() {
           onOpenPhotogrammetry={() => setShowPhotogrammetryPage(true)}
           quality={quality}
           onQualityChange={handleQualityChange}
+          compute={compute}
+          onComputeChange={handleComputeChange}
           allBuildings={allBuildings}
           onSelectBuilding={handleBuildingSelectFromSearch}
         />

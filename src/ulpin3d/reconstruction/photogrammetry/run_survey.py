@@ -25,6 +25,7 @@ from ulpin3d.reconstruction.photogrammetry.geometry.building_extraction import E
 from ulpin3d.reconstruction.photogrammetry.ingestion.odm_client import ODMClient, find_images
 from ulpin3d.reconstruction.photogrammetry.preflight import analyse as analyse_survey, summary_lines
 from ulpin3d.reconstruction.photogrammetry.pipeline import process_products, products_from_dir, survey_fingerprint
+from ulpin3d.compute.modes import CHOICES
 from ulpin3d.reconstruction.photogrammetry.profiles import (PROFILE_ORDER, ProcessingProfile, detect_local_hardware, get_profile,
                                      recommend_profile, worker_hardware)
 
@@ -94,6 +95,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--node", default=None, help="NodeODM URL (default $NODEODM_URL or localhost:3000)")
     ap.add_argument("--profile", default="auto", choices=["auto", *PROFILE_ORDER],
                     help="processing quality; 'auto' picks the best one the worker can handle")
+    ap.add_argument("--compute", default="auto", choices=CHOICES,
+                    help="auto, normal (any computer) or high (NVIDIA card with 8 GB or more)")
     ap.add_argument("--min-height", type=float, default=None, help="metres above ground (default 2.5)")
     ap.add_argument("--min-area", type=float, default=None, help="square metres (default 30)")
     ap.add_argument("--debug", action="store_true", help="write intermediate masks as GeoTIFFs")
@@ -136,8 +139,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         tuned["min_area_m2"] = args.min_area
     params = ExtractionParams(**tuned)
     result = process_products(products, args.out, survey_id, args.city, args.country, params,
-                              odm_meta, debug=args.debug)
-    records = result["buildings"]
+                              odm_meta, debug=args.debug, compute=args.compute)
+    used, records = result["compute"], result["buildings"]
+    log.info("compute: %s on %s. %s", used["label"], used["device"], " ".join(filter(None, (used["warning"], used["reason"], used["note"]))))
 
     log.info("%d buildings -> %s", len(records), args.out / "buildings.geojson")
     for r in records:

@@ -34,6 +34,8 @@ from ulpin3d.api.schemas import (
     CoverResponse, CoverFeature, GeoJSON3DFeature, GeoJSON3DProperties,
     ValidateResponse, TierResult, EvidenceSufficiency, GeometryModel
 )
+from ulpin3d.compute.models import PHOTO_MODELS
+from ulpin3d.compute.modes import MODES, detect_hardware, resolve, why_not_high
 from ulpin3d.evidence.sigma_propagation import PositionError
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.ict import ict_evaluate
@@ -240,6 +242,16 @@ def list_examiner_actions(building_id: str = Query(..., min_length=1, max_length
     return get_registry_store().list_audit_entries(building_id, "EXAMINER_")
 
 
+@app.get("/api/compute", summary="Normal or High-end mode: what this server has and what it would use")
+def compute_mode(requested: Literal["auto", "normal", "high"] = Query("auto", description="The mode a job would ask for")):
+    """The browser draws the globe with its own graphics card; this answer is only about the server."""
+    return {"choice": resolve(requested).to_dict(), "can_run_high": not why_not_high(detect_hardware()),
+            "obstacle": why_not_high(detect_hardware()), "hardware": detect_hardware().to_dict(),
+            "survey_worker_uses_gpu": os.environ.get("NODEODM_GPU") == "1",
+            "modes": [{"id": m.id, "label": m.label, "summary": m.summary, "photo_model": m.photo_model,
+                       "photo_model_installed": PHOTO_MODELS[m.photo_model].path.exists()} for m in MODES.values()]}
+
+
 @app.get("/audit/verify", summary="Verify the hash-chained audit log")
 def verify_audit_log():
     """Recomputes every audit-log hash; reports the first row that was altered, if any."""
@@ -256,7 +268,7 @@ def health_check():
         "endpoints": [
             "/allocate", "/resolve/{rid}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/observe/{rid}",
-            "/export/{ulpin14}/{building_seq}", "/console",
+            "/export/{ulpin14}/{building_seq}", "/api/compute", "/console",
             "/api/drone/surveys", "/api/drone/process",
             "/api/drone/profiles", "/api/drone/hardware", "/api/drone/jobs"
         ]

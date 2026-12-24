@@ -110,3 +110,35 @@ def test_tree_is_rejected_by_point_cloud_spread(tmp_path):
     assert result["stats"]["point_cloud_used"]
     assert len(result["buildings"]) == 1                    # the crown never seeds a building
     assert result["buildings"][0]["canopy_fraction"] == pytest.approx(0, abs=0.05)
+
+
+def test_a_building_the_photo_model_does_not_know_stays_and_is_marked(survey):
+    """Networks miss unfamiliar roofs. The heights still show the building, so an examiner has to see it."""
+    from ulpin3d.reconstruction.photo_buildings import PhotoResult
+    with rasterio.open(survey["dsm"]) as src:
+        shape, transform, crs = src.shape, src.transform, src.crs
+    for sure, disputed in ((0.0, True), (1.0, False)):
+        photo = PhotoResult(np.full(shape, sure, "float32"), transform, crs, {"model": "test"})
+        found = extract_buildings(survey["dsm"], survey["dtm"], survey["ortho"], photo=photo)["buildings"]
+        house = min(found, key=lambda b: abs(b["area_m2"] - 300))
+        assert house["disputed"] == disputed and (house["confidence"] <= 0.5) == disputed
+
+
+def test_a_courtyard_stays_open_to_the_sky(survey, tmp_path):
+    from ulpin3d.reconstruction.photo_buildings import PhotoResult
+    with rasterio.open(survey["dsm"]) as src:
+        dsm, profile = src.read(1), src.profile
+    with rasterio.open(survey["dtm"]) as src:
+        ground = src.read(1)
+    dsm[:] = ground
+    size = round(20 / PIXEL)
+    ring = np.zeros(dsm.shape, bool)
+    ring[20:20 + size, 20:20 + size] = True
+    ring[20 + size // 4:20 + 3 * size // 4, 20 + size // 4:20 + 3 * size // 4] = False
+    dsm[ring] += 9.0
+    path = tmp_path / "ring.tif"
+    with rasterio.open(path, "w", **profile) as out:
+        out.write(dsm, 1)
+    photo = PhotoResult(ring.astype("float32"), profile["transform"], profile["crs"], {"model": "test"})
+    (b,) = extract_buildings(path, survey["dtm"], survey["ortho"], photo=photo)["buildings"]
+    assert b["area_m2"] == pytest.approx(300, rel=0.06) and len(b["courtyards_projected"]) == 1

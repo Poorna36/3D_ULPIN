@@ -13,10 +13,15 @@ dynamic = ["dependencies"]
 [project.optional-dependencies]
 exchange = ["ifcopenshell>=0.8.4", "ifctester>=0.8.4"]
 dev = ["jsonschema>=4.20", "ruff>=0.6"]
+# Converting IGN's photo models to ONNX (once). The library version is the one the models were trained with.
+convert = ["torch>=2.4", "safetensors>=0.4", "segmentation-models-pytorch==0.4.0", "onnx>=1.16"]
+# Training the small models of the experiments
+train = ["torch>=2.4", "scikit-learn>=1.5", "skl2onnx>=1.17", "onnx>=1.16", "pandas>=2.0"]
 
 [project.scripts]
 ulpin3d-survey = "ulpin3d.reconstruction.photogrammetry.run_survey:main"
 ulpin3d-checkpoint = "ulpin3d.identity.checkpoint:main"
+ulpin3d-models = "ulpin3d.compute.fetch:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

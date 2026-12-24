@@ -54,3 +54,6 @@ runs/
 
 # Downloaded datasets and models: fetched by script, never committed
 data/external/
+
+# Large models: fetched and converted by `ulpin3d-models`
+models/photo/

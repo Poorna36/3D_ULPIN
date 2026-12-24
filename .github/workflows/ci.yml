@@ -20,7 +20,7 @@ jobs:
             requirements.txt
             pyproject.toml
       - run: python -m pip install -e ".[dev,exchange]"
-      - run: python -m ruff check src tests scripts
+      - run: python -m ruff check src tests scripts experiments
       - run: python scripts/check_docs.py
       - run: python -m pytest -q
       - name: Locked documents are unchanged

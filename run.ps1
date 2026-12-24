@@ -1,4 +1,7 @@
 # Tesseract Startup Script for PowerShell
+#   .\run.ps1 [-Compute auto|normal|high]     which mode to use, see docs/guides/gpu_modes.md
+param([ValidateSet("auto", "normal", "high")][string]$Compute = "auto")
+$env:ULPIN_COMPUTE = $Compute
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host " Starting Tesseract System (Backend + Frontend)" -ForegroundColor Green
 Write-Host "===================================================" -ForegroundColor Cyan

@@ -1,4 +1,6 @@
 @echo off
+rem run.bat [auto^|normal^|high]     which compute mode to use, see docs/guides/gpu_modes.md
+if not "%~1"=="" set ULPIN_COMPUTE=%~1
 echo ===================================================
 echo Starting Tesseract System (Backend + Frontend)
 echo ===================================================

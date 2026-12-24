@@ -13,12 +13,10 @@ the NVIDIA container toolkit). Profiles work on both; the GPU only changes speed
 """
 from __future__ import annotations
 
-import os
-import platform
-import shutil
-import subprocess
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
+
+from ulpin3d.compute.modes import detect_hardware
 
 
 @dataclass(frozen=True)
@@ -155,42 +153,16 @@ def recommend_profile(image_count: int, total_memory_gb: float, cpu_cores: int,
 
 
 def detect_local_hardware() -> Dict[str, Any]:
-    """What this machine has: RAM, cores, NVIDIA GPUs. Used when the worker is local."""
-    mem_gb = 0.0
-    avail_gb: Optional[float] = None
+    """This machine in the shape the survey pages expect. Graphics cards come from `compute/modes.py`."""
+    hardware = detect_hardware()
+    available: Optional[float] = None
     try:
         with open("/proc/meminfo") as fh:
-            for line in fh:
-                if line.startswith("MemTotal:"):
-                    mem_gb = int(line.split()[1]) / 1024 / 1024
-                elif line.startswith("MemAvailable:"):
-                    avail_gb = round(int(line.split()[1]) / 1024 / 1024, 1)
-    except OSError:
-        try:
-            mem_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 ** 3
-        except (ValueError, OSError, AttributeError):
-            mem_gb = 0.0
-
-    gpus: List[Dict[str, Any]] = []
-    if shutil.which("nvidia-smi"):
-        try:
-            out = subprocess.run(
-                ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
-                capture_output=True, text=True, timeout=5, check=True).stdout
-            for line in out.strip().splitlines():
-                name, mem = [x.strip() for x in line.split(",", 1)]
-                gpus.append({"name": name, "memory_gb": round(int(mem) / 1024, 1), "vendor": "NVIDIA"})
-        except (subprocess.SubprocessError, ValueError, OSError):
-            pass
-
-    return {
-        "platform": platform.system(),
-        "cpu_cores": os.cpu_count() or 1,
-        "total_memory_gb": round(mem_gb, 1),
-        "available_memory_gb": avail_gb,
-        "gpus": gpus,
-        "cuda_capable": bool(gpus),
-    }
+            available = next(round(int(line.split()[1]) / 1024 / 1024, 1) for line in fh if line.startswith("MemAvailable:"))
+    except (OSError, StopIteration):
+        pass
+    return {"platform": hardware.system, "cpu_cores": hardware.cpu_cores, "total_memory_gb": hardware.memory_gb,
+            "available_memory_gb": available, "gpus": [asdict(g) for g in hardware.gpus], "cuda_capable": hardware.nvidia is not None}
 
 
 def worker_hardware(odm_info: Optional[Dict[str, Any]]) -> Dict[str, Any]:

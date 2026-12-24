@@ -14,6 +14,8 @@ _DIR = tempfile.mkdtemp(prefix="ulpin-tests-")
 # Set before any test imports the API, which opens its databases on first use.
 os.environ["REGISTRY_DB_PATH"] = os.path.join(_DIR, "registry.db")
 os.environ["RRR_DB_PATH"] = os.path.join(_DIR, "rrr.db")
+# Results must not depend on whether the large photo model happens to be installed.
+os.environ["ULPIN_PHOTO_MODEL"] = "off"
 
 
 @pytest.fixture(scope="session", autouse=True)

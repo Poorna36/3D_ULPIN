@@ -14,6 +14,12 @@ Method:
 4. Each component becomes a footprint polygon (projected CRS, simplified), with
    ground elevation from the DTM and roof height from robust nDSM percentiles.
 
+With a photo model (`photo_buildings.py`), step 2 becomes: at least `min_height_m`
+above the ground and a building in the photo. Heights rule out flat ground the
+network mistakes for a roof, the network rules out trees. Experiment E8 compares
+both ways on official building outlines. The network never removes a building
+silently: what only the heights show stays in the result, marked as disputed.
+
 Everything here is measured from the survey, but it is still *derived*
 geometry: footprints are roof outlines (eaves overhang walls), and floor counts
 are inferred from height. Nothing here is a legal boundary.
@@ -38,7 +44,10 @@ except ImportError as exc:  # pragma: no cover - surfaced at call time
 
 from pyproj import Transformer
 from shapely.geometry import Polygon, shape
-from shapely.ops import transform as shapely_transform
+from shapely.ops import transform as shapely_transform, unary_union
+
+from ulpin3d.reconstruction.floor_count import FloorCounter
+from ulpin3d.reconstruction.photo_buildings import PhotoResult
 
 
 @dataclass
@@ -67,6 +76,10 @@ class ExtractionParams:
     max_texture_median: float = 14.0   # drop detections whose median texture is higher
     min_rectangularity: float = 0.35   # area / minimum rotated rectangle; buildings measured >= 0.45
     max_edge_nodata: float = 0.2       # drop blobs whose surroundings are mostly outside the survey
+    # Photo model (probability of "building" per pixel), used when a result is given.
+    photo_seed: float = 0.6            # a building starts where the network is this sure
+    photo_grow: float = 0.3            # and grows over elevated pixels down to this
+    min_courtyard_m2: float = 15.0     # smaller gaps in a roof are closed; larger ones are open to the sky
 
 
 @dataclass
@@ -89,6 +102,9 @@ class ExtractedBuilding:
     confidence: float                          # 0..1, how building-like the blob is
     canopy_fraction: Optional[float] = None    # share of point-cloud cells that look like canopy
     texture_median: Optional[float] = None     # orthophoto texture inside the footprint
+    photo_probability: Optional[float] = None  # mean probability of "building" in the photo
+    courtyards_projected: List[List[List[float]]] = field(default_factory=list)     # open areas inside the outline
+    disputed: bool = False                     # the heights show a building, the photo model does not
     notes: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -96,6 +112,8 @@ class ExtractedBuilding:
             "index": self.index,
             "footprint": self.footprint_lonlat,
             "footprint_projected": self.footprint_projected,
+            "courtyards_projected": self.courtyards_projected,
+            "disputed": self.disputed,
             "crs": self.crs,
             "area_m2": round(self.area_m2, 1),
             "perimeter_m": round(self.perimeter_m, 1),
@@ -111,6 +129,7 @@ class ExtractedBuilding:
             "confidence": round(self.confidence, 2),
             "canopy_fraction": None if self.canopy_fraction is None else round(self.canopy_fraction, 2),
             "texture_median": None if self.texture_median is None else round(self.texture_median, 1),
+            "photo_probability": None if self.photo_probability is None else round(self.photo_probability, 2),
             "notes": self.notes,
         }
 
@@ -145,6 +164,14 @@ def _resample_to(path: Path, profile: Dict[str, Any], bands: Optional[List[int]]
                 resampling=resampling or Resampling.bilinear,
             )
         return out
+
+
+def _photo_on_grid(photo: PhotoResult, profile: Dict[str, Any]) -> np.ndarray:
+    """Probabilities of the photo model on the DSM grid; 0 where the photo is empty."""
+    out = np.full((profile["height"], profile["width"]), np.nan, dtype="float32")
+    reproject(source=photo.probability.astype("float32"), destination=out, src_transform=photo.transform, src_crs=photo.crs, src_nodata=np.nan,
+              dst_transform=profile["transform"], dst_crs=profile["crs"], dst_nodata=np.nan, resampling=Resampling.average)
+    return np.nan_to_num(out, nan=0.0)
 
 
 def _vegetation_mask(rgb: np.ndarray, threshold: float) -> np.ndarray:
@@ -236,6 +263,7 @@ def extract_buildings(
     params: Optional[ExtractionParams] = None,
     debug_dir: Optional[str | Path] = None,
     point_cloud_path: Optional[str | Path] = None,
+    photo: Optional[PhotoResult] = None,
 ) -> Dict[str, Any]:
     """Find buildings in an ODM survey. Returns {"buildings": [...], "stats": {...}}."""
     _require_rasterio()
@@ -259,7 +287,7 @@ def extract_buildings(
 
     veg = np.zeros_like(elevated)
     texture = None
-    if orthophoto_path:
+    if orthophoto_path and photo is None:
         rgb = _resample_to(Path(orthophoto_path), profile, bands=[1, 2, 3], resampling=Resampling.average)
         veg = _vegetation_mask(rgb, p.vegetation_exg)
         texture = _texture(rgb, pixel_m)
@@ -273,7 +301,7 @@ def extract_buildings(
     # The point cloud does not: where it is available, cells whose points spread
     # through a crown cannot seed a building, and strong canopy cannot be grown into.
     spread = None
-    if point_cloud_path and Path(point_cloud_path).exists():
+    if point_cloud_path and Path(point_cloud_path).exists() and photo is None:
         spread = point_spread_grid(point_cloud_path, profile, p.spread_cell_m)
     canopy = np.zeros_like(elevated)
     strong_canopy = np.zeros_like(elevated)
@@ -290,6 +318,11 @@ def extract_buildings(
     allowed = ndimage.binary_opening(elevated & ~veg & ~strong_canopy & ~very_busy, structure=struct, iterations=1)
     seeds = ndimage.binary_opening(allowed & ~rough & ~canopy & ~busy, structure=struct,
                                    iterations=p.opening_iterations)
+    seen = None
+    if photo is not None:
+        seen = _photo_on_grid(photo, profile)
+        allowed = elevated & (seen >= p.photo_grow)
+        seeds = elevated & (seen >= p.photo_seed)
     seed_labels, n_seeds = ndimage.label(seeds)
     if n_seeds:
         seed_sizes = ndimage.sum(seeds, seed_labels, index=np.arange(1, n_seeds + 1))
@@ -298,7 +331,12 @@ def extract_buildings(
         seeds = keep[seed_labels]
     mask = ndimage.binary_propagation(seeds, structure=struct, mask=allowed)
     mask = ndimage.binary_closing(mask, structure=struct, iterations=p.opening_iterations)
-    mask = ndimage.binary_fill_holes(mask)
+    if seen is None:
+        mask = ndimage.binary_fill_holes(mask)
+    else:
+        gaps, n_gaps = ndimage.label(ndimage.binary_fill_holes(mask) & ~mask)
+        gap_area = ndimage.sum(gaps > 0, gaps, index=np.arange(n_gaps + 1)) * pixel_area
+        mask |= (gaps > 0) & (gap_area < p.min_courtyard_m2)[gaps]
 
     labels, n_labels = ndimage.label(mask)
     to_wgs84 = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
@@ -324,7 +362,8 @@ def extract_buildings(
         if not polys:
             continue
         poly = max(polys, key=lambda g: g.area)
-        poly = Polygon(poly.exterior).simplify(p.simplify_m, preserve_topology=True)
+        courts = [ring for ring in poly.interiors if seen is not None and Polygon(ring).area >= p.min_courtyard_m2]
+        poly = Polygon(poly.exterior, courts).simplify(p.simplify_m, preserve_topology=True)
         if not poly.is_valid or poly.area < p.min_area_m2:
             continue
         texture_median = None
@@ -337,13 +376,13 @@ def extract_buildings(
                     rejected_texture += 1
                     continue
         rectangularity = poly.area / poly.minimum_rotated_rectangle.area
-        if rectangularity < p.min_rectangularity:
+        if seen is None and rectangularity < p.min_rectangularity:     # city blocks around a courtyard are no rectangles
             rejected_shape += 1
             continue
         # Survey edges reconstruct poorly (few overlapping photos): a blob whose
         # surroundings are mostly no-data is an edge artifact, not a building.
         edge_ring = ndimage.binary_dilation(comp, structure=struct, iterations=max(2, int(2.0 / pixel_m))) & ~comp
-        if edge_ring.any() and (~valid[edge_ring]).mean() > p.max_edge_nodata:
+        if seen is None and edge_ring.any() and (~valid[edge_ring]).mean() > p.max_edge_nodata:
             rejected_edge += 1
             continue
         canopy_fraction = None
@@ -383,6 +422,9 @@ def extract_buildings(
         compactness = 4 * np.pi * poly.area / (poly.length ** 2) if poly.length else 0.0
         # Surface evidence: point-cloud canopy share when available (reliable),
         # otherwise the DSM roughness (weak on ODM's smoothed DSM).
+        photo_probability = None
+        if seen is not None:
+            photo_probability = float(seen[comp].mean())
         if canopy_fraction is not None:
             surface = 1.0 - min(1.0, canopy_fraction / max(p.max_canopy_fraction, 1e-6))
         else:
@@ -390,9 +432,13 @@ def extract_buildings(
         confidence = float(np.clip(
             0.35 * min(1.0, compactness / 0.6) + 0.35 * surface + 0.30 * valid_frac, 0.0, 1.0))
 
+        if photo_probability is not None:
+            confidence = photo_probability
+
         notes = ["Footprint is the roof outline seen from above; walls may sit inside eaves."]
-        if floors > 1:
-            notes.append(f"Floor count inferred from height ({height_p90:.1f} m), not from plans.")
+        counted = FloorCounter.default().count(height_p90, poly.area)
+        notes.append(f"Floors judging from the height of {height_p90:.1f} m: {counted}. Calibrated on New York, not on this place."
+                     + (f" {counted.reason}" if counted.abstains else ""))
         if compactness < 0.3:
             notes.append("Irregular outline: may include attached trees or merged structures.")
         if canopy_fraction is not None and canopy_fraction > 0.15:
@@ -408,6 +454,7 @@ def extract_buildings(
             index=len(buildings),
             footprint_lonlat=lonlat,
             footprint_projected=projected,
+            courtyards_projected=[[[round(x, 3), round(y, 3)] for x, y in list(ring.coords)[:-1]] for ring in poly.interiors],
             crs=crs.to_string(),
             area_m2=float(poly.area),
             perimeter_m=float(poly.length),
@@ -423,14 +470,25 @@ def extract_buildings(
             confidence=confidence,
             canopy_fraction=canopy_fraction,
             texture_median=texture_median,
+            photo_probability=photo_probability,
             notes=notes,
         ))
+
+    if photo is not None:
+        agreed = unary_union([Polygon(b.footprint_projected).buffer(0) for b in buildings])
+        for b in _heights_only(dsm_path, dtm_path, orthophoto_path, p, point_cloud_path):
+            outline = Polygon(b.footprint_projected).buffer(0)
+            if outline.intersection(agreed).area < 0.1 * outline.area:
+                b.disputed, b.confidence = True, round(0.5 * b.confidence, 3)
+                b.notes.append("Only the heights show a building here; the photo model does not. An examiner should look at it.")
+                buildings.append(b)
 
     buildings.sort(key=lambda b: b.area_m2, reverse=True)
     for i, b in enumerate(buildings):
         b.index = i
 
     return {
+        "found": buildings,
         "buildings": [b.to_dict() for b in buildings],
         "stats": {
             "crs": crs.to_string(),
@@ -441,7 +499,9 @@ def extract_buildings(
             "vegetation_fraction": round(float(veg.mean()), 4),
             "candidate_components": int(n_labels),
             "buildings_found": len(buildings),
+            "disputed": sum(b.disputed for b in buildings),
             "point_cloud_used": spread is not None,
+            "photo_model": photo.record if photo is not None else None,
             "rejected_as_canopy": rejected_canopy,
             "rejected_as_textured": rejected_texture,
             "rejected_as_irregular": rejected_shape,
@@ -449,6 +509,10 @@ def extract_buildings(
             "params": p.__dict__,
         },
     }
+
+
+def _heights_only(dsm_path, dtm_path, orthophoto_path, params: ExtractionParams, point_cloud_path) -> List[ExtractedBuilding]:
+    return extract_buildings(dsm_path, dtm_path, orthophoto_path, params, None, point_cloud_path)["found"]
 
 
 def _write_debug(folder: Path, profile: Dict[str, Any], **layers: np.ndarray) -> None:

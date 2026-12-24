@@ -8,10 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from ulpin3d.compute.models import PHOTO_MODELS
+from ulpin3d.compute.modes import resolve
+from ulpin3d.reconstruction.photo_buildings import PhotoResult, building_probability
 from ulpin3d.reconstruction.photogrammetry.geometry.building_extraction import ExtractionParams, extract_buildings
 from ulpin3d.reconstruction.photogrammetry.geometry.vertical_slicer import VerticalPropertySlicer, generate_prototype_3d_id
 from ulpin3d.reconstruction.photogrammetry.ingestion.odm_client import PRODUCT_PATHS, REQUIRED_PRODUCTS
@@ -108,23 +112,44 @@ def to_geojson(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"type": "FeatureCollection", "features": feats}
 
 
+def photo_model(products: Dict[str, Path], compute: Optional[str]) -> tuple[Optional[PhotoResult], Dict[str, Any]]:
+    """Run the photo model of the compute mode, and say which one ran or why none did."""
+    choice = resolve(compute)
+    record = {**choice.to_dict(), "photo_model": None, "note": ""}
+    name = choice.settings.photo_model
+    if os.environ.get("ULPIN_PHOTO_MODEL", "").lower() == "off":
+        record["note"] = "The photo model is switched off (ULPIN_PHOTO_MODEL=off), so buildings were found by their heights only."
+        return None, record
+    if not products.get("orthophoto"):
+        record["note"] = "There is no orthophoto, so buildings were found by their heights only."
+        return None, record
+    if not PHOTO_MODELS[name].path.exists():
+        record["note"] = f"The photo model is not installed (ulpin3d-models fetch {name}), so buildings were found by their heights only."
+        return None, record
+    photo = building_probability(products["orthophoto"], choice)
+    return photo, {**record, "photo_model": photo.record}
+
+
 def process_products(products: Dict[str, Path], out_dir: str | Path, survey_id: str, city: str,
                      country_code: str = "IN", params: Optional[ExtractionParams] = None,
-                     odm_meta: Optional[Dict[str, Any]] = None, debug: bool = False) -> Dict[str, Any]:
+                     odm_meta: Optional[Dict[str, Any]] = None, debug: bool = False,
+                     compute: Optional[str] = None) -> Dict[str, Any]:
     """Run extraction + slicing + validation and write buildings.json / buildings.geojson."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     odm_meta = odm_meta or {}
+    photo, used = photo_model(products, compute)
     extraction = extract_buildings(products["dsm"], products["dtm"], products.get("orthophoto"),
                                    params or ExtractionParams(),
                                    debug_dir=out_dir / "debug" if debug else None,
-                                   point_cloud_path=products.get("point_cloud"))
+                                   point_cloud_path=products.get("point_cloud"), photo=photo)
     records = build_records(extraction, survey_id, city, country_code, products, odm_meta)
     result = {
         "survey_id": survey_id,
         "city": city,
         "country_code": country_code[:2].upper(),
         "stats": extraction["stats"],
+        "compute": used,
         "products": {k: str(Path(v).relative_to(out_dir)) if Path(v).is_relative_to(out_dir) else str(v)
                      for k, v in products.items()},
         "buildings": records,

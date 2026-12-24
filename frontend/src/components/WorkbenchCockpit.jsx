@@ -22,6 +22,8 @@ export default function WorkbenchCockpit({
   onOpenPhotogrammetry,
   quality,
   onQualityChange,
+  compute,
+  onComputeChange,
   allBuildings = [],
   onSelectBuilding,
 }) {
@@ -285,7 +287,7 @@ export default function WorkbenchCockpit({
           </svg>
           <span>Layers</span>
         </button>
-        {quality && <GraphicsMenu quality={quality} onChange={onQualityChange} />}
+        {quality && <GraphicsMenu quality={quality} onChange={onQualityChange} compute={compute} onComputeChange={onComputeChange} />}
       </div>
 
       {/* Bottom Right: Zoom & Orientation Controls */}

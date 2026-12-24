@@ -3,19 +3,32 @@
 #   ./run.sh            backend + frontend
 #   ./run.sh --odm      also start a CPU NodeODM worker (Docker) for photogrammetry
 #   ./run.sh --odm-gpu  same with the NVIDIA GPU worker
+#   ./run.sh --compute auto|normal|high   which mode to use (default auto); with
+#                       --odm, high starts the NVIDIA worker
 # First run creates .venv and installs dependencies.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 ODM=""
-for arg in "$@"; do
-  case "$arg" in
-    --odm) ODM=nodeodm ;;
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --odm) ODM="${ODM:-nodeodm}" ;;
     --odm-gpu) ODM=nodeodm-gpu ;;
-    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
-    *) echo "unknown option: $arg" >&2; exit 2 ;;
+    --compute) shift; export ULPIN_COMPUTE="${1:-}" ;;
+    --compute=*) export ULPIN_COMPUTE="${1#*=}" ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
+  shift
 done
+case "${ULPIN_COMPUTE:-auto}" in
+  auto|normal) ;;
+  high) if [ "$ODM" = nodeodm ]; then
+          if command -v nvidia-smi >/dev/null; then ODM=nodeodm-gpu; else echo "No NVIDIA card found: photogrammetry runs on the processor." >&2; fi
+        fi ;;
+  *) echo "--compute must be auto, normal or high" >&2; exit 2 ;;
+esac
+if [ "$ODM" = nodeodm-gpu ]; then export NODEODM_GPU=1; fi
 
 if [ ! -x .venv/bin/python ]; then
   echo "[setup] creating .venv"

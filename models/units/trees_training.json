@@ -7,8 +7,8 @@
  "same_flat": {
   "rows": 2511780,
   "features": 16,
-  "validation_average_precision": 0.9756,
-  "validation_brier": 0.0763
+  "validation_average_precision": 0.9759,
+  "validation_brier": 0.076
  },
  "common_area": {
   "rows": 1091984,

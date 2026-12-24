@@ -4007,3 +4007,37 @@ Step 5 of the approved plan: methods M1 to M5.
 
 ### Status
 Partly complete.
+
+## Entry 0119 — 2026-12-25 IST
+
+### Request
+Finish step 5 (methods) and build step 6 (Normal and High-end GPU mode with a switch) of the approved plan.
+
+### Changes
+- **M3**: a graph neural network replaced the boosted trees. It is better, smaller and faster, and needs no graphics card, so
+  **both modes use it**. The plan had reserved it for High-end. The trees stay as the baseline of E7.
+- **GPU modes** (`compute/modes.py`, `docs/guides/gpu_modes.md`): Auto, Normal GPU, High-end GPU. Order: job, `ULPIN_COMPUTE`,
+  automatic. New: `GET /api/compute`, a Performance menu on the site, `--compute` for `run.sh`, `run.ps1`, `run.bat` and `ulpin3d-survey`,
+  a field per survey job, and the mode, device and model in every result.
+- **Photo models** (`compute/fetch.py`, `reconstruction/photo_buildings.py`): FLAIR-HUB Swin-Tiny and Swin-Large of IGN, checked by hash
+  and converted to ONNX. Buildings are found by photo and heights together; what only the heights show stays, marked as disputed.
+- Floor ranges (M4) replaced the bare floor count in the notes of drone buildings.
+- Notebook for running the High-end part on a cloud card.
+
+### Results
+- E7 on 10,066 flats at 300 unseen Swiss sites, recovered exactly: 94.0% with labels and doors, 82.3% with labels only, 91.7% with
+  doors only, 76.1% from shapes alone. Best simple rule: 54.3%, 14.1%, 8.4%, 10.2%. The old H3: below 1%.
+
+### Errors found by tests
+- The scores of M3 depended on the order of the rooms (one feature was not symmetric). Fixed, all models trained again.
+- The exported network differed from PyTorch by up to 0.03: a division by almost zero blew up rounding differences. Fixed; the
+  training script now refuses an export that differs.
+- With a photo model installed, a building the network did not know vanished without a word. Now it stays as "disputed".
+- High-end put Ultra graphics on any screen and froze a browser without a graphics card. Now only capable screens get Ultra.
+
+### Not done from the plan
+- The LiDAR network (FRACTAL RandLA-Net) is left out. Airborne LiDAR already comes with buildings marked, ours comes from photos, and no
+  open airborne LiDAR of Indian cities was found, so it would add 14 MB and a new library without a use.
+
+### Status
+Step 5 complete. Step 6 complete except for the measurements on an NVIDIA card, which this machine cannot make.

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
@@ -88,6 +88,7 @@ class SampleJobRequest(BaseModel):
     city: str = "survey"
     country_code: str = Field("IN", min_length=2, max_length=2)
     profile: str = DEFAULT_PROFILE
+    compute: Literal["auto", "normal", "high"] = "auto"
     extraction: Optional[ExtractionOverrides] = None
 
 
@@ -166,6 +167,7 @@ def create_job(
     city: str = Form("survey"),
     country_code: str = Form("IN"),
     profile: str = Form(DEFAULT_PROFILE),
+    compute: Literal["auto", "normal", "high"] = Form("auto"),
     min_height_m: Optional[float] = Form(None),
     min_area_m2: Optional[float] = Form(None),
 ) -> Dict[str, Any]:
@@ -173,7 +175,7 @@ def create_job(
     extraction = ExtractionOverrides(min_height_m=min_height_m, min_area_m2=min_area_m2).model_dump()
     try:
         job = mgr.create_from_uploads(((f.filename or "photo.jpg", f.file) for f in photos), name, city,
-                                      country_code, profile, extraction)
+                                      country_code, profile, extraction, compute)
         mgr.start(job.id)
     except KeyError as exc:
         raise HTTPException(400, str(exc).strip("'\""))
@@ -187,7 +189,7 @@ def create_sample_job(req: SampleJobRequest) -> Dict[str, Any]:
     mgr = get_manager()
     try:
         job = mgr.create_from_sample(req.sample, req.name, req.city, req.country_code, req.profile,
-                                     req.extraction.model_dump() if req.extraction else None)
+                                     req.extraction.model_dump() if req.extraction else None, req.compute)
         mgr.start(job.id)
     except KeyError as exc:
         raise HTTPException(400, str(exc).strip("'\""))
