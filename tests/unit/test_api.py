@@ -1,16 +1,16 @@
 """
 Unit Tests for FastAPI 3D ULPIN REST Service Layer
-Conforms to docs/contracts.md § 8.4 and Phase 10A.
+Conforms to docs/specification/contracts.md § 8.4 and Phase 10A.
 """
 import os
 import tempfile
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.api.main import app, get_registry_store, get_rrr_store
-import backend.api.main as api_main
-from backend.core.registry import RegistryStore
-from backend.rights.rrr_model import RRRStore, Right, RightType
+from ulpin3d.api.main import app
+import ulpin3d.api.main as api_main
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.rights.rrr_model import RRRStore, Right, RightType
 
 
 @pytest.fixture

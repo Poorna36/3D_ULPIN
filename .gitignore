@@ -51,3 +51,6 @@ docs/perf-compare/
 
 # Photogrammetry job folders (photos, ODM products, results)
 runs/
+
+# Downloaded datasets and models: fetched by script, never committed
+data/external/

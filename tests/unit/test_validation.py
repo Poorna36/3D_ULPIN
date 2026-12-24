@@ -1,18 +1,14 @@
 """
 Unit Tests for Multi-Tier Validation Engine (T0-T4)
-Conforms to docs/validation.md and Phase 8.
+Conforms to docs/methods/validation.md and Phase 8.
 """
-import pytest
-import numpy as np
 import trimesh
 
-from backend.validation.t0_integrity import T0IntegrityValidator
-from backend.validation.t1_geometry import T1GeometryValidator
-from backend.validation.t2_topology import T2TopologyValidator
-from backend.validation.t3_reconciliation import T3ReconciliationValidator
-from backend.validation.t4_admin import T4AdminValidator
-from backend.simulation.building_gen import generate_mz1_hero_tower
-from backend.simulation.defect_injector import DefectInjector
+from ulpin3d.validation.t0_integrity import T0IntegrityValidator
+from ulpin3d.validation.t1_geometry import T1GeometryValidator
+from ulpin3d.validation.t2_topology import T2TopologyValidator
+from ulpin3d.validation.t3_reconciliation import T3ReconciliationValidator
+from ulpin3d.validation.t4_admin import T4AdminValidator
 
 
 def test_t0_integrity_validation():

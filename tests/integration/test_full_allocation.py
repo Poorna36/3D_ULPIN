@@ -1,15 +1,14 @@
 """
 Integration Test for Vertical Parcel Delineation (H3) & End-to-End Batch Allocation
-Conforms to docs/features.md, docs/aiml.md § 6.3, and Phase 7.8.
+Conforms to docs/specification/features.md, docs/methods/aiml.md § 6.3, and Phase 7.8.
 """
 import os
 import tempfile
-import pytest
-from backend.core.grammar import verify_check_symbol, compute_nk
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
-from backend.simulation.building_gen import generate_mz1_hero_tower
-from ml.h3_delineation import H3Delineator, RoomAdjacencyGraph
+from ulpin3d.identity.grammar import verify_check_symbol
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
+from ulpin3d.simulation.building_gen import generate_mz1_hero_tower
+from ulpin3d.delineation.units import H3Delineator, RoomAdjacencyGraph
 
 
 def test_room_adjacency_and_delineation():

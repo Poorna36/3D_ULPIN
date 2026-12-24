@@ -1,14 +1,14 @@
 """
 Two-State Federation Conformance Test
-Conforms to docs/features.md § 3.10 and Phase 2F.3.
+Conforms to docs/specification/features.md § 3.10 and Phase 2F.3.
 Asserts that identical 3D meshes submitted to different state issuer nodes (e.g. MH and KA)
 receive distinct state-issued RIDs, but compute mathematically identical Natural Keys (NKs).
 """
 import tempfile
 import os
 import trimesh
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
 
 
 def test_federation_same_mesh_different_nodes():

@@ -1,12 +1,12 @@
 """
 Unit Tests for SQLite WAL Registry and SHA-256 Hash Chaining
-Conforms to docs/features.md § 3.2 and docs/implementation_plan.md Phase 2D.
+Conforms to docs/specification/features.md § 3.2 and docs/archive/implementation_plan.md Phase 2D.
 """
 import pytest
 import os
 import tempfile
 import json
-from backend.core.registry import RegistryStore, GENESIS_HASH
+from ulpin3d.identity.registry import RegistryStore, GENESIS_HASH
 
 
 @pytest.fixture

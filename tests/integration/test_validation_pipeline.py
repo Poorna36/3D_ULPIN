@@ -1,6 +1,6 @@
 """
 Integration Test for End-to-End Validation Pipeline (T0-T4 + H4)
-Conforms to docs/validation.md, docs/aiml.md § 6.4, and Phase 8B.7.
+Conforms to docs/methods/validation.md, docs/methods/aiml.md § 6.4, and Phase 8B.7.
 
 Validates that:
 1. Injected defects (OVERLAP, UNDERCOUNT, HEIGHT_ERROR, MISSING_COMMON)
@@ -9,15 +9,11 @@ Validates that:
    in the top-3 ranked findings.
 3. The Active Learning feedback loop records examiner decisions and adapts tolerances.
 """
-import pytest
-import trimesh
-from backend.simulation.building_gen import BuildingGenerator, generate_mz1_hero_tower
-from backend.simulation.defect_injector import DefectInjector, DefectType
-from backend.validation.t0_integrity import T0IntegrityValidator
-from backend.validation.t1_geometry import T1GeometryValidator
-from backend.validation.t2_topology import T2TopologyValidator
-from backend.validation.t4_admin import T4AdminValidator
-from ml.h4_topology_validator import H4TopologyValidator
+from ulpin3d.simulation.building_gen import generate_mz1_hero_tower
+from ulpin3d.simulation.defect_injector import DefectInjector
+from ulpin3d.validation.t0_integrity import T0IntegrityValidator
+from ulpin3d.validation.t2_topology import T2TopologyValidator
+from ulpin3d.validation.triage import H4TopologyValidator
 
 
 def test_validation_pipeline_defect_detection_and_h4_ranking():

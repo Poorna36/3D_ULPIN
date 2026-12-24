@@ -23,3 +23,13 @@ def seeded_registry():
         seed_hero_towers()
     yield
     shutil.rmtree(_DIR, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def demo_records_are_restored():
+    """Some tests publish drone buildings into the shared demo list; undo that after each test."""
+    from ulpin3d.api.demo.store import BUILDINGS_DB
+    before = {city: list(records) for city, records in BUILDINGS_DB.items()}
+    yield
+    for city, records in before.items():
+        BUILDINGS_DB[city][:] = records

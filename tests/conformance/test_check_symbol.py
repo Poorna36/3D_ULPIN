@@ -1,10 +1,10 @@
 """
 Conformance Test Suite for ISO 7064 MOD 37,36 and RID Grammar
-Conforms to docs/features.md § 3.4 and § 3.10.
+Conforms to docs/specification/features.md § 3.4 and § 3.10.
 """
 import pytest
 import random
-from backend.core.grammar import (
+from ulpin3d.identity.grammar import (
     compute_check_symbol,
     verify_check_symbol,
     format_rid,
@@ -33,7 +33,7 @@ def test_single_character_substitution_detection():
     """ISO 7064 MOD 37,36 must detect 100% of single-character substitution errors."""
     payload = "SYNTHETIC0001AB0004U0A3F1"
     chk = compute_check_symbol(payload)
-    valid_str = payload + chk
+    payload + chk
 
     # Test all possible substitutions across all 25 payload positions
     trials = 500

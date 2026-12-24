@@ -1,9 +1,10 @@
-import os, sys
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
-from backend.simulation.building_gen import generate_mz1_hero_tower, generate_bz1_hero_tower
-from ml.h3_delineation import H3Delineator
+import os
+import sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
+from ulpin3d.simulation.building_gen import generate_mz1_hero_tower, generate_bz1_hero_tower
+from ulpin3d.delineation.units import H3Delineator
 
 DB_PATH = os.environ.get('REGISTRY_DB_PATH', 'registry.db')
 

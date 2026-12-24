@@ -1,6 +1,6 @@
 """
 Integration Test for 3D ULPIN Cadastral Interoperability Roundtrip
-Conforms to docs/features.md § 3.10 and Phase 9.9.
+Conforms to docs/specification/features.md § 3.10 and Phase 9.9.
 
 Validates that:
 1. Units are allocated in the 3D ULPIN registry with valid RIDs.
@@ -14,11 +14,11 @@ Validates that:
 import os
 import tempfile
 import trimesh
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
-from backend.simulation.building_gen import BuildingGenerator, BuildingStructure, GeneratedVolume
-from backend.rights.rrr_model import RRRStore, Right, RightType, Restriction, RestrictionType, Responsibility, ResponsibilityType
-from backend.rights.export import CadastralExporter
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
+from ulpin3d.simulation.building_gen import BuildingStructure, GeneratedVolume
+from ulpin3d.rights.rrr_model import RRRStore, Right, RightType
+from ulpin3d.rights.export import CadastralExporter
 
 
 def test_cadastral_export_roundtrip_preserves_rids():

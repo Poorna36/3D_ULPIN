@@ -1,85 +1,56 @@
-# 3D ULPIN Generation & Vertical Property Mapping System
+# 3D ULPIN
 
-## Project purpose
+A research prototype that gives flats, floors, parking levels and tunnels a proposed 3D identifier, and checks what
+the available evidence can and cannot prove about them.
 
-This repository is a hackathon-grade blueprint and implementation contract for SIH26011:
-**3D ULPIN Generation and Vertical Property Mapping System**.
+> **Not an official ULPIN.** Identifiers from this project are proposals. They are not issued by any authority and
+> say nothing about ownership. Demonstration buildings are unverified and carry no rights, approvals or findings.
 
-The goal is to build a **city-agnostic 3D cadastral/vertical-property engine** that can ingest heterogeneous geospatial inputs, construct validated 3D property volumes, associate them with parent parcels/buildings, and generate a proposed 3D spatial identifier layer.
-
-### Initial pilot cities
-
-- Bengaluru, India — primary development pilot
-- Mumbai, India — primary Indian validation pilot
-- Singapore — international 3D-cadastre benchmark
-- Rotterdam/Amsterdam, Netherlands — international geospatial/LiDAR benchmark
-
-The four-city design is intentional: the core engine must not be hard-coded to one city's data model.
-
-## Critical scope distinction
-
-This project is a **technical prototype and spatial identity layer**. It must never claim that a generated identifier is an official government ULPIN, title, ownership certificate, or legal property right unless an authorized authority explicitly confirms that status.
-
-Likewise, geometry derived from imagery/LiDAR must not be presented as proof of legal unit boundaries unless authoritative cadastral/building-plan data establishes those boundaries.
-
-## Core pipeline
-
-Data adapters -> normalization/CRS -> building/parcel ingestion -> 3D reconstruction -> vertical segmentation -> volumetric parcel generation -> topology validation -> identifier generation -> PostGIS/3D Tiles -> CesiumJS visualization -> audit trail.
-
-## Non-negotiable engineering principles
-
-1. Preserve source data and provenance.
-2. Never silently alter authoritative input.
-3. Never silently overwrite the PS or approved solution.
-4. Every material project change must be appended to `progress.md`.
-5. Errors and their fixes must be logged concisely.
-6. Prefer deterministic geometry and identifiers.
-7. Separate inferred geometry from authoritative geometry.
-8. Treat city-specific ingestion as an adapter, not a rewrite of the core engine.
-9. Validate before publishing a 3D property volume.
-10. Build for scale, but demonstrate a controlled pilot first.
+Built for problem statement SIH26011, *3D ULPIN Generation and Vertical Property Mapping System*.
 
 ## Quick start
 
 ```bash
-./run.sh                 # Linux / macOS: API on :8000, frontend on :5173 (first run installs deps)
-./run.sh --odm           # also start a NodeODM worker for drone photogrammetry (Docker)
-run.bat                  # Windows (expects .venv and frontend/node_modules to exist)
+./run.sh            # Linux, macOS: API on :8000, site on :5173 (first run installs everything)
+./run.sh --odm      # also starts a drone photogrammetry worker (Docker)
+run.bat             # Windows, expects .venv and frontend/node_modules
 ```
 
-Configuration lives in `.env` (backend) and `frontend/.env.local` (frontend); see `.env.example` and
-`frontend/.env.example`. Without a Cesium ion token the globe still runs with ArcGIS imagery and
-flat terrain.
+Settings are in `.env` and `frontend/.env.local`; see the two `.env.example` files. The globe also runs without a
+Cesium ion token, with flat terrain.
 
-- **Drone photogrammetry**: real reconstruction with OpenDroneMap, building extraction, floors,
-  validation and prototype 3D IDs. Processing profiles (lite / standard / high / ultra) match the
-  hardware; see `photogrammetry/README.md`.
-- **Graphics quality**: the globe has Low / Balanced / High / Ultra presets with auto-detection, so it
-  runs on integrated GPUs too; see `frontend/README.md`.
+```bash
+make setup          # Python environment and site packages
+make test           # backend and site tests
+make lint
+```
 
-Tests: `pytest` (backend and photogrammetry) and `cd frontend && npm test && npm run lint`.
+## Where things are
 
-## Repository map
+| Folder | What it holds |
+|---|---|
+| `src/ulpin3d/identity` | IDs, natural key, spatial address, continuity test, registry |
+| `src/ulpin3d/evidence` | Readers, provenance, coordinate systems, measurement error |
+| `src/ulpin3d/reconstruction` | Drone photogrammetry, building extraction, floor levels |
+| `src/ulpin3d/delineation` | Grouping rooms into flats |
+| `src/ulpin3d/validation` | Checks T0 to T4 and the ranking of findings |
+| `src/ulpin3d/rights` | Rights model, statutes, exports |
+| `src/ulpin3d/simulation` | Synthetic buildings, sensors and defects |
+| `src/ulpin3d/api` | HTTP interface and demonstration records |
+| `frontend` | Web site (React, CesiumJS, Three.js) |
+| `tests` | `unit`, `integration`, `conformance`, `photogrammetry`, and `regression` for every bug found |
+| `data` | `reference` (real, licensed), `proxy` (stand-ins), `synthetic`, `metadata` |
+| `docs` | `problem` (locked), `specification`, `methods`, `evaluation`, `decisions`, `guides`, `archive` |
 
-- `ps.md`, `ps-2.md` — locked problem statement (ps-2 is the complete transcription)
-- `solution.md` — locked baseline proposed solution
-- `ai-rules.md`, `AGENT_CONTRACT.md` — rules for anyone (human or tool) changing the repo
-- `progress.md` — append-only engineering log
-- `docs/` — architecture, contracts, data, pipeline, validation, AI/ML, decisions, features
-- `backend/` — FastAPI cadastre API: registry, grammar, ICT, allocator, rights, T0–T4 validation
-- `photogrammetry/` — drone pipeline: NodeODM client, building extraction, slicer, jobs API
-- `frontend/` — React + CesiumJS client
-- `ml/` — H2–H4 models (level inference, delineation, topology triage)
-- `services/` — prototype building store and identifier generator used by the demo API
-- `tests/` — backend unit, integration, conformance and benchmark tests
-- `data/` — pilot boundaries, alignments and footprints
-- `docker-compose.yml` — NodeODM workers (CPU, or NVIDIA GPU with `--profile gpu`)
-- `development.md`, `testing.md` — workflow and test strategy
+The evidence behind the project is on the `research` branch: literature, law, datasets, similar projects and an audit
+of this code.
 
-## Build philosophy
+## Rules of the project
 
-The hackathon implementation should prove the hardest part:
+- A check that did not run is `UNVERIFIABLE`, never a pass.
+- Every record says where it comes from: real, proxy, synthetic or unverified.
+- Models propose, rules decide, people sign.
+- Geometry from photos or scans is not proof of a legal boundary.
 
-> authoritative/traceable geospatial inputs can be transformed into valid, queryable 3D property volumes and inspected from Earth level down to an individual vertical unit.
-
-The 3D globe is the interface. PostGIS is the spatial database. The 3D ULPIN engine is the domain logic.
+`ai-rules.md` and `AGENT_CONTRACT.md` bind everyone who changes the repository. `progress.md` is the append-only
+engineering log. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before a change.

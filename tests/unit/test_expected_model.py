@@ -1,13 +1,12 @@
 """
 Unit Tests for Expected-Model Pipeline (Phase 5)
-Conforms to docs/pipeline.md § 4.2 and Phase 5.8.
+Conforms to docs/methods/pipeline.md § 4.2 and Phase 5.8.
 """
 import os
 import tempfile
-import pytest
-from backend.ingestion.plan_parser import DXFParser, IFCParser
-from backend.expected_model.plan_to_levels import PlanToLevels
-from backend.expected_model.rera_validator import RERAValidator
+from ulpin3d.evidence.plan_parser import DXFParser
+from ulpin3d.evidence.plan_to_levels import PlanToLevels
+from ulpin3d.validation.rera_validator import RERAValidator
 
 
 def test_dxf_parsing_and_3d_extrusion():

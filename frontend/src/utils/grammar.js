@@ -1,6 +1,6 @@
 /**
  * 3D ULPIN Grammar & Three-Layer Identity Architecture
- * Conforms strictly to docs/features.md, docs/contracts.md, and docs/decisions.md.
+ * Conforms strictly to docs/specification/features.md, docs/specification/contracts.md, and docs/decisions/decisions.md.
  * 
  * Layer 1: REGISTRY ID (RID)     — ULPIN14-BLD-CLSSEQ-CHK
  * Layer 2: NATURAL KEY (NK)      — SHA-256 canonical digest + 3D Morton interior point
@@ -11,7 +11,7 @@ export const CHARSET_ALPHANUMERIC = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 export const CROCKFORD_BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // No I, L, O, U
 
 /**
- * 10 Canonical Object Classes defined in docs/features.md Section 3.5
+ * 10 Canonical Object Classes defined in docs/specification/features.md Section 3.5
  */
 export const OBJECT_CLASSES = {
   S: { code: 'S', name: 'Surface Parcel Column', geometry: 'Prism', parent: 'ULPIN', minEvidence: 'E1', color: '#919191' },
@@ -29,7 +29,7 @@ export const OBJECT_CLASSES = {
 /**
  * ISO 7064 MOD 37,36 Check Symbol Algorithm
  * Catches 100% of single-character substitutions and adjacent transpositions.
- * docs/features.md Section 3.4
+ * docs/specification/features.md Section 3.4
  */
 export function computeCheckSymbol(payload) {
   const cleanPayload = payload.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
@@ -112,7 +112,7 @@ export function parseRID(rid) {
 
 /**
  * Simple 3D Morton (Z-order) bit interleave for 63-bit spatial address
- * Quantises lon, lat, and height. docs/features.md Section 3.6 / 3.7
+ * Quantises lon, lat, and height. docs/specification/features.md Section 3.6 / 3.7
  */
 export function encodeMorton3D(lon, lat, height = 0) {
   // Normalize lon (-180..180), lat (-90..90), height (-200..2000m) to 21-bit integers

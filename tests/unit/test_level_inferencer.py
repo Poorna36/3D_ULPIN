@@ -1,10 +1,9 @@
 """
 Unit Tests for Sensor-Side Level Inferencer & Viterbi DP Alignment (Phase 6C)
-Conforms to docs/pipeline.md § 4.4 and Phase 6C.5.
+Conforms to docs/methods/pipeline.md § 4.4 and Phase 6C.5.
 """
-import pytest
 import numpy as np
-from ml.h2_level_inferencer import LevelInferencer, CandidatePeak
+from ulpin3d.reconstruction.level_inferencer import LevelInferencer, CandidatePeak
 
 
 def test_peak_extraction_from_point_cloud():

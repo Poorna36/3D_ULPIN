@@ -1,6 +1,6 @@
 """
 Unit tests for Data Provenance Ledger and Readers.
-Conforms to docs/implementation_plan.md Phase 1.7.
+Conforms to docs/archive/implementation_plan.md Phase 1.7.
 
 Tests:
   - 100% provenance tag coverage ('REAL', 'PROXY', 'SYNTHETIC', 'REAL-FOREIGN', 'REAL-OWN')
@@ -9,20 +9,18 @@ Tests:
   - assert_no_conflation passes on clean data and raises AssertionError on conflation
   - GISReader, LidarReader, IFCReader provenance integration
 """
-import os
 import json
-import tempfile
 import pytest
 import numpy as np
 
-from backend.ingestion.provenance import (
+from ulpin3d.evidence.provenance import (
     ProvenanceRecord,
     LedgerStore,
     VALID_PROVENANCE_TAGS,
 )
-from backend.ingestion.gis_reader import GISReader
-from backend.ingestion.lidar_reader import LidarReader, PointCloudData
-from backend.ingestion.ifc_reader import IFCReader
+from ulpin3d.evidence.gis_reader import GISReader
+from ulpin3d.evidence.lidar_reader import LidarReader, PointCloudData
+from ulpin3d.evidence.ifc_reader import IFCReader
 
 
 @pytest.fixture
@@ -240,7 +238,7 @@ def test_gis_reader_provenance(tmp_path, ledger):
 
 def test_lidar_reader_provenance(tmp_path, ledger):
     """Test LidarReader with simulated synthetic LAS file attaches ProvenanceRecord."""
-    reader = LidarReader(ledger=ledger)
+    LidarReader(ledger=ledger)
     # Read nonexistent or synthetic file with fallback
     pts = np.array([[0.0, 0.0, 10.0], [1.0, 1.0, 10.5], [2.0, 2.0, 11.0]])
     pcd = PointCloudData(
@@ -290,7 +288,7 @@ def test_vector_without_crs_is_assumed_wgs84_and_reprojected(tmp_path):
     import pytest
     gpd = pytest.importorskip("geopandas")
     from shapely.geometry import Point
-    from backend.ingestion.gis_reader import GISReader
+    from ulpin3d.evidence.gis_reader import GISReader
 
     path = tmp_path / "nocrs.shp"
     gpd.GeoDataFrame({"name": ["a"]}, geometry=[Point(77.5946, 12.9716)], crs=None).to_file(path)

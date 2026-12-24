@@ -1,27 +1,22 @@
 """
 Comprehensive Unit & Integration Tests for Phase 12 Architectural Weight Improvements
-Conforms to docs/implementation_plan.md Phase 12 (12A, 12B, 12C, 12D, 12E).
+Conforms to docs/archive/implementation_plan.md Phase 12 (12A, 12B, 12C, 12D, 12E).
 """
 import pytest
 from fastapi.testclient import TestClient
 import trimesh
-import numpy as np
 
-from backend.api.main import app, get_registry_store
-from backend.core.grammar import (
-    get_statutory_anchor,
-    Jurisdiction,
-    StatutoryAnchor,
-    JURISDICTION_STATUTORY_MAP
+from ulpin3d.api.main import app
+from ulpin3d.identity.grammar import (
+    get_statutory_anchor
 )
-from backend.core.registry import RegistryStore
-from backend.expected_model.rera_validator import compute_rera_compliance
+from ulpin3d.identity.registry import RegistryStore
 
 
 import os
 import tempfile
-import backend.api.main as api_main
-from backend.rights.rrr_model import RRRStore
+import ulpin3d.api.main as api_main
+from ulpin3d.rights.rrr_model import RRRStore
 
 
 @pytest.fixture
@@ -137,7 +132,7 @@ def test_12b_legacy_identifier_crosswalk(client):
     assert legacy_ids[0]["legacy_value"] == "Plot 412/1A"
 
     # Resolve crosswalk via query params
-    res_crosswalk = client.get(f"/resolve/ANY_PLACEHOLDER?legacy_system=CTS&legacy_value=Plot+412%2F1A")
+    res_crosswalk = client.get("/resolve/ANY_PLACEHOLDER?legacy_system=CTS&legacy_value=Plot+412%2F1A")
     assert res_crosswalk.status_code == 200
     assert res_crosswalk.json()["rid"] == assigned_rid
 

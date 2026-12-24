@@ -3894,3 +3894,36 @@ have no source, and correct the data labels.
 
 ### Status
 Complete.
+
+## Entry 0116 — 2026-12-24 IST
+
+### Request
+Step 3 of the approved plan: arrange the project like a professional scientific one, without changing how it behaves.
+
+### Changes
+- All Python code is one package, `src/ulpin3d` (identity, evidence, reconstruction, delineation, validation, rights,
+  simulation, api). `backend/api/main.py` only forwards, so an existing start command keeps working.
+- `docs/` is sorted into problem, specification, methods, evaluation, decisions, guides and archive. Development,
+  testing and dependency guides moved there from the root.
+- `docs/problem/` holds the locked `ps.md`, `ps-2.md` and `solution.md`: moved, not edited. `SHA256SUMS` proves it and
+  CI checks it. SHA-256 before and after are identical.
+- `data/` folders say how far data can be trusted: reference, proxy, synthetic, metadata. The placeholder rectangles
+  lost "overture" from their names.
+- Tests: `unit`, `integration`, `conformance`, `photogrammetry`, `regression`.
+- New: `pyproject.toml`, `Makefile`, `CONTRIBUTING.md`, `CHANGELOG.md`, CI, a link check for documents. README rewritten.
+- The empty `source/absoulte_truth(ps).md` was deleted. The v6 research dossier moved to `docs/archive/`.
+- 131 unused imports and 10 unused variables removed (ruff).
+
+### Found
+- `seed_phase0.py` no longer produced the files that are in the repository. Fixed: all 15 files now match.
+- Tests shared one list of demonstration buildings, so the result depended on their order. Each test now restores it.
+
+### Verified
+- 263 backend tests before and after the move, 27 frontend tests, lint and link check clean.
+- `uvicorn backend.api.main:app` and `uvicorn --app-dir src ulpin3d.api.main:app` both load.
+
+### Not decided
+- No LICENSE file: the whole team has to choose one.
+
+### Status
+Complete.

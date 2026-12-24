@@ -13,8 +13,8 @@ import pytest
 import trimesh
 from fastapi.testclient import TestClient
 
-from backend.api.main import app
-from services.api.store import BUILDINGS_DB, PARCELS_DB
+from ulpin3d.api.main import app
+from ulpin3d.api.demo.store import BUILDINGS_DB, PARCELS_DB
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "frontend" / "src"

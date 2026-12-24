@@ -1,13 +1,13 @@
 """
 Integration Test for ICT Unit Partition / Remodel (SPLIT)
-Conforms to docs/features.md § 3.8 and Phase 2E.3.
+Conforms to docs/specification/features.md § 3.8 and Phase 2E.3.
 """
 import tempfile
 import os
 import trimesh
-from backend.core.ict import ict_evaluate, ICTDecision
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
+from ulpin3d.identity.ict import ict_evaluate, ICTDecision
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
 
 
 def test_ict_unit_partition_remodel():
@@ -21,7 +21,7 @@ def test_ict_unit_partition_remodel():
 
         # 1. Original parent unit (20m x 10m x 3.2m)
         orig_unit = trimesh.creation.box(extents=[20.0, 10.0, 3.2])
-        res_orig = allocator.allocate(
+        allocator.allocate(
             ulpin14="MH2700010001AA",
             cls="U",
             mesh=orig_unit,

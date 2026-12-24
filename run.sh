@@ -35,7 +35,7 @@ fi
 mkdir -p runs/.tmp
 export TMPDIR="${TMPDIR:-$PWD/runs/.tmp}"
 
-.venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 &
+.venv/bin/python -m uvicorn --app-dir src ulpin3d.api.main:app --host 127.0.0.1 --port 8000 &
 API_PID=$!
 (cd frontend && npm run dev -- --host 127.0.0.1 --port 5173) &
 WEB_PID=$!

@@ -1,12 +1,10 @@
 """
 Unit Tests for Parametric Building Generator, Defect Injector, and Sensor Simulator
-Conforms to docs/features.md § 3.5, docs/implementation_plan.md Phase 3.
+Conforms to docs/specification/features.md § 3.5, docs/archive/implementation_plan.md Phase 3.
 """
-import pytest
-import numpy as np
 import trimesh
 
-from backend.simulation.building_gen import (
+from ulpin3d.simulation.building_gen import (
     BuildingGenerator,
     BuildingTypology,
     generate_mz1_hero_tower,
@@ -16,8 +14,8 @@ from backend.simulation.building_gen import (
     generate_commercial_campus,
     generate_arasaka_tower
 )
-from backend.simulation.defect_injector import DefectInjector, DefectType
-from backend.simulation.sensor_sim import SensorSimulator
+from ulpin3d.simulation.defect_injector import DefectInjector, DefectType
+from ulpin3d.simulation.sensor_sim import SensorSimulator
 
 
 def test_building_generator_all_ten_classes():

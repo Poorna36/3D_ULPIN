@@ -1,4 +1,4 @@
-// Demonstration records: Singapore. Same content as services/api/store.py.
+// Demonstration records: Singapore. Same content as src/ulpin3d/api/demo/store.py.
 // Names, positions, heights and floor counts were compiled by the project team without recording the
 // source, so they are UNVERIFIED (or SYNTHETIC) and NOT_ASSESSED. No rights, approvals or findings.
 

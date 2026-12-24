@@ -1,14 +1,13 @@
 """
 Unit Tests for Identity Continuity Test (ICT) and Allocator
-Conforms to docs/features.md § 3.8 and docs/implementation_plan.md Phase 2E & 2F.
+Conforms to docs/specification/features.md § 3.8 and docs/archive/implementation_plan.md Phase 2E & 2F.
 """
-import pytest
 import tempfile
 import os
 import trimesh
-from backend.core.ict import ict_evaluate, ICTDecision
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
+from ulpin3d.identity.ict import ict_evaluate, ICTDecision
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
 
 
 def test_ict_evaluation_continue():

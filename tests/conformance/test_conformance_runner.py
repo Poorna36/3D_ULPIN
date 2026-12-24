@@ -1,7 +1,7 @@
 """
 Full Conformance Suite Execution Test
 """
-from backend.identity.conformance import run_conformance_suite
+from ulpin3d.identity.conformance import run_conformance_suite
 
 
 def test_full_conformance_suite():

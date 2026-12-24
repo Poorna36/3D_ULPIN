@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ulpin3d"
+version = "2.0.0.dev0"
+description = "Research prototype for identifying and checking three-dimensional property units"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+exchange = ["ifcopenshell>=0.8.4", "ifctester>=0.8.4"]
+dev = ["jsonschema>=4.20", "ruff>=0.6"]
+
+[project.scripts]
+ulpin3d-survey = "ulpin3d.reconstruction.photogrammetry.run_survey:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"ulpin3d.api" = ["console/*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]   # imports, statements, syntax and pyflakes: real mistakes, not style
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "E741"]   # importorskip before imports; short names in geometry tests
