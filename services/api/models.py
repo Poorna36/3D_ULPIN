@@ -7,15 +7,16 @@ from pydantic import BaseModel, Field
 class Provenance(BaseModel):
     source_dataset: str
     crs: str
-    acquired_at: str
-    processing_version: str
-    operator: str
+    status: str = "UNVERIFIED"
+    acquired_at: Optional[str] = None
+    processing_version: Optional[str] = None
+    operator: Optional[str] = None
     transformations: List[str] = Field(default_factory=list)
 
 class ValidationCheck(BaseModel):
     id: str
     label: str
-    status: str  # VALID, REVIEW, INVALID
+    status: str  # VALID, REVIEW, INVALID or NOT_ASSESSED
 
 class Floor(BaseModel):
     floor_id: str
@@ -55,5 +56,6 @@ class Parcel(BaseModel):
     coordinates: List[List[float]]  # [[lon, lat], ...]
     elevation_reference: float
     source: str
-    status: str = "VALID"
+    status: str = "NOT_ASSESSED"
+    data_provenance: str = "PROXY"
 

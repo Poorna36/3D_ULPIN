@@ -15,19 +15,36 @@
         "name": "Whitefield / EPIP Zone / Bellandur",
         "city": "Bengaluru",
         "state": "Karnataka",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "source": "UPOR / Overture Maps Boundary",
-        "crs": "EPSG:4326"
+        "crs": "EPSG:4326",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
-            [77.7100, 12.9980],
-            [77.7550, 12.9980],
-            [77.7550, 12.9600],
-            [77.7100, 12.9600],
-            [77.7100, 12.9980]
+            [
+              77.71,
+              12.998
+            ],
+            [
+              77.755,
+              12.998
+            ],
+            [
+              77.755,
+              12.96
+            ],
+            [
+              77.71,
+              12.96
+            ],
+            [
+              77.71,
+              12.998
+            ]
           ]
         ]
       }

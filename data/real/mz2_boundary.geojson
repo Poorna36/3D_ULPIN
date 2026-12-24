@@ -15,20 +15,40 @@
         "name": "Dharavi / Mahim / BKC",
         "city": "Mumbai",
         "state": "Maharashtra",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "source": "MCGM Open GIS / Overture Maps Boundary",
-        "crs": "EPSG:4326"
+        "crs": "EPSG:4326",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
-            [72.8450, 19.0750],
-            [72.8780, 19.0750],
-            [72.8780, 19.0500],
-            [72.8520, 19.0400],
-            [72.8410, 19.0520],
-            [72.8450, 19.0750]
+            [
+              72.845,
+              19.075
+            ],
+            [
+              72.878,
+              19.075
+            ],
+            [
+              72.878,
+              19.05
+            ],
+            [
+              72.852,
+              19.04
+            ],
+            [
+              72.841,
+              19.052
+            ],
+            [
+              72.845,
+              19.075
+            ]
           ]
         ]
       }

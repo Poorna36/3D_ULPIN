@@ -13,9 +13,8 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: building.height + 25,
       color: '#a6a6a6',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-A00001-8`,
-      status: 'VERIFIED',
-      legalBasis: 'Transferable Development Rights (TDR / FSI) statutory buffer',
-      desc: 'Sanctioned volumetric airspace entitlement above maximum roofline.'
+      legalBasis: 'Assumed. Height limits restrict building; they do not create ownership of air.',
+      desc: 'Space above the roof.'
     },
     {
       cls: 'U',
@@ -24,7 +23,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: building.height,
       color: '#bdbdbd',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-U00101-5`,
-      status: 'VERIFIED',
       legalBasis: 'Apartment Ownership Acts + RERA Carpet Area definition',
       desc: 'Exclusive freehold strata units with individual legal boundaries.'
     },
@@ -35,7 +33,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: building.height,
       color: '#b0b0b0',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-C00001-9`,
-      status: 'VERIFIED',
       legalBasis: 'RERA 2016 Common Facilities & Undivided Share (UDS)',
       desc: 'Stairwells, elevator cores, refuge floors, and entrance lobbies.'
     },
@@ -46,7 +43,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: 18,
       color: '#949494',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-E00001-3`,
-      status: 'PASS',
       legalBasis: 'Transit Authority Elevated Right-of-Way Grant',
       desc: 'Overpassing metro/transit viaduct passing adjacent to parcel column.'
     },
@@ -57,7 +53,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: building.height,
       color: '#e5e5e5',
       rid: building.canonical_rid || `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-B00001-7`,
-      status: 'VERIFIED',
       legalBasis: 'Municipal Sanctioned Plan (AutoDCR / BBMP)',
       desc: 'Total sanctioned geometric envelope enclosing all interior levels.'
     },
@@ -68,7 +63,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: 0,
       color: '#919191',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-S00001-4`,
-      status: 'VERIFIED',
       legalBasis: 'State Revenue Department Cadastral Parcel Survey',
       desc: 'Ground parcel polygon extruded between subterranean limit and ground level.'
     },
@@ -79,7 +73,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: 0,
       color: '#717171',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-P00001-1`,
-      status: 'VERIFIED',
       legalBasis: 'Allotted Accessory Spaces under Apartment Deed',
       desc: 'Subsurface vehicular parking bays, mechanical ventilation, and DG sets.'
     },
@@ -101,9 +94,8 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
       z_max: -16,
       color: '#ef4444',
       rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-T00001-5`,
-      status: 'VERIFIED',
-      legalBasis: 'Metro Railways (Construction of Works) Act 1978',
-      desc: 'Subterranean transit tunnel passing beneath parcel with clearance zone.'
+      legalBasis: 'Metro Railways (Construction of Works) Act 1978: right of user. A separate 3D title is assumed.',
+      desc: 'A tunnel below the parcel.'
     }
   ];
 
@@ -113,11 +105,10 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
         <div className="modal-header">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="badge badge-primary">R1 HEADLINE QUERY</span>
-              <span className="mono" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>docs/eval_results.md Section 7</span>
+              <span className="badge badge-draft">ILLUSTRATION, NOT A SURVEY</span>
             </div>
             <h2 style={{ margin: '6px 0 0 0', fontSize: '18px' }}>
-              "What is Below / Above This Parcel?" — Vertical Strata Elevation Profile
+              What can lie above and below a parcel
             </h2>
           </div>
           <button className="btn-icon" onClick={onClose} title="Close">
@@ -129,7 +120,7 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
         </div>
 
         <div style={{ margin: '12px 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
-          Resolving stacked 3D property boundaries, subterranean transit tunnels, and airspace rights in strict elevation order (<strong>z = -30m to +{(building.height + 25).toFixed(0)}m</strong>):
+          Typical layers, from <strong>+{(building.height + 25).toFixed(0)} m</strong> down to <strong>-30 m</strong>. Only the building height comes from this record; the other layers are examples.
         </div>
 
         {/* Vertical Column Stack */}
@@ -177,9 +168,6 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
                   <span className="mono" style={{ fontSize: '11px', fontWeight: 600, color: layer.color }}>
                     z: {layer.z_min > 0 ? `+${layer.z_min}m` : `${layer.z_min}m`} → {layer.z_max > 0 ? `+${layer.z_max}m` : `${layer.z_max}m`}
                   </span>
-                  <div>
-                    <span className="badge badge-valid" style={{ fontSize: '9px', padding: '1px 5px' }}>{layer.status}</span>
-                  </div>
                 </div>
               </div>
 
@@ -188,7 +176,7 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
               </div>
 
               <div style={{ fontSize: '10px', color: '#e5e5e5', marginTop: '4px' }}>
-                <strong>Statutory Basis:</strong> {layer.legalBasis}
+                <strong>Legal basis:</strong> {layer.legalBasis}
               </div>
             </div>
           ))}
@@ -196,7 +184,7 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
 
         <div className="modal-footer" style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-            100% volume conservation & non-overlapping boundary constraints verified mathematically.
+            Checks for a real record run in the validation console.
           </span>
           <button className="btn" onClick={onClose}>Close Explorer</button>
         </div>

@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { tierStatus, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tiersFromReport, unreachableTiers } from '../src/utils/validationTiers.js';
 
@@ -34,4 +34,10 @@ test('tiers without checks are never PASS', () => {
 test('unreachable backend gives unverifiable tiers with the reason', () => {
   const t = unreachableTiers('B1', 'Backend unreachable');
   assert.ok(t.every(x => x.status === 'UNVERIFIABLE' && x.findings[0].message === 'Backend unreachable'));
+});
+
+test('a tier with a check that did not run is not a pass', () => {
+  assert.equal(tierStatus([{ status: 'PASS' }, { status: 'SKIP' }]), 'UNVERIFIABLE');
+  assert.equal(tierStatus([{ status: 'PASS' }, { status: 'PASS' }]), 'PASS');
+  assert.equal(tierStatus([{ status: 'SKIP' }, { status: 'FAIL' }]), 'FAIL');
 });

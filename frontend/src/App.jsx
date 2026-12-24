@@ -181,24 +181,6 @@ export default function App() {
     setFlyTimestamp(Date.now());
   }, []);
 
-  // Real-world conflict scenario launcher
-  const handleTriggerConflict = useCallback((scenario) => {
-    if (scenario.city && scenario.city !== city) {
-      handleCitySelect(scenario.city, 'globe');
-    }
-    const targetBld = allBuildings.find(b => b.building_id === scenario.building_id) || null;
-    if (targetBld) {
-      setSelected(targetBld);
-    }
-    if (scenario.coords) {
-      cameraControlsRef.current?.flyToCoords(scenario.coords);
-    }
-    setShowConflicts(false);
-    setTimeout(() => {
-      setShowValidation(true);
-    }, 2200);
-  }, [city, allBuildings, handleCitySelect]);
-
   const handleEnterApp = useCallback((targetCity) => {
     if (targetCity && typeof targetCity === 'string') {
       handleCitySelect(targetCity);
@@ -464,7 +446,6 @@ export default function App() {
       {showConflicts && (
         <ConflictWorkflowModal
           onClose={() => setShowConflicts(false)}
-          onTriggerScenario={handleTriggerConflict}
         />
       )}
 
@@ -476,10 +457,7 @@ export default function App() {
       )}
 
       {showSandbox && (
-        <OpenAPISandboxModal
-          building={selectedBuilding || (buildings && buildings[0]) || (allBuildings && allBuildings[0])}
-          onClose={() => setShowSandbox(false)}
-        />
+        <OpenAPISandboxModal onClose={() => setShowSandbox(false)} />
       )}
 
       {showExport && (selectedBuilding || (buildings && buildings[0]) || (allBuildings && allBuildings[0])) && (

@@ -9,8 +9,9 @@
         "line_name": "Purple Line (Challaghatta - Whitefield)",
         "type": "ELEVATED_AND_UNDERGROUND",
         "ps_class": "E",
-        "data_provenance": "REAL",
-        "license": "BMRCL Open Operational Route Map"
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
       },
       "geometry": {
         "type": "LineString",
@@ -45,8 +46,9 @@
         "line_name": "Green Line (Nagasandra - Silk Institute)",
         "type": "ELEVATED_AND_UNDERGROUND",
         "ps_class": "E",
-        "data_provenance": "REAL",
-        "license": "BMRCL Open Operational Route Map"
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
       },
       "geometry": {
         "type": "LineString",

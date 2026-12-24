@@ -44,12 +44,13 @@ export default function LayerPanel({
   onClose,
 }) {
   const stats = useMemo(() => {
-    if (!buildings?.length) return { total: 0, valid: 0, review: 0, invalid: 0, underground: 0 };
+    if (!buildings?.length) return { total: 0, valid: 0, review: 0, invalid: 0, unassessed: 0, underground: 0 };
     return {
       total:       buildings.length,
       valid:       buildings.filter(b => b.validation_status === 'VALID').length,
       review:      buildings.filter(b => b.validation_status === 'REVIEW').length,
       invalid:     buildings.filter(b => b.validation_status === 'INVALID').length,
+      unassessed:  buildings.filter(b => !['VALID', 'REVIEW', 'INVALID'].includes(b.validation_status)).length,
       underground: buildings.filter(b => b.is_underground).length,
     };
   }, [buildings]);
@@ -211,8 +212,8 @@ export default function LayerPanel({
           <>
             <div className="lp-divider" />
             <div className="lp-section-header">
-              <span>ACTIVE CITY REGISTRY</span>
-              <span className="lp-count-badge">{stats.total} PARCELS</span>
+              <span>BUILDINGS IN THIS CITY</span>
+              <span className="lp-count-badge">{stats.total} RECORDS</span>
             </div>
 
             <div className="lp-stat-grid">
@@ -221,12 +222,12 @@ export default function LayerPanel({
                 <div className="lp-stat-lbl">Structures</div>
               </div>
               <div className="lp-stat-card">
-                <div className="lp-stat-val" style={{ color: '#e5e5e5' }}>{stats.valid}</div>
-                <div className="lp-stat-lbl">VALID</div>
+                <div className="lp-stat-val" style={{ color: '#e5e5e5' }}>{stats.valid + stats.review + stats.invalid}</div>
+                <div className="lp-stat-lbl">Checked</div>
               </div>
               <div className="lp-stat-card">
-                <div className="lp-stat-val" style={{ color: '#e5e5e5' }}>{stats.review}</div>
-                <div className="lp-stat-lbl">REVIEW</div>
+                <div className="lp-stat-val" style={{ color: '#e5e5e5' }}>{stats.unassessed}</div>
+                <div className="lp-stat-lbl">Not checked</div>
               </div>
               <div className="lp-stat-card">
                 <div className="lp-stat-val" style={{ color: '#e5e5e5' }}>{stats.underground}</div>
@@ -245,38 +246,12 @@ export default function LayerPanel({
                 <span><span className="lp-dot" style={{ background: '#34d399' }} />Valid</span>
                 <span><span className="lp-dot" style={{ background: '#fbbf24' }} />Review</span>
                 {stats.invalid > 0 && <span><span className="lp-dot" style={{ background: '#ef4444' }} />Invalid</span>}
+                <span><span className="lp-dot" style={{ background: '#262626' }} />Not checked</span>
               </div>
             </div>
           </>
         )}
 
-        {/* ── Standards & Evidence Stack ──────────────────────────────── */}
-        <div className="lp-divider" />
-        <div className="lp-section-header">
-          <span>STANDARDS & EVIDENCE</span>
-        </div>
-        <div className="lp-evidence-list">
-          <div className="lp-evidence-row">
-            <span>NAKSHA 5% Precedent</span>
-            <span className="lp-evidence-mono">2σ_c = 0.34m</span>
-          </div>
-          <div className="lp-evidence-row">
-            <span>Airborne LiDAR (E1)</span>
-            <span className="lp-evidence-mono">KPConv / U-Net</span>
-          </div>
-          <div className="lp-evidence-row">
-            <span>BIM / As-Built (E4)</span>
-            <span className="lp-evidence-mono">IFC 4.3 Space</span>
-          </div>
-          <div className="lp-evidence-row">
-            <span>SoI CORS Covariance</span>
-            <span className="lp-evidence-mono">σ_xy: 2.4cm</span>
-          </div>
-          <div className="lp-evidence-row">
-            <span>Subsurface GPR (E5)</span>
-            <span className="lp-evidence-mono">Tunnels & Drains</span>
-          </div>
-        </div>
       </div>
 
       <style>{`

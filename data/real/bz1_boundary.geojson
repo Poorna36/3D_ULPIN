@@ -15,19 +15,36 @@
         "name": "Bengaluru CBD / MG Road / Shivajinagar / Cantonment",
         "city": "Bengaluru",
         "state": "Karnataka",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "source": "UPOR / BMRCL Open Data Boundary",
-        "crs": "EPSG:4326"
+        "crs": "EPSG:4326",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
-            [77.5850, 13.0020],
-            [77.6250, 13.0020],
-            [77.6250, 12.9650],
-            [77.5850, 12.9650],
-            [77.5850, 13.0020]
+            [
+              77.585,
+              13.002
+            ],
+            [
+              77.625,
+              13.002
+            ],
+            [
+              77.625,
+              12.965
+            ],
+            [
+              77.585,
+              12.965
+            ],
+            [
+              77.585,
+              13.002
+            ]
           ]
         ]
       }

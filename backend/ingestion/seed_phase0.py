@@ -77,7 +77,7 @@ mcgm_log = {
     "resolution_m": 0.5,
     "datum": "WGS84 / Everest 1830 local grid",
     "mitigation_applied": "Overture Maps building footprints used as PROXY for surface parcels (Class S); DP 2034 reservation zones used for setback & FSI constraints",
-    "data_provenance": "REAL",
+    "data_provenance": "METADATA_ONLY",
     "license": "Government Open Data License (India) / MCGM Terms of Use",
     "timestamp": "2026-09-20T10:00:00Z"
 }
@@ -92,7 +92,7 @@ upor_log = {
     "resolution_m": 0.1,
     "datum": "WGS84 / Karnataka State Plane",
     "mitigation_applied": "UPOR pilot sector extents ingested directly; interior boundaries supplemented with RERA sanctioned layout coordinates",
-    "data_provenance": "REAL",
+    "data_provenance": "METADATA_ONLY",
     "license": "Government Open Data License (Karnataka)",
     "timestamp": "2026-09-20T10:00:00Z"
 }
@@ -113,9 +113,11 @@ mmrc_alignment = {
                 "line_name": "Aqua Line 3 (Colaba-Bandra-SEEPZ)",
                 "type": "UNDERGROUND_TUNNEL",
                 "ps_class": "T",
-                "buffer_zone_m": 50.0,
-                "data_provenance": "REAL",
-                "license": "Public Government Notice / MMRC"
+                "approval_zone_m": 50.0,
+                "approval_zone_basis": "MMRC public notice, reported November 2025; notice itself not seen",
+                "data_provenance": "PROXY",
+                "license": "n/a (own work)",
+                "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
             },
             "geometry": {
                 "type": "LineString",
@@ -146,8 +148,9 @@ bmrcl_alignment = {
                 "line_name": "Purple Line (Challaghatta - Whitefield)",
                 "type": "ELEVATED_AND_UNDERGROUND",
                 "ps_class": "E",
-                "data_provenance": "REAL",
-                "license": "BMRCL Open Operational Route Map"
+                "data_provenance": "PROXY",
+                "license": "n/a (own work)",
+                "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
             },
             "geometry": {
                 "type": "LineString",
@@ -167,8 +170,9 @@ bmrcl_alignment = {
                 "line_name": "Green Line (Nagasandra - Silk Institute)",
                 "type": "ELEVATED_AND_UNDERGROUND",
                 "ps_class": "E",
-                "data_provenance": "REAL",
-                "license": "BMRCL Open Operational Route Map"
+                "data_provenance": "PROXY",
+                "license": "n/a (own work)",
+                "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
             },
             "geometry": {
                 "type": "LineString",
@@ -237,52 +241,52 @@ index = [
     {
         "file_path": "data/zones.geojson",
         "source_id": "pilot_zones",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "CC-BY-4.0",
-        "url_or_ref": "Internal / Municipal Spatial Portals",
-        "notes": "Unified boundaries for MZ-1, MZ-2, BZ-1, BZ-2"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "Pilot zone outlines MZ-1, MZ-2, BZ-1, BZ-2"
     },
     {
         "file_path": "data/real/mz1_boundary.geojson",
         "source_id": "mz1_boundary",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "CC-BY-4.0",
-        "url_or_ref": "OneMCGM GIS / Overture Maps",
-        "notes": "South Mumbai / Worli / Fort boundary"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "South Mumbai / Worli / Fort"
     },
     {
         "file_path": "data/real/mz2_boundary.geojson",
         "source_id": "mz2_boundary",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "CC-BY-4.0",
-        "url_or_ref": "OneMCGM GIS / Overture Maps",
-        "notes": "Dharavi / Mahim / BKC boundary"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "Dharavi / Mahim / BKC"
     },
     {
         "file_path": "data/real/bz1_boundary.geojson",
         "source_id": "bz1_boundary",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "CC-BY-4.0",
-        "url_or_ref": "UPOR / BMRCL Open Portal",
-        "notes": "Bengaluru CBD / MG Road boundary"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "Bengaluru CBD / MG Road"
     },
     {
         "file_path": "data/real/bz2_boundary.geojson",
         "source_id": "bz2_boundary",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "CC-BY-4.0",
-        "url_or_ref": "UPOR / Overture Maps",
-        "notes": "Whitefield / EPIP Zone boundary"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "Whitefield / EPIP Zone"
     },
     {
         "file_path": "data/real/mz1_hero_tower.json",
@@ -367,27 +371,27 @@ index = [
     {
         "file_path": "data/real/mmrc_alignment.geojson",
         "source_id": "mmrc_aqua_line",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "Government Open Data Notice",
-        "url_or_ref": "MMRC Aqua Line 3 alignment disclosure",
-        "notes": "Real underground transit corridor alignment"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "Aqua Line 3, 7 points for the whole line"
     },
     {
         "file_path": "data/real/bmrcl_alignment.geojson",
         "source_id": "bmrcl_alignments",
-        "data_provenance": "REAL",
+        "data_provenance": "PROXY",
         "crs": "EPSG:4326",
         "datum": "WGS84",
-        "license": "BMRCL Open Route Disclosures",
-        "url_or_ref": "BMRCL Phase 1 & 2 alignments",
-        "notes": "Real elevated / underground transit corridor alignment"
+        "license": "n/a (own work)",
+        "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+        "notes": "Purple and Green Line, 5 and 4 points"
     },
     {
         "file_path": "data/foreign/rotterdam_ahn/benchmark_meta.json",
         "source_id": "rotterdam_ahn_meta",
-        "data_provenance": "REAL-FOREIGN",
+        "data_provenance": "METADATA_ONLY",
         "crs": "EPSG:28992",
         "datum": "Amersfoort / RD New",
         "license": "CC0 1.0 Universal",
@@ -397,7 +401,7 @@ index = [
     {
         "file_path": "data/foreign/singapore_sla/benchmark_meta.json",
         "source_id": "singapore_sla_meta",
-        "data_provenance": "REAL-FOREIGN",
+        "data_provenance": "METADATA_ONLY",
         "crs": "EPSG:3414",
         "datum": "SVY21",
         "license": "Singapore Open Data License v1.0",

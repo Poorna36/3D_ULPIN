@@ -37,6 +37,7 @@ from backend.core.grammar import compute_nk, get_statutory_anchor
 from backend.core.registry import RegistryStore
 from backend.core.ict import ict_evaluate, ICTDecision, compute_mesh_intersection_volume
 from backend.identity.allocator import ULPIN3DAllocator
+from backend.rights.cityjson import export_record
 from backend.rights.rrr_model import RRRStore
 from backend.validation.t0_integrity import T0IntegrityValidator
 from backend.validation.t1_geometry import T1GeometryValidator
@@ -293,6 +294,14 @@ if HAS_LEGACY_STORE:
                 if b["building_id"] == building_id:
                     return b
         raise HTTPException(status_code=404, detail=f"Building '{building_id}' not found")
+
+    @app.get("/api/buildings/{building_id}/export", summary="Export a building record in an open format")
+    def export_building(building_id: str, format: Literal["cityjson", "ladm"] = Query("cityjson")):
+        """Only recorded data is exported. A record without an outline gives 409 instead of an invented shape."""
+        try:
+            return export_record(get_building_by_id(building_id), format)
+        except LookupError as e:
+            raise HTTPException(status_code=409, detail=str(e))
 
     @app.get("/api/search")
     def search_buildings(city: str = Query("bengaluru"), q: str = Query("", description="Search term")):

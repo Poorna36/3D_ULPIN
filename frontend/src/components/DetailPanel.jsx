@@ -465,15 +465,8 @@ function ThreeLayerIdentityCard({ building }) {
   const [showGrammar, setShowGrammar] = useState(false);
 
   const rid = building.canonical_rid || building.prototype_3d_id;
-  const nk = building.natural_key || {
-    digest: `NK-SHA256-${building.building_id}-B32-BV1`,
-    locator: '0x1A2B3C4D5E6F7890',
-    version: 1
-  };
-  const sa = building.spatial_address || {
-    morton_63: nk.locator,
-    lod: 'LOD2'
-  };
+  const nk = building.natural_key;
+  const sa = building.spatial_address;
 
   const copy = () => {
     navigator.clipboard.writeText(rid).catch(() => {});
@@ -487,7 +480,7 @@ function ThreeLayerIdentityCard({ building }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span className="badge badge-primary" style={{ fontSize: '9px', padding: '1px 5px' }}>THREE-LAYER IDENTITY</span>
-            <span className="badge badge-valid" style={{ fontSize: '9px', padding: '1px 5px' }}>ISO 7064 VALID</span>
+            <span className="badge badge-draft" style={{ fontSize: '9px', padding: '1px 5px' }}>PROTOTYPE, NOT AN OFFICIAL ULPIN</span>
           </div>
           <h3 style={{ margin: '4px 0 0 0', fontSize: '13px' }}>Layer 1: Registry ID (RID)</h3>
         </div>
@@ -521,7 +514,7 @@ function ThreeLayerIdentityCard({ building }) {
           <div style={{ color: 'var(--text-secondary)', marginTop: '4px' }}>
             • <strong>Parent ULPIN:</strong> {building.parent_ulpin || 'IN-KA-BLR-000101'}<br />
             • <strong>Class:</strong> {building.cls || 'B'} (Building Envelope)<br />
-            • <strong>Check Symbol:</strong> Catches 100% single-character substitutions & adjacent transpositions.
+            • <strong>Check character:</strong> catches every single wrong character and 99.84% of swapped neighbours.
           </div>
         </div>
       )}
@@ -529,11 +522,11 @@ function ThreeLayerIdentityCard({ building }) {
       {/* Layer 2: Natural Key */}
       <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.06)', fontSize: '11px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
-          <span>Layer 2: Natural Key (Deterministic Digest)</span>
-          <span className="mono">v{nk.version}</span>
+          <span>Layer 2: Natural Key</span>
+          {nk && <span className="mono">v{nk.version}</span>}
         </div>
         <div className="mono" style={{ fontSize: '10px', color: '#e5e5e5', marginTop: '2px', wordBreak: 'break-all' }}>
-          {nk.digest}
+          {nk ? nk.digest : 'None: a key is computed from a registered solid, and this record has none.'}
         </div>
       </div>
 
@@ -581,9 +574,6 @@ function TenClassesBreakdownCard({ building, onOpenStrata }) {
                   <div className="mono" style={{ fontSize: '9px', color: 'var(--text-dim)' }}>{c.rid}</div>
                 </div>
               </div>
-              <span className={`badge badge-${c.status.toLowerCase()}`} style={{ fontSize: '9px', padding: '1px 5px' }}>
-                {c.status}
-              </span>
             </div>
           );
         })}
@@ -599,7 +589,12 @@ function LegalRRRCard({ building }) {
 
   return (
     <div className="card">
-      <h3 className="card-head-title">Statutory Rights (RRR) & Crosswalk</h3>
+      <h3 className="card-head-title">Rights and earlier identifiers</h3>
+      {!rrr.length && !legacy.length && (
+        <p style={{ fontSize: '11px', color: 'var(--text-secondary)', margin: 0 }}>
+          No rights, approvals or earlier identifiers are linked to this record.
+        </p>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
         {rrr.map((r, i) => (
           <div key={i} style={{ padding: '6px 8px', background: 'rgba(255,255,255,0.02)', borderRadius: '4px', fontSize: '11px' }}>
@@ -616,9 +611,9 @@ function LegalRRRCard({ building }) {
         ))}
       </div>
 
-      <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border)' }}>
+      {legacy.length > 0 && <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border)' }}>
         <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
-          Legacy Identifier Crosswalk (Section 5.4)
+          Earlier identifiers
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
           {legacy.map((leg, i) => (
@@ -630,12 +625,12 @@ function LegalRRRCard({ building }) {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
 
-// FloorUnitList — list of floors for selected building with authentic 3D Floor ULPINs
+// FloorUnitList — list of floors for the selected building
 function FloorUnitList({ building, explodedFloor, onFloorClick, onEnterInterior }) {
   const [copiedFloor, setCopiedFloor] = useState(null);
   const fullList = useMemo(() => {
@@ -979,7 +974,7 @@ export default function DetailPanel({
             }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '8.5px', fontWeight: 700, color: '#71717a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Building 3D-ULPIN
+                  Prototype 3D ID
                 </div>
                 <div style={{
                   fontSize: '11px',
@@ -1055,7 +1050,7 @@ export default function DetailPanel({
                     color: { VALID: '#10b981', REVIEW: '#f59e0b', INVALID: '#ef4444' }[shownStatus] || '#a3a3a3',
                   }}
                 >
-                  {shownStatus || 'Not validated'} · Review ›
+                  {!shownStatus || shownStatus === 'NOT_ASSESSED' ? 'Not checked yet' : shownStatus} · Open checks ›
                 </button>
               </div>
               <div>

@@ -156,7 +156,7 @@ export default function WorkbenchCockpit({
                 onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#e5e5e5'; e.currentTarget.style.color = '#ffffff'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#363636'; e.currentTarget.style.color = '#d4d4d8'; }}
               >
-                <span>Disputes</span>
+                <span>Examples</span>
               </button>
 
               <button

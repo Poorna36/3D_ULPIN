@@ -1,0 +1,25 @@
+"""Every test run gets its own empty registry, filled with the two synthetic towers.
+
+Without this the suite only passed on machines that already had a seeded registry.db.
+"""
+import contextlib
+import io
+import os
+import shutil
+import tempfile
+
+import pytest
+
+_DIR = tempfile.mkdtemp(prefix="ulpin-tests-")
+# Set before any test imports the API, which opens its databases on first use.
+os.environ["REGISTRY_DB_PATH"] = os.path.join(_DIR, "registry.db")
+os.environ["RRR_DB_PATH"] = os.path.join(_DIR, "rrr.db")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def seeded_registry():
+    from scripts.seed_hero_towers import seed_hero_towers
+    with contextlib.redirect_stdout(io.StringIO()):
+        seed_hero_towers()
+    yield
+    shutil.rmtree(_DIR, ignore_errors=True)

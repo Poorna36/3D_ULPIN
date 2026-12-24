@@ -277,7 +277,7 @@ export function buildFullFloorList(building) {
         unit_count: strataUnits.length,
         strata_units: strataUnits,
         confidence: 'INFERRED',
-        status: 'VALID',
+        status: 'NOT_ASSESSED',
       });
     }
   }

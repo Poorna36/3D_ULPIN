@@ -6,7 +6,7 @@
   "resolution_m": 0.5,
   "datum": "WGS84 / Everest 1830 local grid",
   "mitigation_applied": "Overture Maps building footprints used as PROXY for surface parcels (Class S); DP 2034 reservation zones used for setback & FSI constraints",
-  "data_provenance": "REAL",
+  "data_provenance": "METADATA_ONLY",
   "license": "Government Open Data License (India) / MCGM Terms of Use",
   "timestamp": "2026-09-20T10:00:00Z"
 }

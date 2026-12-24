@@ -3857,3 +3857,40 @@ landing page is open so opening a city has no rendering problems.
 
 ### Status
 Complete.
+
+## Entry 0115 — 2026-12-24 IST
+
+(Entry 0114 is on the `research` branch.)
+
+### Request
+Step 2 of the approved plan: make the project safe to show. Remove claims about real buildings that
+have no source, and correct the data labels.
+
+### Found while working (more than the audit had listed)
+- All 47 Indian records, not only two, carried made-up T0-T4 passes, "verified" rights and legacy IDs, and
+  sign-offs by examiners attributed to BBMP and MCGM.
+- When the server was offline, slow or refused a request, `mock/api.js` invented an answer: a random ID, a
+  "MATCH", a two-version history signed by made-up examiners, and a metro clearance warning for any ID.
+- The site's "NK-SHA256" key was a 32-bit checksum. The export window made up volumes and IDs.
+- 16 backend tests only passed on machines that already had a seeded `registry.db`.
+
+### Changes
+- Records keep name, position, size, floors, classes and the 68 real Overture outlines. Rights, approvals,
+  findings, checks and keys are gone. Every record is UNVERIFIED (or SYNTHETIC) and NOT_ASSESSED. Class heights
+  that contradicted the building height were corrected on 3 records.
+- New `utils/registryClient.js`: the site shows the server's answer or the reason there is none.
+- The API sandbox sends a real box; the export window calls a new endpoint,
+  `GET /api/buildings/{id}/export` (CityJSON 2.0 or LADM classes). 68 records export; 25 without an outline
+  are refused with 409.
+- "Disputes" became "Examples": three teaching cases with invented numbers, tied to no real building.
+- A tier passes only when all of its checks ran.
+- Metro lines, zone outlines and parcels: REAL -> PROXY. Portal logs and benchmark notes: METADATA_ONLY.
+- `tests/conftest.py` gives every run its own seeded registry.
+
+### Verified
+- Backend: all tests pass on a clean checkout. The 68 exports match the official CityJSON 2.0 schema and are closed
+  solids with the expected volume. Frontend: 27 tests, lint and build clean.
+- Checked in a browser: building panel, specifications, rights, console, examples, strata, export, sandbox, history.
+
+### Status
+Complete.

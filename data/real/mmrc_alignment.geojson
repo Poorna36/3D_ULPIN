@@ -9,9 +9,11 @@
         "line_name": "Aqua Line 3 (Colaba-Bandra-SEEPZ)",
         "type": "UNDERGROUND_TUNNEL",
         "ps_class": "T",
-        "buffer_zone_m": 50.0,
-        "data_provenance": "REAL",
-        "license": "Public Government Notice / MMRC"
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment",
+        "approval_zone_m": 50.0,
+        "approval_zone_basis": "MMRC public notice, reported November 2025; notice itself not seen"
       },
       "geometry": {
         "type": "LineString",
