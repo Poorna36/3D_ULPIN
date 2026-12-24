@@ -1,0 +1,36 @@
+date,mode,query
+2026-12-24,standard,ULPIN Bhu-Aadhaar 14 digit alphanumeric ECCMA standard geo-coordinates vertices format specification Department of Land Resources
+2026-12-24,standard,NAKSHA urban land survey programme 2026 progress cities completed 3D oblique LiDAR Department of Land Resources
+2026-12-24,standard,3D cadastre India apartment vertical property ULPIN research paper LADM 2025 2026
+2026-12-24,standard,ISO 19152-2:2025 LADM Part 2 land registration published 3D spatial units Edition II
+2026-12-24,standard,validation rules 3D cadastral data volumetric parcels topology geometric validation 3D digital cadastre Asghari Kalantari Rajabifard
+2026-12-24,standard,Modified Swiss Dwellings MSD dataset floor plan generation building complexes ECCV 2024 apartments room graph license
+2026-12-24,standard,Telecommunications Act 2023 repeals Indian Telegraph Act 1885 commencement date section 60; Bharatiya Vayuyan Adhiniyam 2024 repeals Aircraft Act 1934 in force 1 January 2025
+2026-12-24,standard,UBID Unique Building Identifier PNNL Open Location Code bounding box centroid extents matching buildings specification
+2026-12-24,standard,Overture Maps GERS Global Entity Reference System buildings stable ID bridge files changelog matching methodology
+2026-12-24,standard,JCGM 106:2012 role of measurement uncertainty in conformity assessment guard band acceptance limit consumer's risk producer's risk
+2026-12-24,standard,Survey of India geoid model INDGEOID vertical datum IVD2009 accuracy ellipsoidal to mean sea level height 2025
+2026-12-24,standard,NYC PLUTO NumFloors building footprints height_roof open dataset; Singapore HDB property information max_floor_lvl total_dwelling_units data.gov.sg licence
+2026-12-24,standard,AHN5 AHN4 point cloud download GeoTiles subtile size LAZ licence CC0 3DBAG floors attribute b3_bouwlagen download tile CityJSON
+2026-12-24,standard,fuzzy extractor secure sketch code-offset construction quantization noisy data reproduce same hash Dodis Reyzin Smith helper data continuous source
+2026-12-24,standard,val3dity python bindings pip install 2.6 CityJSON 2.0 validation release notes 2026
+2026-12-24,standard,roofer 3DBAG open source LoD2.2 building reconstruction tool release license pointcloud footprint github
+2026-12-24,standard,NAKSHA standard operating procedure nadir oblique LiDAR orthorectified imagery 5 cm GSD accuracy 3D city model technical specification Survey of India
+2026-12-24,standard,GlobalBuildingAtlas height accuracy RMSE Asia India LoD1 evaluation Open Buildings 2.5D Temporal building height MAE India
+2026-12-24,standard,Karnataka Apartment (Ownership and Management) Act 2025 2026 replaces Karnataka Apartment Ownership Act 1972 undivided share passed assembly
+2026-12-24,standard,Maharashtra Apartment Ownership Act 1970 section 6 undivided interest common areas percentage value apartment amendment 2025 2026
+2026-12-24,standard,Telecommunications Act 2023 section 60 repeal Telegraph Act notified commencement 2025 2026 right of way rules underground telecom
+2026-12-24,standard,India subsurface rights metro tunnel compensation landowner underground Metro Railways Construction of Works Act 1978 depth ownership subsoil court
+2026-12-24,standard,ILAC G8:09/2019 non-binary statement with guard band pass conditional pass conditional fail fail decision rule measurement uncertainty
+2026-12-24,extended,MMRC 50 metres metro alignment no objection certificate building permission MCGM circular Aqua Line 3 influence zone notice
+2026-12-24,extended,Karnataka Act 45 of 2026 Apartment (Ownership and Management) Act gazette notification commencement 5 December 2026 undivided interest private area
+2026-12-24,standard,ONNX Runtime OpenVINO execution provider Intel Arc integrated GPU Lunar Lake supported fallback CPU CUDA same model documentation
+2026-12-24,extended,"3D cadastre validation measurement uncertainty probability of overlap apartment units ""uncertainty"" tolerance decision indeterminate legal space conformity"
+2026-12-24,extended,geometry-based unique identifier 3D building unit apartment hash of geometry robust to survey noise property identifier 3D cadastre natural key
+2026-12-24,extended,automatic dwelling unit detection from multi-apartment floor plan grouping rooms into apartments graph neural network clustering Swiss Dwellings MSD
+2026-12-24,standard,NodeODM GPU docker image requirements NVIDIA container toolkit CUDA SIFT dense matching speedup OpenDroneMap documentation
+2026-12-24,standard,PIB Bharatiya Vayuyan Adhiniyam 2024 comes into force 1 January 2025 replaces Aircraft Act 1934 Ministry of Civil Aviation notification
+2026-12-24,extended,"stored offset helper data quantization robust hashing geometry coordinates noisy measurements reproduce identical identifier spatial data ""helper data"" geospatial"
+2026-12-24,standard,"RERA 2016 section 2(k) ""carpet area"" means the net usable floor area of an apartment excluding external walls definition text"
+2026-12-24,standard,"Maharashtra Apartment Ownership Act 1970 section 6 ""undivided interest in the common areas and facilities"" percentage expressed in the Declaration value of apartment text"
+2026-12-24,standard,"RFCTLARR Act 2013 tunnel underground ""right of user"" subsoil acquisition Mumbai Metro Line 3 underground land title DCPR 2034 legal basis tunnel below private land"

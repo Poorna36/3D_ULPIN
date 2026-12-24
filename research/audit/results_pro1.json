@@ -1,0 +1,110 @@
+[
+  {
+    "finding": "A1",
+    "requirement": "Invalid geometry must not receive an ID",
+    "passed": false,
+    "observed": "one point sent to /allocate: HTTP 201, ID MH2700010001A1-B0000-U00001-7"
+  },
+  {
+    "finding": "A2",
+    "requirement": "Validation must not pass a check that did not run",
+    "passed": false,
+    "observed": "flat overlapping its neighbour by half: overall PASS, tiers missing from the answer ['T2', 'T3'], passed with no evidence ['T4']"
+  },
+  {
+    "finding": "A3",
+    "requirement": "Reported status, sign-off and confidence must come from records",
+    "passed": false,
+    "observed": "unvalidated object shown as {'PASS'}, unsigned record signed by SYS_ADMIN, confidence 0.99"
+  },
+  {
+    "finding": "A4",
+    "requirement": "Missing floors must be reported, and a height offset is not ten violations",
+    "passed": false,
+    "observed": "3 floors missing: 0 reported. 0.6 m datum offset: 10 failures"
+  },
+  {
+    "finding": "A5",
+    "requirement": "Extra floors must be reported by the level detector",
+    "passed": false,
+    "observed": "12 floors seen, 10 planned: 0 extra floors reported"
+  },
+  {
+    "finding": "A6",
+    "requirement": "Two flats without labels must not be merged silently",
+    "passed": false,
+    "observed": "8 unlabelled rooms: 1 flat(s), highest confidence 0.95"
+  },
+  {
+    "finding": "A7",
+    "requirement": "Examiner decisions must change the ranking model",
+    "passed": false,
+    "observed": "score before and after 50 rejections: -0.029058, -0.029058"
+  },
+  {
+    "finding": "A8",
+    "requirement": "The natural key must depend on shape and place, not on triangulation",
+    "passed": false,
+    "observed": "same solid with another diagonal, same key: False. Key uses location: False"
+  },
+  {
+    "finding": "A9",
+    "requirement": "The spatial address must cover the whole object or say it does not",
+    "passed": false,
+    "observed": "100 cells returned, 2688 needed, flagged incomplete: False"
+  },
+  {
+    "finding": "A10",
+    "requirement": "The interior point must lie inside the object",
+    "passed": false,
+    "observed": "L-shaped flat: point (4.07, 4.07) inside: False"
+  },
+  {
+    "finding": "A11",
+    "requirement": "The documented error detection of the check character must be true",
+    "passed": false,
+    "observed": "72 of 45,360 swapped pairs missed; text claims 100%: True"
+  },
+  {
+    "finding": "A12",
+    "requirement": "Injected defects must have the size they claim",
+    "passed": false,
+    "observed": "a 0.10 m error moves the top by 2.25 m; no generator for ['SPLIT_ORPHAN']"
+  },
+  {
+    "finding": "A13",
+    "requirement": "Published numbers must have a benchmark behind them",
+    "passed": false,
+    "observed": "scale claims on the page: ['10^7', '10^6']; generated from results: False"
+  },
+  {
+    "finding": "A14",
+    "requirement": "Exports must contain geometry, and imports must not invent it",
+    "passed": false,
+    "observed": "CityJSON has geometry: False; a room without a shape gets 100 m2: True"
+  },
+  {
+    "finding": "A15",
+    "requirement": "Coordinate systems must match the places they are used for",
+    "passed": false,
+    "observed": "Bengaluru in zone 44N: True; only northern legacy zones listed: True"
+  },
+  {
+    "finding": "A16",
+    "requirement": "Statutes must be current, and unproven bases must be ASSUMED",
+    "passed": false,
+    "observed": "Karnataka flats: Karnataka Apartment Ownership Act 1972; tunnel basis ENACTED; airspace basis STATUTORY_RESTRICTION"
+  },
+  {
+    "finding": "A17",
+    "requirement": "Real buildings must not carry unsourced findings",
+    "passed": false,
+    "observed": "real buildings with findings: ['Vishweshwariah Towers', 'Lodha World One']; IDs marked verified: 188; examiner IDs: 2"
+  },
+  {
+    "finding": "A18",
+    "requirement": "Hand-drawn data must not be labelled REAL",
+    "passed": false,
+    "observed": "hand-drawn files labelled REAL: 7"
+  }
+]

@@ -3824,3 +3824,30 @@ Plan, Disputes, Strata, OpenAPI and Export. Lint, build and 21 frontend tests pa
 
 ### Status
 Complete.
+
+## Entry 0114 — 2026-12-24 IST
+
+(Entry 0113 is on `feat/plain-layers-prewarm`, PR #27, which is not merged yet.)
+
+### Request
+Make the project as scientific as possible for a conference: research everything related, keep the
+papers and data in a branch called `research`, and restructure the project in `backtobasics`.
+
+### Changes (branch `research`, new folder `research/` only)
+- Literature: 72 references checked against the DOI registries, with an honest reading level for
+  each; 12 notes with exact quotes; 14 open-licence papers stored, the rest linked. 55 logged
+  paper searches (780 titles screened) and 35 logged web searches.
+- `novelty.md`: what may be claimed. A preprint of 10 December 2026 (Subashini et al.) proposes a
+  probability with an inconclusive result for flat areas, so our main claim is narrower than planned.
+- `legal/statutes.md`: Karnataka's 1972 Act is repealed (Act 45 of 2026); metro tunnels rest on the
+  right of user in the 1978 Act; the two states compute undivided shares differently.
+- `similar_projects.md`: 73 public repositories on the same problem statement.
+- `datasets/`: register with licences, and samples from HDB and OpenStreetMap.
+- `audit/`: 18 findings about this project, each with a check that runs the code. All 18 fail on `pro1`.
+
+### Errors logged
+- One DOI typed from memory was wrong; the bibliography script now looks up every DOI and stops if one fails.
+- An early conclusion that the 50 m metro zone had no basis was wrong; corrected from the Act's text.
+
+### Status
+Complete. No project code changed on this branch.
