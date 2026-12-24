@@ -1,6 +1,5 @@
 """
 LiDAR Point Cloud Reader — LAS / LAZ → PointCloudData (numpy structured array)
-Conforms to docs/archive/implementation_plan.md Phase 1.5.
 
 Every read operation attaches a ProvenanceRecord.
 """

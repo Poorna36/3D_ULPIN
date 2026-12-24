@@ -1,6 +1,5 @@
 """
 Unit Tests for Rights Model (RRR) and Interoperability Exporters
-Conforms to docs/specification/features.md and Phase 9.
 """
 import json
 import os

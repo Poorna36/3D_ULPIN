@@ -1,6 +1,5 @@
 """
 Integration Test for ICT Unit Partition / Remodel (SPLIT)
-Conforms to docs/specification/features.md § 3.8 and Phase 2E.3.
 """
 import tempfile
 import os

@@ -1,6 +1,5 @@
 """
 Conformance Test Suite for Layer 2 Natural Key (NK) and Layer 3 Spatial Address (SA)
-Conforms to docs/specification/features.md § 3.6, § 3.7, and § 3.10.
 """
 import numpy as np
 import trimesh

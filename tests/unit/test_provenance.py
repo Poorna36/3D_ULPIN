@@ -1,6 +1,5 @@
 """
 Unit tests for Data Provenance Ledger and Readers.
-Conforms to docs/archive/implementation_plan.md Phase 1.7.
 
 Tests:
   - 100% provenance tag coverage ('REAL', 'PROXY', 'SYNTHETIC', 'REAL-FOREIGN', 'REAL-OWN')

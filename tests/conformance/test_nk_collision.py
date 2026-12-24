@@ -1,7 +1,6 @@
 """
 Phase 2B.6: Conformance Test for Natural Key (NK) Collision Resistance
 Verifies that distinct 3D spatial voxel meshes produce zero NK collisions.
-Conforms to docs/specification/features.md § 3.6 and Phase 2B.6.
 """
 import trimesh
 from ulpin3d.identity.natural_key import compute_nk

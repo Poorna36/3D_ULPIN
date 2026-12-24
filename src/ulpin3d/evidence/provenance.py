@@ -1,6 +1,5 @@
 """
 Data Provenance Ledger — ProvenanceRecord & LedgerStore
-Conforms to docs/specification/data.md § 2.1, docs/archive/implementation_plan.md Phase 1.1-1.2.
 
 Every data asset entering the pipeline must carry a ProvenanceRecord.
 REAL + SYNTHETIC conflation is a hard violation caught in tests.

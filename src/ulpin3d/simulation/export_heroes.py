@@ -1,6 +1,5 @@
 """
 Export Hero Towers for MZ-1 (Mumbai) and BZ-1 (Bengaluru)
-Conforms to Phase 3.11 and 3.12.
 """
 import os
 import json

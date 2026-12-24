@@ -1,6 +1,5 @@
 """
 India-Profiled LADM Part 2 Rights, Restrictions, and Responsibilities (RRR) Model
-Conforms to docs/specification/features.md § 3.5, docs/decisions/decisions.md, and Phase 9.1-9.5.
 """
 from dataclasses import dataclass, field
 from typing import List, Optional, Dict, Any
@@ -15,7 +14,6 @@ from ulpin3d.rights.statutes import get_statutory_anchor
 def get_legal_basis_for_class(cls: str, jurisdiction: str = "IN_MH") -> tuple[str, str]:
     """
     Returns (legal_basis_status, legal_act_ref) from the unified statutory source of truth.
-    Conforms to Phase 12A.4.
     """
     anchor = get_statutory_anchor(cls, jurisdiction)
     return anchor.statutory_basis, anchor.citation

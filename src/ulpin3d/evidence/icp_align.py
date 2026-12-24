@@ -1,6 +1,5 @@
 """
 Iterative Closest Point (ICP) Alignment and Residual Policy Engine
-Conforms to docs/methods/pipeline.md § 4.3 and docs/archive/implementation_plan.md Phase 4.3 & 4.4.
 """
 from enum import Enum
 from dataclasses import dataclass

@@ -1,6 +1,5 @@
 """
 Comprehensive Unit & Integration Tests for Phase 12 Architectural Weight Improvements
-Conforms to docs/archive/implementation_plan.md Phase 12 (12A, 12B, 12C, 12D, 12E).
 """
 import pytest
 from fastapi.testclient import TestClient

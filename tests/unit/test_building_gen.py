@@ -1,6 +1,5 @@
 """
 Unit Tests for Parametric Building Generator, Defect Injector, and Sensor Simulator
-Conforms to docs/specification/features.md § 3.5, docs/archive/implementation_plan.md Phase 3.
 """
 import trimesh
 

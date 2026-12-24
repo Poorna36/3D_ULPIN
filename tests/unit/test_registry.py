@@ -1,6 +1,5 @@
 """
 Unit Tests for SQLite WAL Registry and SHA-256 Hash Chaining
-Conforms to docs/specification/features.md § 3.2 and docs/archive/implementation_plan.md Phase 2D.
 """
 import pytest
 import os

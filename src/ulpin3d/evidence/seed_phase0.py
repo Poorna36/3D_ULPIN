@@ -1,6 +1,5 @@
 """
 Seed Phase 0 real-anchor datasets, provenance logs, and index.
-Conforms to docs/archive/implementation_plan.md Step 0 (0.1 - 0.12).
 """
 import os
 import json

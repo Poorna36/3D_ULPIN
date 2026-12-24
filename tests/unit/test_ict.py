@@ -1,6 +1,5 @@
 """
 Unit Tests for Identity Continuity Test (ICT) and Allocator
-Conforms to docs/specification/features.md § 3.8 and docs/archive/implementation_plan.md Phase 2E & 2F.
 """
 import tempfile
 import os

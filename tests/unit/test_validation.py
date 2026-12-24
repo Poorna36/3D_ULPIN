@@ -1,6 +1,5 @@
 """
 Unit Tests for Multi-Tier Validation Engine (T0-T4)
-Conforms to docs/methods/validation.md and Phase 8.
 """
 import trimesh
 

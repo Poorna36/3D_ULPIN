@@ -18,8 +18,6 @@ Supports realistic intra-building floor variations:
 - RESIDENTIAL_TYPE_B: Alternating floor plate with balanced 2BHKs and multi-studio wings.
 - STEPPED_PENTHOUSE: Expansive royal penthouse suites with landscaped outdoor sky terraces.
 - COMMERCIAL_OFFICE: Modular IT/corporate office bays surrounding a central lightwell atrium.
-
-Conforms to docs/specification/features.md § 3.5, docs/specification/data.md, and docs/archive/implementation_plan.md Phase 3 & 12.
 """
 from enum import Enum
 from dataclasses import dataclass, field

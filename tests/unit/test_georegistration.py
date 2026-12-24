@@ -1,6 +1,5 @@
 """
 Unit Tests for Survey of India CORS Model, Datum Transforms, and Covariance Propagation
-Conforms to docs/specification/features.md, docs/methods/pipeline.md, and Phase 4.
 """
 import numpy as np
 

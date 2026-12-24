@@ -1,6 +1,5 @@
 """
 Integration Test for Vertical Parcel Delineation (H3) & End-to-End Batch Allocation
-Conforms to docs/specification/features.md, docs/methods/aiml.md § 6.3, and Phase 7.8.
 """
 import os
 import tempfile

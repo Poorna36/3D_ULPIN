@@ -1,6 +1,5 @@
 """
 Conformance Test Suite for ISO 7064 MOD 37,36 and RID Grammar
-Conforms to docs/specification/features.md § 3.4 and § 3.10.
 """
 import pytest
 from ulpin3d.identity.grammar import (

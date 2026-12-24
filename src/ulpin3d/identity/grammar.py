@@ -1,5 +1,5 @@
 """
-Grammar and check character of the prototype 3D identifier (docs/specification/features.md).
+Grammar and check character of the prototype 3D identifier (docs/specification/identifiers.md).
 """
 from dataclasses import dataclass
 from typing import Set
@@ -10,7 +10,7 @@ CROCKFORD_BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 # Alphanumeric charset for ISO 7064 MOD 37,36
 ISO7064_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-# Valid 3D ULPIN object classes (docs/specification/features.md § 3.5)
+# Valid 3D ULPIN object classes (docs/specification/identifiers.md)
 VALID_CLASSES: Set[str] = {
     "S",  # Surface parcel column
     "B",  # Building envelope

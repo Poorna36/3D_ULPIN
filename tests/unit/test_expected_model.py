@@ -1,6 +1,5 @@
 """
 Unit Tests for Expected-Model Pipeline (Phase 5)
-Conforms to docs/methods/pipeline.md § 4.2 and Phase 5.8.
 """
 import os
 import tempfile

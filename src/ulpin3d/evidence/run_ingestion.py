@@ -1,6 +1,5 @@
 """
 Ingest Phase 0 assets into the provenance ledger in registry.db.
-Conforms to docs/archive/implementation_plan.md Phase 1.8.
 """
 import os
 import json

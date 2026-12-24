@@ -14,7 +14,7 @@ limits:
     why: "Model sale agreement of the Maharashtra RERA rules: final carpet area may differ by at most 3%. A shortfall must be refunded even below that."
     source: https://www.freepressjournal.in/mumbai/consumer-connect-maharera-mandates-refund-for-carpet-area-shortfall-within-3-variation-cap
     read: secondary sources only; the text of the rules was not read
-# Which evidence can check which object (docs/methods/pipeline.md, evidence ladder)
+# Which evidence can check which object (classes: docs/specification/api.md)
 evidence:
   S: [E1, E4]
   B: [E1, E2, E3, E4]

@@ -1,6 +1,5 @@
 """
 Survey of India (SoI) CORS Uncertainty & Error Budget Model
-Conforms to docs/specification/features.md, docs/methods/pipeline.md, and Phase 4.1.
 """
 from enum import Enum
 from dataclasses import dataclass

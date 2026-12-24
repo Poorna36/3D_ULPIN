@@ -1,6 +1,5 @@
 """
 GIS Vector & Raster Reader — GeoJSON, Shapefile, GPKG, GeoTIFF
-Conforms to docs/archive/implementation_plan.md Phase 1.3-1.4.
 
 Every output carries a ProvenanceRecord. Reprojection is always to WGS84
 (EPSG:4326) for vectors and the caller-specified CRS for rasters.

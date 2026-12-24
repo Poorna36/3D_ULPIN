@@ -1,6 +1,5 @@
 """
 Phase 11: Evaluation Programme & Scale Benchmark Suite
-Conforms to docs/methods/validation.md, docs/decisions/decisions.md, and Phase 11.1-11.11.
 """
 import os
 import time
