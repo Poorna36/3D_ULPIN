@@ -12,7 +12,7 @@ from ulpin3d.identity.grammar import format_rid, verify_check_symbol
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.allocator import ULPIN3DAllocator
 from ulpin3d.simulation.building_gen import generate_mz1_hero_tower
-from ulpin3d.rights.export import CadastralExporter
+from ulpin3d.rights.export import ExportBuilding, rids_in_cityjson, rids_in_ladm, to_cityjson, to_ifc, to_ladm
 from ulpin3d.rights.rrr_model import Right, RightType
 
 
@@ -25,16 +25,15 @@ def test_real_vs_synthetic_separation():
         store = RegistryStore(db_path=db)
         allocator = ULPIN3DAllocator(store=store)
 
-        box = trimesh.creation.box(extents=[10, 10, 3])
-        # Insert 5 SYNTHETIC objects
-        for i in range(5):
-            allocator.allocate("MH2700010001AA", "U", box, data_provenance="SYNTHETIC")
-        # Insert 3 REAL objects
-        for i in range(3):
-            allocator.allocate("MH2700010001AA", "U", box, data_provenance="REAL")
+        # 5 SYNTHETIC and 3 REAL flats next to each other
+        for i, label in enumerate(["SYNTHETIC"] * 5 + ["REAL"] * 3):
+            box = trimesh.creation.box(extents=[10, 10, 3])
+            box.apply_translation([12.0 * i, 0, 5])
+            allocator.allocate("MH2700010001AA", "U", box, data_provenance=label, geo_anchor=(72.8, 19.0, 0.0))
 
-        synth_results = store.search_cover(0, 0, 0, 100, 100, 100, provenance_filter=["SYNTHETIC"])
-        real_results = store.search_cover(0, 0, 0, 100, 100, 100, provenance_filter=["REAL"])
+        area = (72.7, 18.9, 0, 72.9, 19.1, 100)
+        synth_results = store.search_cover(*area, provenance_filter=["SYNTHETIC"])
+        real_results = store.search_cover(*area, provenance_filter=["REAL"])
 
         assert len(synth_results) == 5
         assert all(r["data_provenance"] == "SYNTHETIC" for r in synth_results)
@@ -104,21 +103,13 @@ def test_hero_tower_roundtrip_all_formats():
             valid_from="2026-09-20T00:00:00Z"
         ))
 
-    ladm_doc = CadastralExporter.export_ladm_json(tower, rights)
-    ifc_doc = CadastralExporter.export_ifc_json(tower)
-    cityjson_doc = CadastralExporter.export_cityjson(tower)
-
-    ladm_rids = set(CadastralExporter.parse_ladm_rids(ladm_doc))
-    ifc_rids = set(CadastralExporter.parse_ifc_rids(ifc_doc))
-    cityjson_rids = set(CadastralExporter.parse_cityjson_rids(cityjson_doc))
-
-    orig_unit_labels = set(v.label for v in tower.get_by_class("U"))
-
-    # Verify every unit label is preserved exactly
-    for label in orig_unit_labels:
-        assert label in ladm_rids
-        assert label in ifc_rids
-        assert label in cityjson_rids
+    building = ExportBuilding.from_structure(tower)
+    expected = {v.label for v in tower.volumes}
+    assert set(rids_in_ladm(to_ladm(building, rights))) == expected
+    assert set(rids_in_cityjson(to_cityjson(building))) == expected
+    model = to_ifc(building)
+    named = {e.Name for kind in ("IfcSite", "IfcBuilding", "IfcBuildingStorey", "IfcSpace", "IfcSpatialZone") for e in model.by_type(kind)}
+    assert named == expected
 
 
 def test_r1_headline_query_below_above_parcel():

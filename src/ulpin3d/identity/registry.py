@@ -1,33 +1,116 @@
+"""Registry: permanent IDs, versions of their geometry, evidence, results and a hash-chained log, in SQLite.
+
+Everything that belongs together is written in one transaction. Each version and each log entry holds the hash of the
+one before it, so an edit, an insertion or a deletion in the middle can be found. The chain cannot stop someone who
+rewrites it from that point on; `identity/checkpoint.py` covers that case.
 """
-SQLite WAL 3D ULPIN Registry with Cryptographic SHA-256 Hash Chaining
-Conforms to docs/specification/features.md § 3.2, docs/specification/contracts.md, and docs/archive/implementation_plan.md Phase 2D.
-"""
-import sqlite3
+from __future__ import annotations
+
 import hashlib
 import json
-from datetime import datetime, timezone
-from dataclasses import dataclass
-from typing import Optional, List, Dict, Any
+import sqlite3
+import threading
 from contextlib import contextmanager
-import numpy as np
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Dict, Iterator, List, Optional, Sequence
 
-GENESIS_HASH = "0000000000000000000000000000000000000000000000000000000000000000"
+from ulpin3d.identity.grammar import CROCKFORD_BASE32
+from ulpin3d.identity.placement import degrees, geographic_box
 
+GENESIS_HASH = "0" * 64
+HASH_VERSION = 2
 
-@dataclass
-class ObjectRecord:
-    rid: str
-    cls: str
-    ulpin14: str
-    bld_seq: str
-    seq: str
-    parent_rid: Optional[str]
-    issuer_node_id: str
-    birth_ts: str
-    status: str
-    data_provenance: str
-    legal_basis_status: str
-    jurisdiction: str = "IN_MH"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS objects (
+    rid TEXT PRIMARY KEY,
+    cls TEXT NOT NULL,
+    ulpin14 TEXT NOT NULL,
+    bld_seq TEXT NOT NULL,
+    seq TEXT NOT NULL,
+    parent_rid TEXT,
+    issuer_node_id TEXT NOT NULL,
+    birth_ts TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN (
+        'ALLOCATED', 'ACTIVE', 'REVISED', 'SUPERSEDED', 'MERGED', 'SPLIT', 'DEMOLISHED', 'DISPUTED')),
+    data_provenance TEXT NOT NULL CHECK(data_provenance IN (
+        'REAL', 'PROXY', 'SYNTHETIC', 'REAL-FOREIGN', 'REAL-OWN')),
+    legal_basis_status TEXT DEFAULT 'ASSUMED',
+    jurisdiction TEXT DEFAULT 'IN_MH');
+CREATE TABLE IF NOT EXISTS binding_versions (
+    version_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rid TEXT NOT NULL REFERENCES objects(rid),
+    version_num INTEGER NOT NULL,
+    nk_digest TEXT NOT NULL,
+    nk_locator TEXT NOT NULL,
+    nk_json TEXT DEFAULT '{}',
+    sa_json TEXT NOT NULL,
+    geometry_json TEXT NOT NULL,
+    plan_version TEXT NOT NULL,
+    evidence_class TEXT NOT NULL,
+    sigma_json TEXT DEFAULT '{}',
+    sign_off TEXT,
+    prev_hash TEXT NOT NULL,
+    this_hash TEXT NOT NULL,
+    hash_version INTEGER DEFAULT 1,
+    created_at TEXT NOT NULL,
+    min_x REAL, min_y REAL, min_z REAL, max_x REAL, max_y REAL, max_z REAL,
+    sanctioned_carpet_area_sqm REAL,
+    private_area_sqm REAL,
+    UNIQUE(rid, version_num));
+CREATE TABLE IF NOT EXISTS observations (
+    observation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rid TEXT NOT NULL REFERENCES objects(rid),
+    evidence_class TEXT NOT NULL,
+    source TEXT NOT NULL,
+    geometry_json TEXT NOT NULL,
+    sigma_json TEXT NOT NULL,
+    data_provenance TEXT NOT NULL,
+    created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS validations (
+    rid TEXT NOT NULL REFERENCES objects(rid),
+    version_num INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (rid, version_num));
+CREATE TABLE IF NOT EXISTS audit_log (
+    log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rid TEXT NOT NULL,
+    action TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    finding_id TEXT,
+    payload_json TEXT NOT NULL,
+    prev_hash TEXT NOT NULL,
+    this_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS spans (
+    span_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rid TEXT NOT NULL REFERENCES objects(rid),
+    spanned_ulpin TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS lineage_edges (
+    edge_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_rid TEXT NOT NULL,
+    target_rid TEXT NOT NULL,
+    edge_type TEXT NOT NULL CHECK(edge_type IN ('SUPERSEDES', 'SPLIT_FROM', 'MERGED_INTO', 'CHILD_OF')),
+    created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS legacy_index (
+    id_system TEXT NOT NULL,
+    legacy_value TEXT NOT NULL,
+    rid TEXT NOT NULL REFERENCES objects(rid),
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (id_system, legacy_value));
+CREATE INDEX IF NOT EXISTS idx_objects_building ON objects(ulpin14, bld_seq, cls);
+CREATE INDEX IF NOT EXISTS idx_observations_rid ON observations(rid);
+CREATE INDEX IF NOT EXISTS idx_audit_rid ON audit_log(rid);
+CREATE INDEX IF NOT EXISTS idx_audit_finding ON audit_log(finding_id);
+CREATE INDEX IF NOT EXISTS idx_lineage_src ON lineage_edges(source_rid);
+CREATE INDEX IF NOT EXISTS idx_lineage_tgt ON lineage_edges(target_rid);
+CREATE INDEX IF NOT EXISTS idx_legacy_rid ON legacy_index(rid);
+CREATE VIRTUAL TABLE IF NOT EXISTS spatial_index USING rtree(version_id, min_x, max_x, min_y, max_y, min_z, max_z);
+"""
+
+LATEST = "b.version_num = (SELECT MAX(v.version_num) FROM binding_versions v WHERE v.rid = b.rid)"
 
 
 @dataclass
@@ -37,650 +120,335 @@ class BindingVersion:
     version_num: int
     nk_digest: str
     nk_locator: str
-    sa_json: str
-    geometry_json: str
-    plan_version: str
-    evidence_class: str
-    sigma_json: str
-    sign_off: Optional[str]
     prev_hash: str
     this_hash: str
     created_at: str
-    sanctioned_carpet_area_sqm: Optional[float] = None
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# Everything in a version that must not change unnoticed.
+_HASHED = ("rid", "version_num", "nk_digest", "nk_locator", "nk_json", "sa_json", "geometry_json", "plan_version",
+           "evidence_class", "sigma_json", "sign_off", "sanctioned_carpet_area_sqm", "private_area_sqm", "created_at")
+
+
+def version_hash(prev_hash: str, row: Any) -> str:
+    return _sha(prev_hash + json.dumps([row[k] for k in _HASHED], separators=(",", ":"), ensure_ascii=False))
+
+
+def _version_hash_v1(row: Any) -> str:
+    """Hash used before 2026-12-24. It did not cover the position error, the approved area or the signature."""
+    return _sha(f"{row['prev_hash']}|{row['rid']}|{row['version_num']}|{row['nk_digest']}|{row['nk_locator']}|"
+                f"{_sha(row['geometry_json'])}|{row['plan_version']}|{row['evidence_class']}|{row['created_at']}")
+
+
+def audit_hash(prev_hash: str, rid: str, action: str, actor: str, finding_id: Optional[str], payload_json: str,
+               created_at: str) -> str:
+    return _sha(f"{prev_hash}|{rid}|{action}|{actor}|{finding_id or ''}|{payload_json}|{created_at}")
 
 
 class RegistryStore:
     def __init__(self, db_path: str = "registry.db"):
         self.db_path = db_path
-        self._init_db()
+        self._local = threading.local()
+        with self._connection() as conn:
+            conn.execute("PRAGMA journal_mode = WAL")
+            old = conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'binding_versions'").fetchone() is not None \
+                and not any(c["name"] == "nk_json" for c in conn.execute("PRAGMA table_info(binding_versions)"))
+            if old:
+                conn.execute("ALTER TABLE binding_versions ADD COLUMN nk_json TEXT DEFAULT '{}'")
+                conn.execute("ALTER TABLE binding_versions ADD COLUMN hash_version INTEGER DEFAULT 1")
+                conn.execute("ALTER TABLE binding_versions ADD COLUMN private_area_sqm REAL")
+            conn.executescript(SCHEMA)
+            if old:  # boxes without a map anchor were stored in metres next to boxes in degrees
+                conn.execute("DELETE FROM spatial_index WHERE version_id IN (SELECT version_id FROM binding_versions "
+                             "WHERE json_extract(geometry_json, '$.origin') IS NULL)")
+                conn.execute("UPDATE binding_versions SET min_x = NULL, max_x = NULL, min_y = NULL, max_y = NULL "
+                             "WHERE json_extract(geometry_json, '$.origin') IS NULL")
+
+    # ------------------------------------------------------------------ connections
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        """The connection of this thread. It stays open: closing the last one would copy the write-ahead log each time."""
+        conn = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA synchronous = NORMAL")
+            conn.execute("PRAGMA foreign_keys = ON")
+            self._local.conn = conn
+        yield conn
+
+    def close(self) -> None:
+        """Close the connection of this thread."""
+        conn = getattr(self._local, "conn", None)
+        if conn is not None:
+            conn.close()
+            self._local.conn = None
 
     @contextmanager
-    def _get_connection(self):
-        conn = sqlite3.connect(self.db_path, timeout=30.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode = WAL;")
-        conn.execute("PRAGMA synchronous = NORMAL;")
-        conn.execute("PRAGMA foreign_keys = ON;")
-        try:
-            yield conn
-        finally:
-            conn.close()
+    def transaction(self) -> Iterator[sqlite3.Connection]:
+        """All writes inside happen together or not at all.
 
-    def _init_db(self) -> None:
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-
-            # 1. Objects table (Persistent identity)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS objects (
-                    rid TEXT PRIMARY KEY,
-                    cls TEXT NOT NULL,
-                    ulpin14 TEXT NOT NULL,
-                    bld_seq TEXT NOT NULL,
-                    seq TEXT NOT NULL,
-                    parent_rid TEXT,
-                    issuer_node_id TEXT NOT NULL,
-                    birth_ts TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN (
-                        'ALLOCATED', 'ACTIVE', 'REVISED', 'SUPERSEDED',
-                        'MERGED', 'SPLIT', 'DEMOLISHED', 'DISPUTED'
-                    )),
-                    data_provenance TEXT NOT NULL CHECK(data_provenance IN (
-                        'REAL', 'PROXY', 'SYNTHETIC', 'REAL-FOREIGN', 'REAL-OWN'
-                    )),
-                    legal_basis_status TEXT DEFAULT 'ASSUMED',
-                    jurisdiction TEXT DEFAULT 'IN_MH'
-                );
-            """)
-
+        The write lock is taken first, so two writers can never read the same "last" sequence or hash.
+        """
+        with self._connection() as conn:
+            if conn.in_transaction:
+                yield conn
+                return
+            conn.execute("BEGIN IMMEDIATE")
             try:
-                cursor.execute("ALTER TABLE objects ADD COLUMN jurisdiction TEXT DEFAULT 'IN_MH';")
-            except Exception:
-                pass
+                yield conn
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
 
-            # 2. Binding versions table (Immutable hash-chained versions)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS binding_versions (
-                    version_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    rid TEXT NOT NULL REFERENCES objects(rid),
-                    version_num INTEGER NOT NULL,
-                    nk_digest TEXT NOT NULL,
-                    nk_locator TEXT NOT NULL,
-                    sa_json TEXT NOT NULL,
-                    geometry_json TEXT NOT NULL,
-                    plan_version TEXT NOT NULL,
-                    evidence_class TEXT NOT NULL,
-                    sigma_json TEXT DEFAULT '{}',
-                    sign_off TEXT,
-                    prev_hash TEXT NOT NULL,
-                    this_hash TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    min_x REAL,
-                    min_y REAL,
-                    min_z REAL,
-                    max_x REAL,
-                    max_y REAL,
-                    max_z REAL,
-                    sanctioned_carpet_area_sqm REAL,
-                    UNIQUE(rid, version_num)
-                );
-            """)
+    # ------------------------------------------------------------------ writing
+    def next_sequence(self, ulpin14: str, bld_seq: str, cls: str) -> str:
+        """Next free number of a class in a building, as five Crockford base-32 characters."""
+        with self._connection() as conn:
+            last = conn.execute("SELECT MAX(seq) AS s FROM objects WHERE ulpin14 = ? AND bld_seq = ? AND cls = ?",
+                                (ulpin14, bld_seq, cls)).fetchone()["s"]
+        n = 0
+        for ch in last or "0":
+            n = n * 32 + CROCKFORD_BASE32.index(ch)
+        n += 1
+        if n >= 32 ** 5:
+            raise ValueError("this building has no free numbers left for this class")
+        return "".join(CROCKFORD_BASE32[(n >> (5 * k)) & 31] for k in range(4, -1, -1))
 
-            # Migrate existing tables if columns missing
-            for col in ["min_x", "min_y", "min_z", "max_x", "max_y", "max_z", "sanctioned_carpet_area_sqm"]:
-                try:
-                    cursor.execute(f"ALTER TABLE binding_versions ADD COLUMN {col} REAL;")
-                except Exception:
-                    pass
+    def insert_object(self, rid: str, cls: str, ulpin14: str, bld_seq: str, seq: str, issuer_node_id: str,
+                      data_provenance: str, parent_rid: Optional[str] = None, status: str = "ALLOCATED",
+                      legal_basis_status: str = "ASSUMED", spans: Optional[List[str]] = None,
+                      jurisdiction: str = "IN_MH") -> None:
+        with self.transaction() as conn:
+            conn.execute("INSERT INTO objects (rid, cls, ulpin14, bld_seq, seq, parent_rid, issuer_node_id, birth_ts, "
+                         "status, data_provenance, legal_basis_status, jurisdiction) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                         (rid, cls, ulpin14, bld_seq, seq, parent_rid, issuer_node_id, _now(), status, data_provenance,
+                          legal_basis_status, jurisdiction))
+            conn.executemany("INSERT INTO spans (rid, spanned_ulpin) VALUES (?, ?)", [(rid, s) for s in spans or []])
 
-            # 3. Audit log (Append-only hash-chained action ledger)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS audit_log (
-                    log_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    rid TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    actor TEXT NOT NULL,
-                    finding_id TEXT,
-                    payload_json TEXT NOT NULL,
-                    prev_hash TEXT NOT NULL,
-                    this_hash TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-            """)
+    def append_binding_version(self, rid: str, nk_digest: str, nk_locator: str, sa_cover: Sequence[str],
+                               geometry_json: str, plan_version: str, evidence_class: str,
+                               sigma_dict: Optional[Dict[str, Any]] = None, sign_off: Optional[str] = None,
+                               sanctioned_carpet_area_sqm: Optional[float] = None,
+                               nk_parameters: Optional[Dict[str, Any]] = None,
+                               private_area_sqm: Optional[float] = None) -> BindingVersion:
+        geometry = json.loads(geometry_json)
+        box = geographic_box(geometry) if geometry.get("vertices") else None
+        with self.transaction() as conn:
+            last = conn.execute("SELECT version_num, this_hash FROM binding_versions WHERE rid = ? "
+                                "ORDER BY version_num DESC LIMIT 1", (rid,)).fetchone()
+            row = {"rid": rid, "version_num": last["version_num"] + 1 if last else 1, "nk_digest": nk_digest,
+                   "nk_locator": nk_locator, "nk_json": json.dumps(nk_parameters or {}),
+                   "sa_json": json.dumps(list(sa_cover)), "geometry_json": geometry_json, "plan_version": plan_version,
+                   "evidence_class": evidence_class, "sigma_json": json.dumps(sigma_dict or {}), "sign_off": sign_off,
+                   "sanctioned_carpet_area_sqm": sanctioned_carpet_area_sqm, "private_area_sqm": private_area_sqm,
+                   "created_at": _now(),
+                   "prev_hash": last["this_hash"] if last else GENESIS_HASH, "hash_version": HASH_VERSION}
+            row["this_hash"] = version_hash(row["prev_hash"], row)
+            if box:
+                row.update(zip(("min_x", "max_x", "min_y", "max_y", "min_z", "max_z"), box))
+            version_id = conn.execute(f"INSERT INTO binding_versions ({', '.join(row)}) "
+                                      f"VALUES ({', '.join('?' * len(row))})", tuple(row.values())).lastrowid
+            conn.execute("UPDATE objects SET status = 'ACTIVE' WHERE rid = ? AND status = 'ALLOCATED'", (rid,))
+            if box:
+                conn.execute("INSERT INTO spatial_index VALUES (?,?,?,?,?,?,?)", (version_id, *box))
+        return BindingVersion(version_id, rid, row["version_num"], nk_digest, nk_locator, row["prev_hash"],
+                              row["this_hash"], row["created_at"])
 
-            # 4. Spans (Multi-parcel relationships for corridors/tunnels)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS spans (
-                    span_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    rid TEXT NOT NULL REFERENCES objects(rid),
-                    spanned_ulpin TEXT NOT NULL
-                );
-            """)
+    def insert_observation(self, rid: str, evidence_class: str, source: str, geometry: Dict[str, Any],
+                           sigma: Dict[str, Any], data_provenance: str) -> int:
+        """Store what a survey saw. The registered geometry does not change."""
+        with self.transaction() as conn:
+            return conn.execute(
+                "INSERT INTO observations (rid, evidence_class, source, geometry_json, sigma_json, data_provenance, "
+                "created_at) VALUES (?,?,?,?,?,?,?)", (rid, evidence_class, source, json.dumps(geometry),
+                                                       json.dumps(sigma), data_provenance, _now())).lastrowid
 
-            # 5. Lineage edges (Split/Merge/Supersede tracking)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS lineage_edges (
-                    edge_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    source_rid TEXT NOT NULL,
-                    target_rid TEXT NOT NULL,
-                    edge_type TEXT NOT NULL CHECK(edge_type IN ('SUPERSEDES', 'SPLIT_FROM', 'MERGED_INTO', 'CHILD_OF')),
-                    created_at TEXT NOT NULL
-                );
-            """)
+    def observations(self, rid: str) -> List[Dict[str, Any]]:
+        """Survey evidence for an object, newest first."""
+        with self._connection() as conn:
+            rows = conn.execute("SELECT * FROM observations WHERE rid = ? ORDER BY observation_id DESC", (rid,)).fetchall()
+        return [{**{k: r[k] for k in ("observation_id", "evidence_class", "source", "data_provenance", "created_at")},
+                 "geometry": json.loads(r["geometry_json"]), "sigma": json.loads(r["sigma_json"])} for r in rows]
 
-            # 6. Legacy Identifier Crosswalk (Phase 12B)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS legacy_index (
-                    id_system TEXT NOT NULL,
-                    legacy_value TEXT NOT NULL,
-                    rid TEXT NOT NULL REFERENCES objects(rid),
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY (id_system, legacy_value)
-                );
-            """)
-
-            # Indices for sub-millisecond lookups
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_objects_ulpin14 ON objects(ulpin14);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_binding_rid ON binding_versions(rid);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_audit_rid ON audit_log(rid);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_lineage_src ON lineage_edges(source_rid);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_lineage_tgt ON lineage_edges(target_rid);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_legacy_rid ON legacy_index(rid);")
-
-            # 7. SQLite Native R*Tree Spatial Virtual Table (O(log N) 3D bounding box queries)
-            cursor.execute("""
-                CREATE VIRTUAL TABLE IF NOT EXISTS spatial_index USING rtree(
-                    version_id,
-                    min_x, max_x,
-                    min_y, max_y,
-                    min_z, max_z
-                );
-            """)
-
-            # Backfill any existing records
-            cursor.execute("""
-                INSERT OR IGNORE INTO spatial_index (version_id, min_x, max_x, min_y, max_y, min_z, max_z)
-                SELECT version_id, min_x, max_x, min_y, max_y, min_z, max_z
-                FROM binding_versions
-                WHERE min_x IS NOT NULL AND max_x IS NOT NULL;
-            """)
-            conn.commit()
-
-    # --------------------------------------------------------------------------
-    # Insert & Versioning
-    # --------------------------------------------------------------------------
-
-    def insert_object(
-        self,
-        rid: str,
-        cls: str,
-        ulpin14: str,
-        bld_seq: str,
-        seq: str,
-        issuer_node_id: str,
-        data_provenance: str,
-        parent_rid: Optional[str] = None,
-        status: str = "ALLOCATED",
-        legal_basis_status: str = "ASSUMED",
-        spans: Optional[List[str]] = None,
-        jurisdiction: str = "IN_MH",
-    ) -> None:
-        birth_ts = datetime.now(timezone.utc).isoformat()
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT INTO objects (
-                    rid, cls, ulpin14, bld_seq, seq, parent_rid,
-                    issuer_node_id, birth_ts, status, data_provenance, legal_basis_status, jurisdiction
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """, (
-                rid, cls, ulpin14, bld_seq, seq, parent_rid,
-                issuer_node_id, birth_ts, status, data_provenance, legal_basis_status, jurisdiction
-            ))
-
-            if spans:
-                for sp in spans:
-                    cursor.execute("INSERT INTO spans (rid, spanned_ulpin) VALUES (?, ?);", (rid, sp))
-
-            conn.commit()
-
-    def append_binding_version(
-        self,
-        rid: str,
-        nk_digest: str,
-        nk_locator: str,
-        sa_cover: List[str],
-        geometry_json: str,
-        plan_version: str,
-        evidence_class: str,
-        sigma_dict: Optional[Dict[str, Any]] = None,
-        sign_off: Optional[str] = None,
-        sanctioned_carpet_area_sqm: Optional[float] = None,
-    ) -> BindingVersion:
-        created_at = datetime.now(timezone.utc).isoformat()
-        sa_str = json.dumps(sa_cover)
-        sigma_str = json.dumps(sigma_dict or {})
-
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-
-            # Find previous version and previous hash
-            cursor.execute("""
-                SELECT version_num, this_hash FROM binding_versions
-                WHERE rid = ? ORDER BY version_num DESC LIMIT 1;
-            """, (rid,))
-            last = cursor.fetchone()
-
-            if last:
-                next_version = last["version_num"] + 1
-                prev_hash = last["this_hash"]
-            else:
-                next_version = 1
-                prev_hash = GENESIS_HASH
-
-            # Compute tamper-evident hash
-            geom_hash = hashlib.sha256(geometry_json.encode("utf-8")).hexdigest()
-            hash_payload = (
-                f"{prev_hash}|{rid}|{next_version}|{nk_digest}|{nk_locator}|"
-                f"{geom_hash}|{plan_version}|{evidence_class}|{created_at}"
-            )
-            this_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
-
-            # Extract bounding extents; convert to WGS84 lon/lat if 'origin' present
-            min_x = min_y = min_z = max_x = max_y = max_z = None
-            try:
-                geom_data = json.loads(geometry_json) if isinstance(geometry_json, str) else geometry_json
-                if isinstance(geom_data, dict) and "vertices" in geom_data and geom_data["vertices"]:
-                    v_arr = np.array(geom_data["vertices"], dtype=np.float64)
-                    if v_arr.ndim == 2 and v_arr.shape[1] >= 3:
-                        b_min = v_arr.min(axis=0)
-                        b_max = v_arr.max(axis=0)
-                        origin = geom_data.get("origin")  # [lon, lat, elev_msl_m]
-                        if origin and len(origin) == 3:
-                            import math
-                            o_lon, o_lat, _o_elev = float(origin[0]), float(origin[1]), float(origin[2])
-                            # Approximate metric→degree conversion at anchor latitude
-                            m_per_deg_lon = 111320.0 * math.cos(math.radians(o_lat))
-                            m_per_deg_lat = 110540.0
-                            # x-axis (local east-west metres) → longitude degrees
-                            min_x = round(o_lon + float(b_min[0]) / m_per_deg_lon, 8)
-                            max_x = round(o_lon + float(b_max[0]) / m_per_deg_lon, 8)
-                            # y-axis (local north-south metres) → latitude degrees
-                            min_y = round(o_lat + float(b_min[1]) / m_per_deg_lat, 8)
-                            max_y = round(o_lat + float(b_max[1]) / m_per_deg_lat, 8)
-                            # z-axis stays in metres MSL (already absolute)
-                            min_z = float(b_min[2])
-                            max_z = float(b_max[2])
-                        else:
-                            # Legacy: store local metric coords as-is
-                            min_x, min_y, min_z = float(b_min[0]), float(b_min[1]), float(b_min[2])
-                            max_x, max_y, max_z = float(b_max[0]), float(b_max[1]), float(b_max[2])
-            except Exception:
-                pass
-
-            cursor.execute("""
-                INSERT INTO binding_versions (
-                    rid, version_num, nk_digest, nk_locator, sa_json,
-                    geometry_json, plan_version, evidence_class, sigma_json,
-                    sign_off, prev_hash, this_hash, created_at,
-                    min_x, min_y, min_z, max_x, max_y, max_z,
-                    sanctioned_carpet_area_sqm
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """, (
-                rid, next_version, nk_digest, nk_locator, sa_str,
-                geometry_json, plan_version, evidence_class, sigma_str,
-                sign_off, prev_hash, this_hash, created_at,
-                min_x, min_y, min_z, max_x, max_y, max_z,
-                sanctioned_carpet_area_sqm
-            ))
-
-            # Update object status to ACTIVE if it was ALLOCATED
-            cursor.execute("""
-                UPDATE objects SET status = 'ACTIVE' WHERE rid = ? AND status = 'ALLOCATED';
-            """, (rid,))
-
-            version_id = cursor.lastrowid
-
-            # Index into SQLite Native R*Tree
-            if min_x is not None and max_x is not None:
-                cursor.execute("""
-                    INSERT OR REPLACE INTO spatial_index (version_id, min_x, max_x, min_y, max_y, min_z, max_z)
-                    VALUES (?, ?, ?, ?, ?, ?, ?);
-                """, (version_id, min_x, max_x, min_y, max_y, min_z, max_z))
-
-            conn.commit()
-
-            return BindingVersion(
-                version_id=version_id,
-                rid=rid,
-                version_num=next_version,
-                nk_digest=nk_digest,
-                nk_locator=nk_locator,
-                sa_json=sa_str,
-                geometry_json=geometry_json,
-                plan_version=plan_version,
-                evidence_class=evidence_class,
-                sigma_json=sigma_str,
-                sign_off=sign_off,
-                prev_hash=prev_hash,
-                this_hash=this_hash,
-                created_at=created_at,
-                sanctioned_carpet_area_sqm=sanctioned_carpet_area_sqm,
-            )
+    def save_validation(self, rid: str, version_num: int, status: str, result: Dict[str, Any]) -> None:
+        with self.transaction() as conn:
+            conn.execute("INSERT OR REPLACE INTO validations VALUES (?,?,?,?,?)",
+                         (rid, version_num, status, json.dumps(result), _now()))
 
     def insert_legacy_id(self, id_system: str, legacy_value: str, rid: str) -> None:
-        """Stamp a legacy parcel identifier (CTS, e-PID, UPOR) linked to an RID (Phase 12B)."""
-        created_at = datetime.now(timezone.utc).isoformat()
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT OR REPLACE INTO legacy_index (id_system, legacy_value, rid, created_at)
-                VALUES (?, ?, ?, ?);
-            """, (id_system, legacy_value, rid, created_at))
-            conn.commit()
-
-    def resolve_by_legacy(self, id_system: str, legacy_value: str) -> Optional[str]:
-        """Crosswalk from legacy identifier to canonical 3D ULPIN RID (Phase 12B)."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT rid FROM legacy_index
-                WHERE id_system = ? AND legacy_value = ?;
-            """, (id_system, legacy_value))
-            row = cursor.fetchone()
-            return row["rid"] if row else None
-
-    def get_legacy_ids_for_rid(self, rid: str) -> List[Dict[str, str]]:
-        """Return all stamped legacy identifiers for a given RID."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT id_system, legacy_value FROM legacy_index
-                WHERE rid = ?;
-            """, (rid,))
-            rows = cursor.fetchall()
-            return [{"id_system": r["id_system"], "legacy_value": r["legacy_value"]} for r in rows]
-
-    def resolve_rid(self, rid: str, include_geometry: bool = False) -> Optional[Dict[str, Any]]:
-        """Resolves RID state (sub-millisecond indexed read)."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT * FROM objects WHERE rid = ?;", (rid,))
-            obj = cursor.fetchone()
-            if not obj:
-                return None
-
-            cursor.execute("""
-                SELECT * FROM binding_versions WHERE rid = ? ORDER BY version_num DESC LIMIT 1;
-            """, (rid,))
-            b_ver = cursor.fetchone()
-
-            cursor.execute("SELECT spanned_ulpin FROM spans WHERE rid = ?;", (rid,))
-            spans = [r["spanned_ulpin"] for r in cursor.fetchall()]
-
-            cursor.execute("SELECT id_system, legacy_value FROM legacy_index WHERE rid = ?;", (rid,))
-            legacy_ids = [{"id_system": r["id_system"], "legacy_value": r["legacy_value"]} for r in cursor.fetchall()]
-
-            res = {
-                "rid": obj["rid"],
-                "cls": obj["cls"],
-                "status": obj["status"],
-                "parent_rid": obj["parent_rid"],
-                "parent_ulpin": obj["ulpin14"],
-                "current_parcel_ulpin": obj["ulpin14"],
-                "issuer_node_id": obj["issuer_node_id"],
-                "birth_ts": obj["birth_ts"],
-                "data_provenance": obj["data_provenance"],
-                "legal_basis_status": obj["legal_basis_status"],
-                "jurisdiction": obj["jurisdiction"] if "jurisdiction" in obj.keys() and obj["jurisdiction"] else "IN_MH",
-                "legacy_ids": legacy_ids,
-                "spans": spans,
-                "current_nk": {
-                    "digest": b_ver["nk_digest"] if b_ver else None,
-                    "locator": b_ver["nk_locator"] if b_ver else None,
-                    "version": b_ver["version_num"] if b_ver else 0
-                }
-            }
-
-            if b_ver and "sanctioned_carpet_area_sqm" in b_ver.keys() and b_ver["sanctioned_carpet_area_sqm"] is not None:
-                res["sanctioned_carpet_area_sqm"] = float(b_ver["sanctioned_carpet_area_sqm"])
-
-            if include_geometry and b_ver:
-                res["geometry"] = json.loads(b_ver["geometry_json"])
-                res["sa_cover"] = json.loads(b_ver["sa_json"])
-
-            return res
-
-    def get_lineage(self, rid: str) -> Dict[str, Any]:
-        """Returns all versions for an RID and verifies hash-chain integrity."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT * FROM binding_versions WHERE rid = ? ORDER BY version_num ASC;
-            """, (rid,))
-            rows = cursor.fetchall()
-
-            versions = []
-            chain_valid = True
-            expected_prev = GENESIS_HASH
-
-            for r in rows:
-                geom_hash = hashlib.sha256(r["geometry_json"].encode("utf-8")).hexdigest()
-                payload = (
-                    f"{r['prev_hash']}|{r['rid']}|{r['version_num']}|{r['nk_digest']}|{r['nk_locator']}|"
-                    f"{geom_hash}|{r['plan_version']}|{r['evidence_class']}|{r['created_at']}"
-                )
-                computed_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-                if r["prev_hash"] != expected_prev or r["this_hash"] != computed_hash:
-                    chain_valid = False
-
-                expected_prev = r["this_hash"]
-                versions.append({
-                    "version_num": r["version_num"],
-                    "nk_digest": r["nk_digest"],
-                    "nk_locator": r["nk_locator"],
-                    "plan_version": r["plan_version"],
-                    "evidence_class": r["evidence_class"],
-                    "this_hash": r["this_hash"],
-                    "created_at": r["created_at"],
-                })
-
-            cursor.execute("""
-                SELECT source_rid, target_rid, edge_type, created_at
-                FROM lineage_edges
-                WHERE source_rid = ? OR target_rid = ?
-                ORDER BY edge_id ASC;
-            """, (rid, rid))
-            edge_rows = cursor.fetchall()
-            lineage_edges = [{
-                "source_rid": er["source_rid"],
-                "target_rid": er["target_rid"],
-                "edge_type": er["edge_type"],
-                "created_at": er["created_at"]
-            } for er in edge_rows]
-
-            return {
-                "rid": rid,
-                "chain_integrity_valid": chain_valid,
-                "version_count": len(versions),
-                "versions": versions,
-                "lineage_edges": lineage_edges
-            }
+        with self.transaction() as conn:
+            conn.execute("INSERT OR REPLACE INTO legacy_index VALUES (?,?,?,?)", (id_system, legacy_value, rid, _now()))
 
     def insert_lineage_edge(self, source_rid: str, target_rid: str, edge_type: str) -> None:
-        """Inserts an immutable lineage transition edge."""
-        created_at = datetime.now(timezone.utc).isoformat()
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                INSERT INTO lineage_edges (source_rid, target_rid, edge_type, created_at)
-                VALUES (?, ?, ?, ?);
-            """, (source_rid, target_rid, edge_type, created_at))
-            conn.commit()
+        with self.transaction() as conn:
+            conn.execute("INSERT INTO lineage_edges (source_rid, target_rid, edge_type, created_at) VALUES (?,?,?,?)",
+                         (source_rid, target_rid, edge_type, _now()))
 
-    def append_audit_log(
-        self,
-        rid: str,
-        action: str,
-        actor: str,
-        payload: Dict[str, Any],
-        finding_id: Optional[str] = None
-    ) -> str:
-        """Appends an entry to the tamper-evident hash-chained audit log.
+    def append_audit_log(self, rid: str, action: str, actor: str, payload: Dict[str, Any],
+                         finding_id: Optional[str] = None) -> str:
+        payload_json, created_at = json.dumps(payload, sort_keys=True), _now()
+        with self.transaction() as conn:
+            last = conn.execute("SELECT this_hash FROM audit_log ORDER BY log_id DESC LIMIT 1").fetchone()
+            prev = last["this_hash"] if last else GENESIS_HASH
+            this = audit_hash(prev, rid, action, actor, finding_id, payload_json, created_at)
+            conn.execute("INSERT INTO audit_log (rid, action, actor, finding_id, payload_json, prev_hash, this_hash, "
+                         "created_at) VALUES (?,?,?,?,?,?,?,?)",
+                         (rid, action, actor, finding_id, payload_json, prev, this, created_at))
+        return this
 
-        BEGIN IMMEDIATE takes the write lock before reading the chain head, so
-        concurrent writers cannot both link to the same previous entry.
-        """
-        created_at = datetime.now(timezone.utc).isoformat()
-        payload_json = json.dumps(payload, sort_keys=True)
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("BEGIN IMMEDIATE;")
-            cursor.execute("SELECT this_hash FROM audit_log ORDER BY log_id DESC LIMIT 1;")
-            last = cursor.fetchone()
-            prev_hash = last["this_hash"] if last else GENESIS_HASH
+    # ------------------------------------------------------------------ reading
+    def resolve_by_legacy(self, id_system: str, legacy_value: str) -> Optional[str]:
+        with self._connection() as conn:
+            row = conn.execute("SELECT rid FROM legacy_index WHERE id_system = ? AND legacy_value = ?",
+                               (id_system, legacy_value)).fetchone()
+        return row["rid"] if row else None
 
-            # Hash = SHA256(prev_hash | rid | action | actor | finding_id | payload_json | created_at)
-            hash_payload = f"{prev_hash}|{rid}|{action}|{actor}|{finding_id or ''}|{payload_json}|{created_at}"
-            this_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
+    def get_legacy_ids_for_rid(self, rid: str) -> List[Dict[str, str]]:
+        with self._connection() as conn:
+            return [dict(r) for r in conn.execute("SELECT id_system, legacy_value FROM legacy_index WHERE rid = ?", (rid,))]
 
-            cursor.execute("""
-                INSERT INTO audit_log (rid, action, actor, finding_id, payload_json, prev_hash, this_hash, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-            """, (rid, action, actor, finding_id, payload_json, prev_hash, this_hash, created_at))
-            conn.commit()
-            return this_hash
+    def resolve_rid(self, rid: str, include_geometry: bool = False) -> Optional[Dict[str, Any]]:
+        """Current state of an object, or None."""
+        with self._connection() as conn:
+            obj = conn.execute("SELECT * FROM objects WHERE rid = ?", (rid,)).fetchone()
+            if not obj:
+                return None
+            version = conn.execute("SELECT * FROM binding_versions WHERE rid = ? ORDER BY version_num DESC LIMIT 1",
+                                   (rid,)).fetchone()
+            spans = [r["spanned_ulpin"] for r in conn.execute("SELECT spanned_ulpin FROM spans WHERE rid = ?", (rid,))]
+        out = {"rid": rid, "cls": obj["cls"], "status": obj["status"], "parent_rid": obj["parent_rid"],
+               "parent_ulpin": obj["ulpin14"], "current_parcel_ulpin": obj["ulpin14"], "bld_seq": obj["bld_seq"],
+               "issuer_node_id": obj["issuer_node_id"], "birth_ts": obj["birth_ts"],
+               "data_provenance": obj["data_provenance"], "legal_basis_status": obj["legal_basis_status"],
+               "jurisdiction": obj["jurisdiction"], "legacy_ids": self.get_legacy_ids_for_rid(rid), "spans": spans,
+               "current_nk": {"digest": version["nk_digest"] if version else None,
+                              "locator": version["nk_locator"] if version else None,
+                              "version": version["version_num"] if version else 0}}
+        if version:
+            out |= {"nk_parameters": json.loads(version["nk_json"] or "{}"), "sigma": json.loads(version["sigma_json"]),
+                    "evidence_class": version["evidence_class"], "plan_version": version["plan_version"]}
+            out |= {k: version[k] for k in ("sanctioned_carpet_area_sqm", "private_area_sqm") if version[k] is not None}
+            if include_geometry:
+                out["geometry"] = json.loads(version["geometry_json"])
+                out["sa_cover"] = json.loads(version["sa_json"])
+        return out
 
-    def list_audit_entries(self, rid: str, action_prefix: Optional[str] = None,
-                           limit: int = 200) -> List[Dict[str, Any]]:
-        """Audit-log rows for one record, newest first."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            if action_prefix:
-                cursor.execute("""SELECT * FROM audit_log WHERE rid = ? AND action LIKE ?
-                                  ORDER BY log_id DESC LIMIT ?;""", (rid, action_prefix + "%", limit))
-            else:
-                cursor.execute("SELECT * FROM audit_log WHERE rid = ? ORDER BY log_id DESC LIMIT ?;",
-                               (rid, limit))
-            return [{"log_id": r["log_id"], "rid": r["rid"], "action": r["action"], "actor": r["actor"],
-                     "finding_id": r["finding_id"], "payload": json.loads(r["payload_json"]),
-                     "this_hash": r["this_hash"], "created_at": r["created_at"]} for r in cursor.fetchall()]
+    def get_lineage(self, rid: str) -> Dict[str, Any]:
+        """All versions of an object, with a check of their hash chain."""
+        with self._connection() as conn:
+            rows = conn.execute("SELECT * FROM binding_versions WHERE rid = ? ORDER BY version_num", (rid,)).fetchall()
+            edges = conn.execute("SELECT source_rid, target_rid, edge_type, created_at FROM lineage_edges "
+                                 "WHERE source_rid = ? OR target_rid = ? ORDER BY edge_id", (rid, rid)).fetchall()
+        valid, prev = True, GENESIS_HASH
+        for r in rows:
+            computed = version_hash(prev, r) if r["hash_version"] == HASH_VERSION else _version_hash_v1(r)
+            valid &= r["prev_hash"] == prev and r["this_hash"] == computed
+            prev = r["this_hash"]
+        keys = ("version_num", "nk_digest", "nk_locator", "plan_version", "evidence_class", "sign_off", "prev_hash",
+                "this_hash", "created_at")
+        return {"rid": rid, "chain_integrity_valid": valid, "version_count": len(rows),
+                "versions": [{k: r[k] for k in keys} for r in rows], "lineage_edges": [dict(e) for e in edges]}
 
-    def verify_audit_chain(self) -> Dict[str, Any]:
-        """Recompute every audit-log hash. Any edited, inserted or deleted row breaks the chain."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT * FROM audit_log ORDER BY log_id ASC;")
-            expected_prev = GENESIS_HASH
-            count = 0
-            for r in cursor.fetchall():
-                count += 1
-                hash_payload = (f"{r['prev_hash']}|{r['rid']}|{r['action']}|{r['actor']}|"
-                                f"{r['finding_id'] or ''}|{r['payload_json']}|{r['created_at']}")
-                computed = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
-                if r["prev_hash"] != expected_prev or r["this_hash"] != computed:
-                    return {"valid": False, "entries": count, "first_invalid_log_id": r["log_id"],
-                            "reason": "broken link" if r["prev_hash"] != expected_prev else "hash mismatch"}
-                expected_prev = r["this_hash"]
-            return {"valid": True, "entries": count, "first_invalid_log_id": None, "head": expected_prev}
+    def list_audit_entries(self, rid: str, action_prefix: Optional[str] = None, limit: int = 200) -> List[Dict[str, Any]]:
+        """Log entries of an object, newest first."""
+        with self._connection() as conn:
+            rows = conn.execute("SELECT * FROM audit_log WHERE rid = ? AND action LIKE ? ORDER BY log_id DESC LIMIT ?",
+                                (rid, (action_prefix or "") + "%", limit)).fetchall()
+        return [_log_entry(r) for r in rows]
 
     def get_audit_log_finding(self, finding_id: str) -> Optional[Dict[str, Any]]:
-        """Retrieves an ExplainObject audit log finding by finding_id."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT * FROM audit_log WHERE finding_id = ? LIMIT 1;", (finding_id,))
-            row = cursor.fetchone()
-            if not row:
-                return None
-            return {
-                "log_id": row["log_id"],
-                "rid": row["rid"],
-                "action": row["action"],
-                "actor": row["actor"],
-                "finding_id": row["finding_id"],
-                "payload": json.loads(row["payload_json"]),
-                "this_hash": row["this_hash"],
-                "created_at": row["created_at"]
-            }
+        with self._connection() as conn:
+            row = conn.execute("SELECT * FROM audit_log WHERE finding_id = ? LIMIT 1", (finding_id,)).fetchone()
+        return _log_entry(row) if row else None
 
-    def search_cover(
-        self,
-        min_lon: float, min_lat: float, min_h: float,
-        max_lon: float, max_lat: float, max_h: float,
-        cls_filter: Optional[List[str]] = None,
-        provenance_filter: Optional[List[str]] = None,
-        limit: int = 1000
-    ) -> List[Dict[str, Any]]:
+    def audit_hashes(self) -> List[str]:
+        """Hashes of all log entries in order."""
+        with self._connection() as conn:
+            return [r["this_hash"] for r in conn.execute("SELECT this_hash FROM audit_log ORDER BY log_id")]
+
+    def verify_audit_chain(self) -> Dict[str, Any]:
+        """Recompute the log. Finds any entry that was changed, inserted or removed without rebuilding the rest."""
+        prev, count = GENESIS_HASH, 0
+        with self._connection() as conn:
+            for r in conn.execute("SELECT * FROM audit_log ORDER BY log_id"):
+                count += 1
+                computed = audit_hash(r["prev_hash"], r["rid"], r["action"], r["actor"], r["finding_id"],
+                                      r["payload_json"], r["created_at"])
+                if r["prev_hash"] != prev or r["this_hash"] != computed:
+                    return {"valid": False, "entries": count, "first_invalid_log_id": r["log_id"],
+                            "reason": "broken link" if r["prev_hash"] != prev else "hash mismatch"}
+                prev = r["this_hash"]
+        return {"valid": True, "entries": count, "first_invalid_log_id": None, "head": prev}
+
+    def search_cover(self, min_lon: float, min_lat: float, min_h: float, max_lon: float, max_lat: float, max_h: float,
+                     cls_filter: Optional[List[str]] = None, provenance_filter: Optional[List[str]] = None,
+                     limit: int = 1000) -> List[Dict[str, Any]]:
+        """Objects in a box of longitude, latitude and height. Objects without a place on the map are not included."""
+        sql = ("SELECT o.rid, o.cls, o.data_provenance, o.status, o.parent_rid, o.issuer_node_id, o.jurisdiction, "
+               "o.legal_basis_status, b.version_num, b.min_x, b.max_x, b.min_y, b.max_y, b.min_z, b.max_z, "
+               "COALESCE(c.status, 'NOT_ASSESSED') AS validation_status "
+               "FROM spatial_index s JOIN binding_versions b ON b.version_id = s.version_id "
+               "JOIN objects o ON o.rid = b.rid "
+               "LEFT JOIN validations c ON c.rid = b.rid AND c.version_num = b.version_num "
+               "WHERE s.max_x >= ? AND s.min_x <= ? AND s.max_y >= ? AND s.min_y <= ? AND s.max_z >= ? AND s.min_z <= ? "
+               f"AND {LATEST}")
+        params: List[Any] = [min_lon, max_lon, min_lat, max_lat, min_h, max_h]
+        for column, wanted in (("o.cls", cls_filter), ("o.data_provenance", provenance_filter)):
+            if wanted:
+                sql += f" AND {column} IN ({','.join('?' * len(wanted))})"
+                params += wanted
+        with self._connection() as conn:
+            return [dict(r) for r in conn.execute(sql + " LIMIT ?", (*params, limit))]
+
+    def near(self, geometry: Dict[str, Any], ulpin14: str, bld_seq: str, classes: Sequence[str], margin_m: float = 1.0,
+             exclude: str = "") -> List[Dict[str, Any]]:
+        """Registered objects near a geometry, with their own geometry.
+
+        On the map this is a box search. Without a place on the map, only objects of the same building can be compared.
         """
-        Spatial cover query returning objects matching 3D bounding box and attribute filters.
-        """
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            query = """
-                SELECT o.rid, o.cls, o.data_provenance, o.status, o.parent_rid, o.issuer_node_id,
-                       o.jurisdiction, b.min_x, b.max_x, b.min_y, b.max_y, b.min_z, b.max_z
-                FROM objects o
-                JOIN binding_versions b ON o.rid = b.rid
-                LEFT JOIN spatial_index s ON b.version_id = s.version_id
-                WHERE (b.version_num = (
-                    SELECT MAX(v.version_num) FROM binding_versions v WHERE v.rid = o.rid
-                ))
-            """
-            params: List[Any] = []
+        box = geographic_box(geometry)
+        if box:
+            dx, dy = degrees(margin_m, box[2])
+            where = ("spatial_index s JOIN binding_versions b ON b.version_id = s.version_id JOIN objects o ON o.rid = b.rid "
+                     "WHERE s.max_x >= ? AND s.min_x <= ? AND s.max_y >= ? AND s.min_y <= ? AND s.max_z >= ? AND s.min_z <= ?")
+            params = [box[0] - dx, box[1] + dx, box[2] - dy, box[3] + dy, box[4] - margin_m, box[5] + margin_m]
+        else:
+            where = ("objects o JOIN binding_versions b ON b.rid = o.rid "
+                     "WHERE o.ulpin14 = ? AND o.bld_seq = ? AND b.min_x IS NULL")
+            params = [ulpin14, bld_seq]
+        with self._connection() as conn:
+            rows = conn.execute(f"SELECT o.rid, o.cls, b.geometry_json, b.sigma_json, b.nk_digest, b.nk_json FROM {where} "
+                                f"AND o.rid <> ? AND o.cls IN ({','.join('?' * len(classes))}) AND {LATEST}",
+                                (*params, exclude, *classes)).fetchall()
+        return [{"rid": r["rid"], "cls": r["cls"], "geometry": json.loads(r["geometry_json"]),
+                 "sigma": json.loads(r["sigma_json"]), "nk_digest": r["nk_digest"],
+                 "nk_parameters": json.loads(r["nk_json"] or "{}")} for r in rows]
 
-            # 3D spatial intersection bounding box predicate using native R*Tree
-            query += """
-                AND (
-                    s.version_id IS NULL OR (
-                        s.max_x >= ? AND s.min_x <= ? AND
-                        s.max_y >= ? AND s.min_y <= ? AND
-                        s.max_z >= ? AND s.min_z <= ?
-                    )
-                )
-            """
-            params.extend([min_lon, max_lon, min_lat, max_lat, min_h, max_h])
+    def ancestors(self, rid: str) -> List[str]:
+        """Parents, grandparents and so on, nearest first."""
+        with self._connection() as conn:
+            return [r["rid"] for r in conn.execute(
+                "WITH RECURSIVE up(rid, depth) AS (SELECT parent_rid, 1 FROM objects WHERE rid = ? UNION "
+                "SELECT o.parent_rid, depth + 1 FROM objects o JOIN up ON o.rid = up.rid WHERE depth < 20) "
+                "SELECT rid FROM up WHERE rid IS NOT NULL ORDER BY depth", (rid,))]
 
-            if cls_filter:
-                placeholders = ",".join("?" for _ in cls_filter)
-                query += f" AND o.cls IN ({placeholders})"
-                params.extend(cls_filter)
+    def building_objects(self, ulpin14: str, bld_seq: str, cls: str) -> List[str]:
+        with self._connection() as conn:
+            return [r["rid"] for r in conn.execute("SELECT rid FROM objects WHERE ulpin14 = ? AND bld_seq = ? AND cls = ? "
+                                                   "ORDER BY seq", (ulpin14, bld_seq, cls))]
 
-            if provenance_filter:
-                placeholders = ",".join("?" for _ in provenance_filter)
-                query += f" AND o.data_provenance IN ({placeholders})"
-                params.extend(provenance_filter)
 
-            query += " LIMIT ?"
-            params.append(limit)
-
-            cursor.execute(query, tuple(params))
-            rows = cursor.fetchall()
-            results = []
-            for r in rows:
-                results.append({
-                    "rid": r["rid"],
-                    "cls": r["cls"],
-                    "data_provenance": r["data_provenance"],
-                    "status": r["status"],
-                    "parent_rid": r["parent_rid"],
-                    "issuer_node_id": r["issuer_node_id"],
-                    "jurisdiction": r["jurisdiction"] if "jurisdiction" in r.keys() and r["jurisdiction"] else "IN_MH",
-                    "min_x": r["min_x"] if "min_x" in r.keys() else None,
-                    "max_x": r["max_x"] if "max_x" in r.keys() else None,
-                    "min_y": r["min_y"] if "min_y" in r.keys() else None,
-                    "max_y": r["max_y"] if "max_y" in r.keys() else None,
-                    "min_z": r["min_z"] if "min_z" in r.keys() else None,
-                    "max_z": r["max_z"] if "max_z" in r.keys() else None,
-                })
-            return results
-
-    def get_max_sequence(self, ulpin14: str, bld_seq: str, cls: str) -> int:
-        """Returns the total object count matching the scope for sequence persistence."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT COUNT(*) as cnt FROM objects WHERE ulpin14 = ? AND bld_seq = ? AND cls = ?;
-            """, (ulpin14, bld_seq, cls))
-            row = cursor.fetchone()
-            return int(row["cnt"]) if row else 0
+def _log_entry(r: sqlite3.Row) -> Dict[str, Any]:
+    return {"log_id": r["log_id"], "rid": r["rid"], "action": r["action"], "actor": r["actor"],
+            "finding_id": r["finding_id"], "payload": json.loads(r["payload_json"]), "this_hash": r["this_hash"],
+            "created_at": r["created_at"]}

@@ -1,9 +1,7 @@
-"""
-Unit Tests for Sensor-Side Level Inferencer & Viterbi DP Alignment (Phase 6C)
-Conforms to docs/methods/pipeline.md § 4.4 and Phase 6C.5.
-"""
+"""Floor levels from point clouds (H2) and their comparison with the plan (T3)."""
 import numpy as np
-from ulpin3d.reconstruction.level_inferencer import LevelInferencer, CandidatePeak
+from ulpin3d.reconstruction.level_inferencer import CandidatePeak, LevelInferencer
+from ulpin3d.validation.t3_reconciliation import T3ReconciliationValidator
 
 
 def test_peak_extraction_from_point_cloud():
@@ -23,45 +21,21 @@ def test_peak_extraction_from_point_cloud():
     assert any(abs(z - 9.4) < 0.10 for z in peak_z_vals)
 
 
-def test_viterbi_alignment_and_sufficiency_check():
-    expected_z = [3.0, 6.0, 9.0, 12.0]
+def test_levels_are_compared_with_the_plan():
+    """Level 2 sits 22 cm too high, level 3 was barely seen, level 4 was not seen."""
+    peaks = [CandidatePeak(z=3.01, density=80.0, n_points=80, sigma=0.01),
+             CandidatePeak(z=6.22, density=65.0, n_points=65, sigma=0.01),
+             CandidatePeak(z=9.00, density=5.0, n_points=5, sigma=None)]
+    plan = [("L1", 3.0), ("L2", 6.0), ("L3", 9.0), ("L4", 12.0)]
+    results, findings = T3ReconciliationValidator.match_levels(plan, [p.z for p in peaks], [p.sigma for p in peaks], 0.01)
+    assert [r.status for r in results] == ["MATCH", "SHIFTED", "MATCH", "MISSING"]
+    storeys = {f.rid_a[-2:]: f.status for f in findings if f.predicate == "T3_STOREY_HEIGHT"}
+    assert storeys == {"L2": "FAIL", "L3": "UNVERIFIABLE"}       # too few points never pass
+    assert next(f for f in findings if f.predicate == "T3_LEVEL_MISSING").status == "UNVERIFIABLE"
 
-    # Observations:
-    # Level 1 (z=3.01): High support -> PASS
-    # Level 2 (z=6.22): Shifted (+22cm) -> WARN / SHIFTED
-    # Level 3 (z=9.0): Low support (only 5 points, < n_min=15) -> MUST return UNVERIFIABLE, not PASS!
-    # Level 4: Missing entirely -> MISSING / FAIL
-    peaks = [
-        CandidatePeak(z=3.01, density=80.0, n_points=80, sigma=0.03),
-        CandidatePeak(z=6.22, density=65.0, n_points=65, sigma=0.04),
-        CandidatePeak(z=9.00, density=5.0, n_points=5, sigma=0.03),  # Insufficient support!
-    ]
 
-    results = LevelInferencer.viterbi_align(
-        expected_z=expected_z,
-        candidate_peaks=peaks,
-        n_min=15,
-        tau_policy=0.25
-    )
-    assert len(results) == 4
-
-    # Level 1: PASS
-    assert results[0].level_no == 1
-    assert results[0].status == "PASS"
-    assert results[0].flag == "MATCH"
-
-    # Level 2: Shifted
-    assert results[1].level_no == 2
-    assert results[1].status in {"WARN", "FAIL"}
-    assert results[1].flag == "SHIFTED"
-
-    # Level 3: INSUFFICIENT SUPPORT -> UNVERIFIABLE (Never silently PASS!)
-    assert results[2].level_no == 3
-    assert results[2].status == "UNVERIFIABLE"
-    assert results[2].flag == "UNVERIFIABLE"
-    assert "Insufficient sensor evidence" in results[2].explanation
-
-    # Level 4: Missing
-    assert results[3].level_no == 4
-    assert results[3].status == "FAIL"
-    assert results[3].flag == "MISSING"
+def test_a_level_with_few_points_has_no_error_estimate():
+    z = np.concatenate([np.full(200, 3.0), np.full(12, 6.0)]) + np.random.default_rng(0).normal(0, 0.01, 212)
+    peaks = LevelInferencer.extract_peaks(np.column_stack([z, z, z]), min_density=5, sensor_sigma=0.03)
+    assert [p.sigma is None for p in peaks] == [False, True]
+    assert peaks[0].sigma >= 0.03                                # more points do not remove the sensor's own error

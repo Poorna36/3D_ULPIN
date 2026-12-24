@@ -258,18 +258,9 @@ def test_ifc_reader_provenance(tmp_path, ledger):
     reader = IFCReader(ledger=ledger)
     # Test JSON fallback format
     json_path = tmp_path / "model.json"
-    dummy_model = {
-        "version": "1.0",
-        "levels": [
-            {
-                "level_id": "L1",
-                "name": "Ground Floor",
-                "z_bottom": 0.0,
-                "z_top": 3.0,
-                "rooms": []
-            }
-        ]
-    }
+    dummy_model = {"Name": "House", "Site": {"Building": {"Spaces": [
+        {"Name": "Hall", "Description": "Common lobby", "Elevation": 0.0, "Height": 3.0,
+         "Polygon": [[0, 0], [4, 0], [4, 5], [0, 5]]}]}}}
     json_path.write_text(json.dumps(dummy_model), encoding="utf-8")
 
     plan, prov = reader.read(
@@ -278,6 +269,8 @@ def test_ifc_reader_provenance(tmp_path, ledger):
         data_provenance="PROXY",
         license="PROPRIETARY",
     )
+    room = plan["levels"][0]["rooms"][0]
+    assert (room["area_sqm"], room["room_type"], plan["source_provenance"]) == (20.0, "COMMON", "PROXY")
     assert prov.source_id == "test_ifc_json_1"
     assert prov.data_provenance == "PROXY"
     assert ledger.get("test_ifc_json_1") is not None

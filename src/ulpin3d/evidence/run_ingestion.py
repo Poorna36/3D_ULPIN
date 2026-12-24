@@ -39,7 +39,7 @@ def ingest_phase0_assets(db_path: str = "registry.db", index_path: str = "data/P
                 resolution_m=item.get("resolution_m"),
                 accuracy_sigma_m=item.get("accuracy_sigma_m"),
                 license=license_type,
-                download_ts="2026-09-20T10:00:00Z",
+                download_ts=item.get("accessed", "not recorded"),
                 notes=notes,
             )
             ledger.log(record)
@@ -66,7 +66,7 @@ def ingest_phase0_assets(db_path: str = "registry.db", index_path: str = "data/P
                 resolution_m=item.get("resolution_m"),
                 accuracy_sigma_m=item.get("accuracy_sigma_m"),
                 license=license_type,
-                download_ts="2026-09-20T10:00:00Z",
+                download_ts=item.get("accessed", "not recorded"),
                 notes=notes,
             )
             ledger.log(record)

@@ -7,7 +7,7 @@ numpy>=1.24.0
 scipy>=1.10.0
 shapely>=2.0.0
 trimesh[easy]>=4.0.0
-manifold3d>=3.5.0
+manifold3d>=3.5.0          # exact overlaps
 mapbox-earcut>=2.1.0
 pyproj>=3.5.0
 rtree>=1.0.1
@@ -29,6 +29,7 @@ rasterio>=1.4.0      # reads ODM orthophoto / DSM / DTM GeoTIFFs
 # SQLite3 is part of the Python Standard Library
 python-dotenv>=1.0.0
 requests>=2.31.0
+PyYAML>=6.0
 
 # Testing & Verification
 pytest>=8.0.0
@@ -42,4 +43,4 @@ pytest-cov>=4.1.0
 # onnxruntime>=1.17.0
 scikit-learn>=1.4.0
 # open3d>=0.18.0
-# ifcopenshell>=0.7.0
+ifcopenshell>=0.8.4        # IFC export and import

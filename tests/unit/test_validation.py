@@ -16,8 +16,8 @@ def test_t0_integrity_validation():
     clean_findings = T0IntegrityValidator.validate(
         rid="BLR-TEST-001",
         data_provenance="SYNTHETIC",
-        crs="EPSG:4326",
-        geometry={"type": "Solid"}
+        crs="EPSG:32643",
+        geometry={"type": "Solid", "height_reference": "MSL"}
     )
     assert all(f.status == "PASS" for f in clean_findings)
 
@@ -44,14 +44,14 @@ def test_t2_topology_no_overlap_and_defect_detection():
     u2 = trimesh.creation.box(extents=[10.0, 10.0, 3.0])
     u2.apply_translation([15.0, 0.0, 0.0])  # Disjoint
 
-    f_clean = T2TopologyValidator.check_no_overlap(u1, u2, "U1", "U2", epsilon_v=0.05)
+    f_clean = T2TopologyValidator.check_no_overlap(u1, u2, "U1", "U2")
     assert f_clean.status == "PASS"
 
-    # Now make them overlap by 3 meters
-    u2.apply_translation([-12.0, 0.0, 0.0])
-    f_overlap = T2TopologyValidator.check_no_overlap(u1, u2, "U1", "U2", epsilon_v=0.05)
+    # Now make them overlap by 1 metre
+    u2.apply_translation([-6.0, 0.0, 0.0])
+    f_overlap = T2TopologyValidator.check_no_overlap(u1, u2, "U1", "U2")
     assert f_overlap.status == "FAIL"
-    assert f_overlap.magnitude > 0.05
+    assert abs(f_overlap.magnitude - 1.0) < 1e-6      # metres of overlap, not cubic metres
 
 
 def test_t2_vertical_order_validation():
@@ -73,8 +73,8 @@ def test_t2_vertical_order_validation():
     assert any(f.status == "FAIL" for f in f_inverted)
 
 
-def test_t3_hungarian_reconciliation():
-    """T3 must match observed peaks to planned storeys using Hungarian optimization."""
+def test_t3_level_reconciliation():
+    """Levels seen close to their planned heights pass when the survey is good enough."""
     planned = [
         ("Level_0", 0.0),
         ("Level_1", 3.2),
@@ -84,7 +84,7 @@ def test_t3_hungarian_reconciliation():
     # Sensor detects clean peaks at roughly the planned heights
     observed = [0.02, 3.19, 6.42, 9.58]
 
-    matches, findings = T3ReconciliationValidator.match_levels(planned, observed)
+    matches, findings = T3ReconciliationValidator.match_levels(planned, observed, sigma=0.03, datum_sigma=0.03)
     assert len(matches) == 4
     assert all(m.status == "MATCH" for m in matches)
     assert all(f.status == "PASS" for f in findings)

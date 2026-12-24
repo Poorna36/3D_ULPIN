@@ -1,9 +1,6 @@
-"""
-Pydantic Schemas for 3D ULPIN REST Endpoints
-Conforms strictly to docs/specification/contracts.md § 8.4 and Phase 10A.
-"""
+"""Request and answer formats of the API (docs/specification/contracts.md)."""
 from typing import List, Optional, Dict, Any, Literal, Union
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 PropertyClass = Literal["S", "B", "L", "U", "C", "P", "A", "T", "E", "I"]
@@ -11,7 +8,10 @@ DataProvenance = Literal["REAL", "PROXY", "SYNTHETIC", "REAL-FOREIGN", "REAL-OWN
 BoundaryConvention = Literal["INNER_FACE", "WALL_CENTRE", "OUTER_FACE"]
 ICTResultType = Literal["NEW", "CONTINUE", "SPLIT", "MERGE", "AMBIGUOUS"]
 ValidationStatus = Literal["PASS", "WARN", "FAIL", "UNVERIFIABLE"]
-VerifyResultType = Literal["MATCH", "DRIFT", "NOT_SAME"]
+StoredStatus = Literal["PASS", "WARN", "FAIL", "UNVERIFIABLE", "NOT_ASSESSED"]
+VerifyResultType = Literal["MATCH", "DRIFT", "NOT_SAME", "UNVERIFIABLE"]
+EvidenceClass = Literal["E1", "E2", "E3", "E4", "E5"]
+HeightReference = Literal["MSL", "ELLIPSOID", "GROUND", "UNKNOWN"]
 
 
 class StatutoryAnchorModel(BaseModel):
@@ -20,31 +20,44 @@ class StatutoryAnchorModel(BaseModel):
     statutory_basis: str
     citation: str
     notes: Optional[str] = ""
-
-
-class RERAComplianceResult(BaseModel):
-    sanctioned_carpet_area_sqm: float
-    as_built_carpet_area_sqm: float
-    deviation_percentage: float
-    deviation_sqm: float
-    rera_compliance_status: Literal["PASS", "TOLERANCE_WARNING", "FAIL", "EXEMPT_SANDBOX"]
-    statutory_citation: str
-    tolerance_applied_percent: float = 5.0
-    notes: Optional[str] = ""
+    source: Optional[str] = ""
+    checked_on: Optional[str] = ""
 
 
 class GeometryModel(BaseModel):
-    type: str = "Solid"
-    coordinates: Optional[Any] = None
-    vertices: Optional[List[List[float]]] = None
-    faces: Optional[List[List[int]]] = None
-    extents: Optional[List[float]] = None
-    crs: Optional[str] = "EPSG:4326"
-    datum_id: Optional[str] = "WGS84"
-    # Real-world WGS84 anchor [lon, lat, elev_msl_m].
-    # Vertices are in local metric space relative to this origin.
-    # Frontend: worldPos = [origin[0] + x/m_per_deg_lon, origin[1] + y/m_per_deg_lat, z]
-    origin: Optional[List[float]] = None
+    """A closed solid: either triangles (`vertices` and `faces`) or an axis-parallel box (`extents`).
+
+    x and y are metres east and north of the map anchor; z is an absolute height in metres.
+    """
+    type: Literal["Solid"] = "Solid"
+    vertices: Optional[List[List[float]]] = Field(None, description="Corner points [x, y, z] in metres")
+    faces: Optional[List[List[int]]] = Field(None, description="Triangles as indices of three corner points")
+    extents: Optional[List[float]] = Field(None, description="Size [x, y, z] of a box centred on the origin, in metres")
+
+    @model_validator(mode="after")
+    def _is_a_shape(self) -> "GeometryModel":
+        if self.vertices is not None and self.faces is not None:
+            if any(len(v) != 3 for v in self.vertices) or any(len(f) != 3 for f in self.faces):
+                raise ValueError("every vertex needs three coordinates and every face three indices")
+            if any(not 0 <= i < len(self.vertices) for f in self.faces for i in f):
+                raise ValueError("a face refers to a vertex that does not exist")
+            if len(self.faces) < 4:
+                raise ValueError("a closed solid needs at least four triangles")
+        elif self.extents is not None:
+            if len(self.extents) != 3 or min(self.extents) <= 0:
+                raise ValueError("extents must be three positive lengths")
+        else:
+            raise ValueError("give a solid as vertices and faces, or a box as extents")
+        return self
+
+
+class PositionErrorModel(BaseModel):
+    """Standard errors in metres. Leave out what is not known: an unknown error never leads to a pass."""
+    xy: Optional[float] = Field(None, ge=0, description="Error of a single wall")
+    z: Optional[float] = Field(None, ge=0, description="Error of a single floor")
+    datum_xy: Optional[float] = Field(None, ge=0, description="Error that shifts the whole survey sideways")
+    datum_z: Optional[float] = Field(None, ge=0, description="Error of the height reference")
+    source: str = Field("", max_length=200, description="Name of the survey. Objects of one survey share its shift")
 
 
 class AllocateRequest(BaseModel):
@@ -55,6 +68,8 @@ class AllocateRequest(BaseModel):
     evidence_refs: List[str] = Field(default_factory=list)
     plan_version: str = Field("1.0")
     data_provenance: DataProvenance = Field("SYNTHETIC")
+    position_error: Optional[PositionErrorModel] = Field(None, description="Error of the geometry. SYNTHETIC shapes are exact")
+    height_reference: HeightReference = Field("UNKNOWN", description="What the heights refer to")
     boundary_convention: BoundaryConvention = Field("INNER_FACE")
     parent_rid: Optional[str] = None
     spans: Optional[List[str]] = None
@@ -62,13 +77,12 @@ class AllocateRequest(BaseModel):
     jurisdiction: Optional[str] = Field("IN_MH", description="IN_MH, IN_KA, SG, or SANDBOX")
     legacy_system: Optional[str] = Field(None, description="Legacy identifier system (CTS, e-PID, UPOR, e-Aasthi)")
     legacy_value: Optional[str] = Field(None, description="Legacy parcel or property card identifier value")
-    sanctioned_carpet_area_sqm: Optional[float] = Field(None, description="Sanctioned RERA carpet area in square metres")
+    sanctioned_carpet_area_sqm: Optional[float] = Field(None, gt=0, description="Approved carpet area (RERA Act, s. 2(k))")
+    private_area_sqm: Optional[float] = Field(None, gt=0, description="Private area (Karnataka Act 45 of 2026, s. 2(cc))")
     geo_anchor: Optional[List[float]] = Field(
-        None,
-        description="Real-world WGS84 geo-anchor [lon, lat, elev_msl_m]. "
-                    "When provided, spatial index stores WGS84 bounding boxes so "
-                    "GET /cover?bbox=<WGS84> returns correctly positioned volumes."
-    )
+        None, min_length=3, max_length=3,
+        description="Place on the map: [longitude, latitude, ground height]. Without it the object cannot be found "
+                    "by a map search and is compared only with objects of its own building.")
 
 
 class AllocateResponse(BaseModel):
@@ -113,16 +127,35 @@ class ResolveResponse(BaseModel):
 class VerifyRequest(BaseModel):
     rid: str
     geometry: GeometryModel
+    geo_anchor: Optional[List[float]] = Field(None, min_length=3, max_length=3,
+                                              description="Anchor of the candidate. Default: the registered anchor")
 
 
 class VerifyResponse(BaseModel):
     result: VerifyResultType
-    computed_digest: str
-    registered_digest: str
-    ict_score: float
-    iou3d: float
-    confidence: float
-    uncertainty: Dict[str, float]
+    reason: str
+    computed_digest: Optional[str] = None
+    registered_digest: Optional[str] = None
+    iou3d: Optional[float] = Field(None, description="Shared volume divided by joint volume")
+    centroid_shift_m: Optional[float] = None
+    key_margin_m: Optional[float] = Field(None, description="The key stays the same as long as no corner moves further than this")
+
+
+class ObserveRequest(BaseModel):
+    """What a survey saw of a registered object."""
+    evidence_class: EvidenceClass = Field(..., description="E1 aerial, E2 facade, E3 indoor or street scan, E4 as-built drawing, E5 underground")
+    source: str = Field(..., min_length=3, max_length=200, description="Which survey, by whom and when")
+    geometry: GeometryModel
+    position_error: PositionErrorModel
+    data_provenance: DataProvenance
+    geo_anchor: Optional[List[float]] = Field(None, min_length=3, max_length=3,
+                                              description="Anchor of the survey. Default: the registered anchor")
+
+
+class ObserveResponse(BaseModel):
+    observation_id: int
+    rid: str
+    tier_result: "TierResult"
 
 
 class VersionRecord(BaseModel):
@@ -145,6 +178,7 @@ class LineageEdge(BaseModel):
 
 class LineageResponse(BaseModel):
     rid: str
+    chain_valid: bool = Field(..., description="Every stored version still matches its hash")
     versions: List[VersionRecord]
     lineage_edges: List[LineageEdge] = Field(default_factory=list)
 
@@ -153,24 +187,22 @@ class CoverFeature(BaseModel):
     rid: str
     cls: str
     data_provenance: str
-    validation_status: ValidationStatus = "PASS"
-    tier: str = "T1"
-    geometry: Optional[Dict[str, Any]] = None
+    validation_status: StoredStatus
+    legal_basis_status: str
 
 
 class GeoJSON3DProperties(BaseModel):
     rid: str
     cls: str
     data_provenance: str
-    validation_status: ValidationStatus = "PASS"
-    tier: str = "T1"
-    height: float = Field(0.0, description="Bottom elevation / ellipsoid z_min")
-    extrudedHeight: float = Field(3.0, description="Top elevation / ellipsoid z_max")
-    fill_color: str = Field("#E8A048", description="Hex color according to class scheme")
-    outline_color: str = Field("#FFFFFF", description="Hex outline color")
+    validation_status: StoredStatus = Field(..., description="Last stored result, or NOT_ASSESSED")
+    height: float = Field(..., description="Bottom of the object in metres, in its own height reference")
+    extrudedHeight: float = Field(..., description="Top of the object in metres, in its own height reference")
+    fill_color: str
+    outline_color: str = "#FFFFFF"
     fill_opacity: float = 0.85
-    jurisdiction: str = "IN_MH"
-    legal_basis_status: str = "ENACTED"
+    jurisdiction: str
+    legal_basis_status: str
 
 
 class GeoJSON3DFeature(BaseModel):
@@ -202,4 +234,3 @@ class ValidateResponse(BaseModel):
     overall_status: ValidationStatus
     tier_results: List[TierResult]
     evidence_sufficiency: EvidenceSufficiency
-    rera_compliance: Optional[RERAComplianceResult] = None

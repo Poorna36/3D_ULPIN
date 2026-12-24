@@ -1,81 +1,39 @@
-"""
-Tier-0 (T0) Data Integrity Validator
-Verifies schema completeness, non-null CRS, explicit provenance tags, and non-empty geometry.
-Conforms to docs/methods/validation.md § 7.1 and Phase 8A.1.
-"""
-from typing import Any, List, Optional
+"""T0: is the record complete enough to be checked at all?"""
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
 from ulpin3d.validation.explain import ExplainObject, create_finding
 
 VALID_PROVENANCE_TAGS = {"REAL", "PROXY", "SYNTHETIC", "REAL-FOREIGN", "REAL-OWN"}
+HEIGHT_REFERENCES = {"MSL", "ELLIPSOID", "GROUND"}
 
 
 class T0IntegrityValidator:
-    """Evaluates foundational data integrity and provenance completeness."""
 
     @staticmethod
-    def validate(
-        rid: str,
-        data_provenance: Optional[str],
-        crs: Optional[str],
-        geometry: Optional[Any]
-    ) -> List[ExplainObject]:
-        findings = []
+    def validate(rid: str, data_provenance: Optional[str], crs: Optional[str], geometry: Optional[Dict[str, Any]],
+                 chain_valid: Optional[bool] = None) -> List[ExplainObject]:
+        """Source label, coordinate system, geometry, height reference and version chain."""
+        findings: List[ExplainObject] = []
 
-        # 1. Provenance Tag Completeness
-        if not data_provenance or data_provenance.upper() not in VALID_PROVENANCE_TAGS:
-            findings.append(create_finding(
-                tier="T0",
-                predicate="T0_PROVENANCE_PRESENT",
-                status="FAIL",
-                rid_a=rid,
-                recommendation=f"Attach valid provenance tag ({sorted(VALID_PROVENANCE_TAGS)}) before publishing.",
-                data_provenance=data_provenance or "UNKNOWN"
-            ))
-        else:
-            findings.append(create_finding(
-                tier="T0",
-                predicate="T0_PROVENANCE_PRESENT",
-                status="PASS",
-                rid_a=rid,
-                data_provenance=data_provenance
-            ))
+        def add(predicate: str, ok: Optional[bool], good: str, bad: str) -> None:
+            status = "UNVERIFIABLE" if ok is None else "PASS" if ok else "FAIL"
+            findings.append(create_finding("T0", predicate, status, rid, recommendation=good if ok else bad,
+                                           data_provenance=data_provenance or "UNKNOWN"))
 
-        # 2. CRS Non-Null
-        if not crs or not crs.strip():
-            findings.append(create_finding(
-                tier="T0",
-                predicate="T0_CRS_VALID",
-                status="FAIL",
-                rid_a=rid,
-                recommendation="Assign valid Coordinate Reference System (e.g. EPSG:4326 or EPSG:32643).",
-                data_provenance=data_provenance or "UNKNOWN"
-            ))
-        else:
-            findings.append(create_finding(
-                tier="T0",
-                predicate="T0_CRS_VALID",
-                status="PASS",
-                rid_a=rid,
-                data_provenance=data_provenance or "UNKNOWN"
-            ))
-
-        # 3. Geometry Presence
-        if geometry is None:
-            findings.append(create_finding(
-                tier="T0",
-                predicate="T0_GEOMETRY_NON_NULL",
-                status="FAIL",
-                rid_a=rid,
-                recommendation="Provide non-empty 3D boundary geometry for object.",
-                data_provenance=data_provenance or "UNKNOWN"
-            ))
-        else:
-            findings.append(create_finding(
-                tier="T0",
-                predicate="T0_GEOMETRY_NON_NULL",
-                status="PASS",
-                rid_a=rid,
-                data_provenance=data_provenance or "UNKNOWN"
-            ))
-
+        add("T0_PROVENANCE_PRESENT", (data_provenance or "").upper() in VALID_PROVENANCE_TAGS,
+            f"The source is labelled {data_provenance}.", f"Add a source label: {', '.join(sorted(VALID_PROVENANCE_TAGS))}.")
+        crs = (crs or "").strip()
+        add("T0_CRS_VALID", None if crs == "LOCAL" else bool(crs), f"Coordinate system: {crs}.",
+            "The object has no place on the map, so it can only be compared inside its own building."
+            if crs == "LOCAL" else "No coordinate system is recorded.")
+        add("T0_GEOMETRY_NON_NULL", bool(geometry), "A geometry is recorded.", "No geometry is recorded.")
+        if geometry:
+            reference = geometry.get("height_reference")
+            add("T0_HEIGHT_REFERENCE", True if reference in HEIGHT_REFERENCES else None, f"Heights refer to: {reference}.",
+                "It is not recorded what the heights refer to. In India sea level and the ellipsoid differ by tens of metres.")
+        if chain_valid is not None:
+            add("T0_VERSION_CHAIN", chain_valid, "The hash chain of all versions is intact.",
+                "A stored version was changed after it was written.")
         return findings

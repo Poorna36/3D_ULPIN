@@ -39,12 +39,12 @@ The **SVAMITVA Scheme** (Survey of Villages and Mapping with Improvised Technolo
 
 ### B. Survey of India (SoI) CORS Network
 - India has established a nationwide network of **Continuous Operating Reference Stations (CORS)**.
-- Drones equipped with RTK (Real-Time Kinematic) or PPK (Post-Processed Kinematic) GNSS receivers connect to the SoI CORS network to achieve **sub-centimeter phase positioning**, eliminating the need for dozens of manual physical survey markers.
+- Drones equipped with RTK (Real-Time Kinematic) or PPK (Post-Processed Kinematic) GNSS receivers connect to the SoI CORS network to achieve positions good to a few centimetres, eliminating the need for dozens of manual physical survey markers.
 
 ### C. Coordinate Reference Systems (CRS) in India
 - **WGS 84 Geographic (EPSG:4326)**: Standard for GPS/GNSS and CesiumJS globe coordinates.
-- **WGS 84 / UTM Zone 43N (EPSG:32643)**: Western India ($66^\circ\text{E}$ to $72^\circ\text{E}$ & $72^\circ\text{E}$ to $78^\circ\text{E}$), covering Mumbai, Pune, Gujarat, and Western Karnataka/Bengaluru.
-- **WGS 84 / UTM Zone 44N (EPSG:32644)**: Central/Eastern Peninsula ($78^\circ\text{E}$ to $84^\circ\text{E}$), covering Eastern Bengaluru, Hyderabad, and Chennai.
+- **WGS 84 / UTM zone 43N (EPSG:32643)**: 72° to 78° E, covering Mumbai, Pune, Delhi and all of Bengaluru.
+- **WGS 84 / UTM zone 44N (EPSG:32644)**: 78° to 84° E, covering Hyderabad and Chennai.
 - **WGS 84 / India Zone (EPSG:7755)**: Survey of India's national unified LCC projection for cadastral data.
 
 ### D. DGCA & Digital Sky Airspace Rules

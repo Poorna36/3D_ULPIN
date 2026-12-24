@@ -3927,3 +3927,51 @@ Step 3 of the approved plan: arrange the project like a professional scientific 
 
 ### Status
 Complete.
+
+## Entry 0117 — 2026-12-24 IST
+
+### Request
+Step 4 of the approved plan: fix every finding of the audit (A1 to A16), each with a test that fails on the old code.
+
+### Changes
+- **Decision rule** (`validation/decision.py`): every measured check ends in PASS, FAIL or UNVERIFIABLE at 95%, and says
+  which violation the survey could prove at best and how exact a survey would settle an open case.
+- **API**: every tier T0 to T4 reports. New: `POST /observe/{rid}` (survey evidence), `GET /export/{ulpin14}/{building}`
+  (CityJSON 2.0, IFC 4.3, LADM classes). `/allocate` refuses shapes that are not solids (422) and shapes that are
+  already registered (409). `/verify`, `/cover` and `/lineage` return stored or computed values only.
+- **Identity**: natural key version 2 (shape, place, stored grid shift), complete spatial address, interior point that
+  is always inside, continuity test that separates parts, merges and unclear cases.
+- **Registry**: one transaction per registration; the version hash covers every field; survey evidence and check results
+  have their own tables; parents are registered before children, including the parcel.
+- **Law**: `data/reference/statutes.yaml` with source, date and how each provision was checked. Limits chosen by us are
+  separated from legal ones in `data/reference/policy.yaml`.
+- **Site**: the API window can run all checks and add survey evidence with a chosen accuracy.
+
+### Errors found while fixing (A22 to A35)
+- A22: overlaps were calculated in 32 bits. At real map coordinates a true overlap of 1.2 m³ was reported as 0.
+- A23: a missing as-built area was replaced by the approved area, so the deviation was always 0%. The limits of 2, 5 and
+  10% called "statutory" have no source; the model sale agreement says 3% (secondary sources).
+- A24: "pass within two standard errors" passes anything if the sensor is bad enough. Our own first version of the new
+  rule had the opposite fault for two-sided limits: a hopeless sensor "proved" violations. Fixed before it was used.
+- A25 to A27: the IFC reader replaced every room by a square and labelled every file REAL; DXF units were ignored; a
+  storey was the convex hull of its rooms.
+- A28 to A30: a refused registration had already written an ID; the version hash did not cover the position error, the
+  approved area or the signature; objects without a place on the map were returned by every map search.
+- A31 to A35: the LiDAR point spacing was the distance between random points; the parcel was never registered and parking
+  bays had the wrong parent; missing evidence was recorded as E1; unknown places got the law of Mumbai; coordinates
+  outside the grid were clipped silently.
+- T2 had never run in the API. On its first run it found the wrong parents (A32) in our own two demonstration towers.
+
+### Tests changed because they asserted wrong behaviour
+- "100% of swapped characters are found" (72 of 45,360 are not); identical flats in two states must share a key; metro
+  tunnels ENACTED; Karnataka Act of 1972; 5% and 10% area limits; lon/lat searches that match metres.
+
+### Verified
+- 319 backend tests, 27 frontend tests, lint, link check.
+- Both demonstration towers checked completely (144 and 107 objects): no geometric failure. One warning each: the metro
+  tunnel and the viaduct leave the parcel, and the parcels they cross are not named.
+- In the browser: the same 35 cm difference is FAIL with a 2 cm survey and UNVERIFIABLE with a 10 cm survey.
+- Allocation of the Mumbai tower: 7.6 s before, 2.4 s after keeping connections open (profiler running in both cases).
+
+### Status
+Complete. The documents in `docs/` are aligned in step 7.

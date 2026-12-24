@@ -1,48 +1,32 @@
-"""
-Two-State Federation Conformance Test
-Conforms to docs/specification/features.md § 3.10 and Phase 2F.3.
-Asserts that identical 3D meshes submitted to different state issuer nodes (e.g. MH and KA)
-receive distinct state-issued RIDs, but compute mathematically identical Natural Keys (NKs).
-"""
-import tempfile
-import os
+"""Two state offices that survey the same flat compute the same natural key without talking to each other."""
 import trimesh
-from ulpin3d.identity.registry import RegistryStore
+
 from ulpin3d.identity.allocator import ULPIN3DAllocator
+from ulpin3d.identity.registry import RegistryStore
+
+FLAT = trimesh.creation.box(extents=[10.0, 12.0, 3.0])
+MUMBAI, BENGALURU = (72.8250, 18.9925, 8.5), (77.5946, 12.9716, 920.5)
 
 
-def test_federation_same_mesh_different_nodes():
-    tmp_base = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".tmp"))
-    os.makedirs(tmp_base, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=tmp_base) as tmpdir:
-        db_path = os.path.join(tmpdir, "fed_test.db")
-        store = RegistryStore(db_path=db_path)
-        allocator = ULPIN3DAllocator(store=store)
+def office(tmp_path, name):
+    return ULPIN3DAllocator(RegistryStore(str(tmp_path / f"{name}.db")))
 
-        # Same identical physical room geometry
-        mesh = trimesh.creation.box(extents=[10.0, 12.0, 3.0])
 
-        # Maharashtra Node allocation
-        res_mh = allocator.allocate(
-            ulpin14="MH2700010001AA",
-            cls="U",
-            mesh=mesh,
-            issuer_node_id="MH"
-        )
+def test_same_place_gives_the_same_key_in_every_office(tmp_path):
+    a = office(tmp_path, "mh").allocate("MH2700010001AA", "U", FLAT, issuer_node_id="MH", geo_anchor=MUMBAI)
+    b = office(tmp_path, "ka").allocate("KA2900010001BB", "U", FLAT, issuer_node_id="KA", geo_anchor=MUMBAI)
+    assert a.rid[:14] == "MH2700010001AA" and b.rid[:14] == "KA2900010001BB"        # IDs are issued, so they differ
+    assert (a.nk_digest, a.nk_locator) == (b.nk_digest, b.nk_locator)                # keys are computed, so they agree
 
-        # Karnataka Node allocation
-        res_ka = allocator.allocate(
-            ulpin14="KA2900010001BB",
-            cls="U",
-            mesh=mesh,
-            issuer_node_id="KA"
-        )
 
-        # 1. RIDs must be completely distinct because they belong to different state parcels
-        assert res_mh.rid != res_ka.rid
-        assert res_mh.rid.startswith("MH2700010001AA")
-        assert res_ka.rid.startswith("KA2900010001BB")
+def test_the_same_shape_in_another_place_gets_another_key(tmp_path):
+    a = office(tmp_path, "mh").allocate("MH2700010001AA", "U", FLAT, geo_anchor=MUMBAI)
+    b = office(tmp_path, "ka").allocate("KA2900010001BB", "U", FLAT, geo_anchor=BENGALURU)
+    assert a.nk_digest != b.nk_digest and a.nk_locator != b.nk_locator
 
-        # 2. Layer 2 Natural Keys (NKs) MUST BE 100% IDENTICAL because the canonical geometry is identical
-        assert res_mh.nk_digest == res_ka.nk_digest
-        assert res_mh.nk_locator == res_ka.nk_locator
+
+def test_a_shape_without_a_place_is_only_known_inside_its_building(tmp_path):
+    allocator = office(tmp_path, "one")
+    a = allocator.allocate("MH2700010001AA", "U", FLAT, bld_seq="B0001")
+    b = allocator.allocate("MH2700010001AA", "U", FLAT, bld_seq="B0002")
+    assert a.nk_digest != b.nk_digest

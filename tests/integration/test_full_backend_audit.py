@@ -261,8 +261,7 @@ class TestResolve:
         r = client.get("/resolve/MH2700010001AA-B0001-B00001-Y?include_geometry=true")
         assert r.status_code == 200
         data = r.json()
-        # geometry might be None if not stored, but field must exist
-        assert "geometry" in data
+        assert data["geometry"]["vertices"] and data["geometry"]["height_reference"] == "MSL"
 
     def test_resolve_response_matches_frontend_contract(self):
         """Frontend resolveRID() expects: rid, cls, status, parent_rid,
@@ -298,7 +297,7 @@ class TestVerify:
         assert "computed_digest" in data
         assert "registered_digest" in data
         assert "iou3d" in data
-        assert "confidence" in data
+        assert data["reason"]
 
     def test_verify_nonexistent_rid_returns_404(self):
         payload = {

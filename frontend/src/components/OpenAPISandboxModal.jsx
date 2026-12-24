@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { allocateULPIN, verifyCandidateGeometry, getLineage } from '../mock/api.js';
+import { allocateULPIN, verifyCandidateGeometry, getLineage, validateObject, addSurvey } from '../mock/api.js';
 import { OBJECT_CLASSES } from '../utils/grammar.js';
 import { boxSolid } from '../utils/geometry.js';
+import { SurveyForm, Tier } from './SurveyCheck.jsx';
 
 const label = { fontSize: '11px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' };
 const input = { width: '100%', fontSize: '12px', padding: '6px 10px' };
@@ -69,6 +70,8 @@ export default function OpenAPISandboxModal({ onClose }) {
   const allocate = useRequest(allocateULPIN);
   const verify = useRequest(verifyCandidateGeometry);
   const lineage = useRequest(getLineage);
+  const checks = useRequest(validateObject);
+  const survey = useRequest(addSurvey);
   const allocated = allocate.data?.rid;
   const target = rid || allocated || '';
 
@@ -82,7 +85,7 @@ export default function OpenAPISandboxModal({ onClose }) {
     verify.run(target, boxSolid(box));
   };
 
-  const tabs = [['allocate', 'POST /allocate'], ['verify', 'POST /verify'], ['lineage', 'GET /lineage/:rid']];
+  const tabs = [['allocate', 'Register'], ['verify', 'Verify'], ['checks', 'Check T0–T4'], ['survey', 'Add a survey'], ['lineage', 'History']];
 
   return (
     <div className="modal-backdrop anim-fade-in" onClick={onClose}>
@@ -166,11 +169,42 @@ export default function OpenAPISandboxModal({ onClose }) {
               {verify.data && (
                 <div className="card anim-fade-in" style={{ marginTop: '16px', fontSize: '12px' }}>
                   <span className={`badge badge-${verify.data.result === 'MATCH' ? 'valid' : 'review'}`}>{verify.data.result}</span>
+                  <div style={{ marginTop: '6px' }}>{verify.data.reason}</div>
                   {verify.data.iou3d != null && <Row name="Shared volume (3D IoU)">{(verify.data.iou3d * 100).toFixed(1)}%</Row>}
+                  {verify.data.key_margin_m != null && (
+                    <Row name="The key survives a new survey if no corner moves by more than">{(verify.data.key_margin_m * 100).toFixed(1)} cm</Row>
+                  )}
                   <Row name="Key of this box">{verify.data.computed_digest}</Row>
                   <Row name="Registered key">{verify.data.registered_digest}</Row>
                 </div>
               )}
+            </>
+          )}
+
+          {tab === 'checks' && (
+            <>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'end' }}>
+                <div style={{ flex: 1 }}>
+                  <Field name="Registered ID" value={target} onChange={setRid} placeholder="Register an object first, or paste an ID" />
+                </div>
+                <button className="btn btn-primary" onClick={() => checks.run(target)} disabled={checks.loading || !target} style={{ fontSize: '12px' }}>
+                  {checks.loading ? 'Checking…' : 'Run all checks'}
+                </button>
+              </div>
+              <Failure error={checks.error} />
+              {checks.data?.tier_results.map(t => <Tier key={t.tier} tier={t} />)}
+            </>
+          )}
+
+          {tab === 'survey' && (
+            <>
+              <p style={{ fontSize: '12px', margin: 0 }}>
+                Enter what a survey measured. The same difference can pass, fail or stay open, depending on how exact the survey is.
+              </p>
+              <Field name="Registered ID" value={target} onChange={setRid} placeholder="Register an object first, or paste an ID" />
+              <SurveyForm rid={target} onSubmit={survey.run} loading={survey.loading} box={box} onBox={setBox} BoxFields={BoxFields} />
+              <Failure error={survey.error} />
+              {survey.data && <Tier tier={survey.data.tier_result} open />}
             </>
           )}
 
@@ -185,6 +219,11 @@ export default function OpenAPISandboxModal({ onClose }) {
                 </button>
               </div>
               <Failure error={lineage.error} />
+              {lineage.data && (
+                <p style={{ fontSize: '12px' }}>
+                  {lineage.data.chain_valid ? 'Every version still matches its hash.' : 'A stored version was changed after it was written.'}
+                </p>
+              )}
               {lineage.data?.versions?.map(v => (
                 <div key={v.version} className="card" style={{ marginTop: '10px', fontSize: '11px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>

@@ -3,7 +3,6 @@ Conformance Test Suite for ISO 7064 MOD 37,36 and RID Grammar
 Conforms to docs/specification/features.md § 3.4 and § 3.10.
 """
 import pytest
-import random
 from ulpin3d.identity.grammar import (
     compute_check_symbol,
     verify_check_symbol,
@@ -29,43 +28,25 @@ def test_format_and_parse_valid_rid():
     assert verify_check_symbol(rid) is True
 
 
-def test_single_character_substitution_detection():
-    """ISO 7064 MOD 37,36 must detect 100% of single-character substitution errors."""
-    payload = "SYNTHETIC0001AB0004U0A3F1"
-    chk = compute_check_symbol(payload)
-    payload + chk
-
-    # Test all possible substitutions across all 25 payload positions
-    trials = 500
-    detected = 0
-    for _ in range(trials):
-        pos = random.randint(0, len(payload) - 1)
-        orig = payload[pos]
-        cand = [c for c in ISO7064_CHARSET if c != orig]
-        corrupted = payload[:pos] + random.choice(cand) + payload[pos + 1:] + chk
-        if not verify_check_symbol(corrupted):
-            detected += 1
-
-    assert detected == trials, f"Expected 100% detection, but detected {detected}/{trials}"
+PAYLOAD = "SYNTHETIC0001AB0004U0A3F1"
 
 
-def test_adjacent_transposition_detection():
-    """ISO 7064 MOD 37,36 must detect 100% of adjacent character transpositions."""
-    payload = "SYNTHETIC0001AB0004U0A3F1"
-    chk = compute_check_symbol(payload)
+def test_every_wrong_character_is_noticed():
+    """All 35 wrong characters at all 25 places."""
+    chk = compute_check_symbol(PAYLOAD)
+    for pos, right in enumerate(PAYLOAD):
+        for wrong in ISO7064_CHARSET.replace(right, ""):
+            assert not verify_check_symbol(PAYLOAD[:pos] + wrong + PAYLOAD[pos + 1:] + chk)
 
-    transposition_count = 0
-    detected = 0
-    for pos in range(len(payload) - 1):
-        c1, c2 = payload[pos], payload[pos + 1]
-        if c1 != c2:
-            transposition_count += 1
-            transposed = payload[:pos] + c2 + c1 + payload[pos + 2:] + chk
-            if not verify_check_symbol(transposed):
-                detected += 1
 
-    assert transposition_count > 0
-    assert detected == transposition_count, f"Expected 100% adjacent transposition detection, got {detected}/{transposition_count}"
+def test_a_few_swapped_neighbours_go_unnoticed():
+    """The standard does not promise to find every swap, and neither may we. Counted completely: 72 of 45,360."""
+    unnoticed = 0
+    for a in ISO7064_CHARSET:
+        for b in ISO7064_CHARSET:
+            if a != b:
+                unnoticed += compute_check_symbol(a + b) == compute_check_symbol(b + a)
+    assert unnoticed == 2      # two pairs from the start state, for example; all states are counted in conformance.py
 
 
 def test_invalid_classes_rejected():

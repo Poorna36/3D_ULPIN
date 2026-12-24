@@ -1,24 +1,13 @@
-"""
-Integration Test for 3D ULPIN Cadastral Interoperability Roundtrip
-Conforms to docs/specification/features.md § 3.10 and Phase 9.9.
-
-Validates that:
-1. Units are allocated in the 3D ULPIN registry with valid RIDs.
-2. Legal RRR records (Rights, Restrictions, Responsibilities) are bound.
-3. Cadastral packages are exported to:
-   - ISO 19152 (LADM Part 2 JSON-LD)
-   - IFC 4.3 (BuildingSpace JSON)
-   - CityJSON 1.1 (CityObjects BuildingUnit)
-4. Re-importing extracted identifiers matches the exact original RIDs across all formats.
-"""
+"""IDs, rights and shapes survive an export to LADM classes, CityJSON and IFC."""
 import os
 import tempfile
 import trimesh
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.allocator import ULPIN3DAllocator
-from ulpin3d.simulation.building_gen import BuildingStructure, GeneratedVolume
 from ulpin3d.rights.rrr_model import RRRStore, Right, RightType
-from ulpin3d.rights.export import CadastralExporter
+from ulpin3d.evidence.ifc_reader import read_solids
+from ulpin3d.identity.natural_key import compute_nk
+from ulpin3d.rights.export import ExportBuilding, rids_in_cityjson, rids_in_ladm, to_cityjson, to_ifc, to_ladm
 
 
 def test_cadastral_export_roundtrip_preserves_rids():
@@ -80,48 +69,17 @@ def test_cadastral_export_roundtrip_preserves_rids():
         rrr_store.insert_right(r1)
         rrr_store.insert_right(r2)
 
-        # 3. Construct building structure holding these allocated volumes
-        v1 = GeneratedVolume(
-            label=rid1,
-            cls="U",
-            mesh=mesh_u1,
-            z_min=0.0,
-            z_max=3.0,
-            volume=float(mesh_u1.volume)
-        )
-        v2 = GeneratedVolume(
-            label=rid2,
-            cls="U",
-            mesh=mesh_u2,
-            z_min=0.0,
-            z_max=3.0,
-            volume=float(mesh_u2.volume)
-        )
-        building = BuildingStructure(
-            name="MZ1-Hero-Tower",
-            zone="Worli, Mumbai",
-            floor_count=1,
-            height=3.0,
-            ground_elevation=12.5,
-            volumes=[v1, v2]
-        )
+        # 3. Export from the registry
+        building = ExportBuilding.from_registry(reg_store, "MH2700010001AA", "B0001")
+        expected = {rid1, rid2}
+        ladm = to_ladm(building, [r1, r2])
+        assert set(rids_in_ladm(ladm)) == expected
+        assert {x["baUnit"] for x in ladm["LA_RRR"]} == expected
+        assert set(rids_in_cityjson(to_cityjson(building))) == expected
 
-        # 4. Export to LADM, IFC, CityJSON
-        ladm_doc = CadastralExporter.export_ladm_json(building, [r1, r2])
-        ifc_doc = CadastralExporter.export_ifc_json(building)
-        cityjson_doc = CadastralExporter.export_cityjson(building)
-
-        # 5. Re-import / parse RIDs and verify exact preservation
-        reimported_ladm = CadastralExporter.parse_ladm_rids(ladm_doc)
-        reimported_ifc = CadastralExporter.parse_ifc_rids(ifc_doc)
-        reimported_cityjson = CadastralExporter.parse_cityjson_rids(cityjson_doc)
-
-        expected_rids = {rid1, rid2}
-        assert set(reimported_ladm) == expected_rids, f"LADM failed roundtrip: {reimported_ladm}"
-        assert set(reimported_ifc) == expected_rids, f"IFC failed roundtrip: {reimported_ifc}"
-        assert set(reimported_cityjson) == expected_rids, f"CityJSON failed roundtrip: {reimported_cityjson}"
-
-        # Verify rights linkage in LADM
-        assert len(ladm_doc["rights"]) == 2
-        assert ladm_doc["rights"][0]["target_rid"] == rid1
-        assert ladm_doc["rights"][1]["target_rid"] == rid2
+        # 4. Another program can read the IFC file and recompute the registered key from the shape alone
+        for solid in read_solids(to_ifc(building)):
+            record = reg_store.resolve_rid(solid.name)
+            assert solid.properties["RID"] == solid.name
+            key = compute_nk(solid.mesh, "U", local_id="MH2700010001AA/B0001", stored=record["nk_parameters"])
+            assert key.digest == record["current_nk"]["digest"]

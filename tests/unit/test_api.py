@@ -104,7 +104,8 @@ def test_api_verify_endpoint(client_with_isolated_db):
     assert verify_resp.status_code == 200
     v_data = verify_resp.json()
     assert v_data["result"] == "MATCH"
-    assert v_data["ict_score"] == 1.0
+    assert v_data["iou3d"] == 1.0
+    assert v_data["key_margin_m"] > 0.1
 
 
 def test_api_lineage_and_cover_and_validate(client_with_isolated_db):
@@ -119,7 +120,8 @@ def test_api_lineage_and_cover_and_validate(client_with_isolated_db):
             "type": "Solid",
             "extents": [10.0, 10.0, 3.0]
         },
-        "data_provenance": "SYNTHETIC"
+        "data_provenance": "SYNTHETIC",
+        "geo_anchor": [72.825, 18.9925, 8.5]
     }
     alloc_resp = client.post("/allocate", json=payload).json()
     rid = alloc_resp["rid"]
@@ -131,12 +133,12 @@ def test_api_lineage_and_cover_and_validate(client_with_isolated_db):
     assert lin_data["rid"] == rid
     assert len(lin_data["versions"]) >= 1
 
-    # 2. GET /cover
-    cover_resp = client.get("/cover?bbox=-10,-10,-5,10,10,10&cls=U")
+    # 2. GET /cover: found by its place, and nobody has checked it yet
+    cover_resp = client.get("/cover?bbox=72.82,18.99,-5,72.83,19.0,10&cls=U")
     assert cover_resp.status_code == 200
     cov_data = cover_resp.json()
     assert cov_data["type"] == "FeatureCollection"
-    assert any(f["rid"] == rid for f in cov_data["features"])
+    assert [(f["rid"], f["validation_status"]) for f in cov_data["features"]] == [(rid, "NOT_ASSESSED")]
 
     # 3. GET /validate/{rid}
     val_resp = client.get(f"/validate/{rid}?tiers=T0,T1,T4")
@@ -201,19 +203,17 @@ def test_api_validate_with_registered_rights(client_with_isolated_db):
 
     val_resp = client.get(f"/validate/{rid}?tiers=T4")
     assert val_resp.status_code == 200
-    data = val_resp.json()
-    assert data["overall_status"] == "PASS"
-    t4_result = [t for t in data["tier_results"] if t["tier"] == "T4"][0]
-    assert t4_result["status"] == "PASS"
-    assert len(t4_result["findings"]) == 1
-    assert t4_result["findings"][0]["predicate"] == "T4_UDS_SUM"
+    t4 = val_resp.json()["tier_results"][0]
+    status = {f["predicate"]: f["status"] for f in t4["findings"]}
+    assert status == {"T4_LEGAL_BASIS": "PASS", "T4_UDS_SUM": "PASS", "T4_CARPET_AREA": "UNVERIFIABLE"}
+    assert t4["status"] == "UNVERIFIABLE"        # no approved carpet area was given
 
 
 def test_api_cover_spatial_bounding_box_filtering(client_with_isolated_db):
     """Verifies that GET /cover accurately filters based on 3D spatial extents."""
     client = client_with_isolated_db
 
-    # Allocate Unit A at (10, 10, 5)
+    # Allocate Unit A 10 to 20 m east and north of its anchor
     payload_a = {
         "parent_ulpin": "MH2700010001AA",
         "building_seq": "B0001",
@@ -224,20 +224,22 @@ def test_api_cover_spatial_bounding_box_filtering(client_with_isolated_db):
                 [10, 10, 0], [20, 10, 0], [20, 20, 0], [10, 20, 0],
                 [10, 10, 5], [20, 10, 5], [20, 20, 5], [10, 20, 5]
             ],
-            "faces": [[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]]
+            "faces": [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4],
+                      [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]]
         },
-        "data_provenance": "SYNTHETIC"
+        "data_provenance": "SYNTHETIC",
+        "geo_anchor": [72.825, 18.9925, 0.0]
     }
     resp_a = client.post("/allocate", json=payload_a).json()
     rid_a = resp_a["rid"]
 
     # Query bounding box that covers Unit A
-    in_box = client.get("/cover?bbox=5,5,-1,25,25,10").json()
+    in_box = client.get("/cover?bbox=72.8250,18.9925,-1,72.8252,18.9927,10").json()
     rids_in = [f["rid"] for f in in_box["features"]]
     assert rid_a in rids_in
 
     # Query bounding box that is completely disjoint from Unit A
-    out_box = client.get("/cover?bbox=100,100,0,150,150,20").json()
+    out_box = client.get("/cover?bbox=72.8260,18.9935,0,72.8265,18.9940,20").json()
     rids_out = [f["rid"] for f in out_box["features"]]
     assert rid_a not in rids_out
 

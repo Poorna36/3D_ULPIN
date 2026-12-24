@@ -9,7 +9,7 @@ from contextlib import contextmanager
 import sqlite3
 import json
 
-from ulpin3d.identity.grammar import get_statutory_anchor
+from ulpin3d.rights.statutes import get_statutory_anchor
 
 
 def get_legal_basis_for_class(cls: str, jurisdiction: str = "IN_MH") -> tuple[str, str]:

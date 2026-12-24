@@ -1,11 +1,10 @@
 """
-Expected-Model Plan to 3D Legal Space Extruder
-Conforms to docs/methods/pipeline.md § 4.2, docs/decisions/decisions.md, and Phase 5.4-5.5.
+Floor plan to 3D: every room becomes a solid, every storey and the building the space their rooms cover.
 """
 from typing import List
-import numpy as np
 import trimesh
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
+from shapely.ops import unary_union
 
 from ulpin3d.evidence.plan_parser import FloorPlanJSON
 from ulpin3d.simulation.building_gen import GeneratedVolume, BuildingStructure
@@ -24,6 +23,18 @@ ROOM_TYPE_TO_CLASS = {
 }
 
 
+WALL_GAP_M = 0.30      # rooms closer than this are separated by a wall, not by open space
+
+
+def covered_area(shapes: List[Polygon]) -> Polygon:
+    """Area covered by rooms and the walls between them. Courtyards and corners outside the building stay out."""
+    half = WALL_GAP_M / 2
+    joined = unary_union([s.buffer(half, join_style="mitre") for s in shapes]).buffer(-half, join_style="mitre").simplify(0.001)
+    if isinstance(joined, MultiPolygon):
+        raise ValueError(f"the rooms of this storey form {len(joined.geoms)} separate parts")
+    return joined
+
+
 class PlanToLevels:
     """
     Extrudes 2D architectural floor plan polygons into watertight 3D polyhedral
@@ -39,6 +50,7 @@ class PlanToLevels:
         bld_name = plan.get("building_name", "Building")
         levels = plan.get("levels", [])
 
+        floors: List[trimesh.Trimesh] = []
         total_z_min = float("inf")
         total_z_max = float("-inf")
 
@@ -52,22 +64,16 @@ class PlanToLevels:
             total_z_min = min(total_z_min, z_bot)
             total_z_max = max(total_z_max, z_top)
 
-            lvl_meshes: List[trimesh.Trimesh] = []
+            shapes: List[Polygon] = []
 
             for r in lvl.get("rooms", []):
                 rtype = r["room_type"].upper()
                 # Special handling: Shafts, voids, and ducts are voids (no solid, no RID)
+                poly2d = Polygon(r["polygon"])
+                shapes.append(poly2d)
                 if rtype in {"SHAFT", "DUCT", "VOID"}:
                     continue
-
                 cls = ROOM_TYPE_TO_CLASS.get(rtype, "U")
-                poly_pts = r["polygon"]
-                if len(poly_pts) < 3:
-                    continue
-
-                poly2d = Polygon(poly_pts)
-                if not poly2d.is_valid:
-                    poly2d = poly2d.buffer(0)
 
                 # Extrude 2D polygon to watertight 3D solid
                 mesh = trimesh.creation.extrude_polygon(poly2d, height=h)
@@ -77,21 +83,21 @@ class PlanToLevels:
                 vol = abs(float(mesh.volume))
                 gv = GeneratedVolume(
                     cls=cls,
-                    label=f"{bld_name}_{r['room_id']}",
+                    label=f"{bld_name}_{lvl_name}_{r['room_id']}",
                     mesh=mesh,
                     z_min=round(z_bot, 3),
                     z_max=round(z_top, 3),
                     volume=round(vol, 3),
-                    parent_label=lvl_name,
+                    parent_label=f"{bld_name}_{lvl_name}",
                     data_provenance=plan.get("source_provenance", "SYNTHETIC")
                 )
                 volumes.append(gv)
-                lvl_meshes.append(mesh)
 
             # Create Level envelope volume (Class L)
-            if lvl_meshes:
-                combined_pts = np.vstack([m.vertices for m in lvl_meshes])
-                lvl_hull = trimesh.convex.convex_hull(combined_pts)
+            if shapes:
+                lvl_hull = trimesh.creation.extrude_polygon(covered_area(shapes), height=h)
+                lvl_hull.apply_translation([0.0, 0.0, z_bot])
+                floors.append(lvl_hull)
                 lvl_vol = GeneratedVolume(
                     cls="L",
                     label=f"{bld_name}_{lvl_name}",
@@ -99,16 +105,14 @@ class PlanToLevels:
                     z_min=round(z_bot, 3),
                     z_max=round(z_top, 3),
                     volume=round(abs(float(lvl_hull.volume)), 3),
-                    parent_label=bld_name,
+                    parent_label=f"{bld_name}_Envelope",
                     data_provenance=plan.get("source_provenance", "SYNTHETIC")
                 )
                 volumes.append(lvl_vol)
 
         # Create Building envelope volume (Class B)
-        all_unit_meshes = [v.mesh for v in volumes if v.cls in {"U", "C", "P", "T"}]
-        if all_unit_meshes:
-            all_pts = np.vstack([m.vertices for m in all_unit_meshes])
-            bld_hull = trimesh.convex.convex_hull(all_pts)
+        if floors:
+            bld_hull = floors[0] if len(floors) == 1 else trimesh.boolean.union(floors, engine="manifold")
             bld_vol = GeneratedVolume(
                 cls="B",
                 label=f"{bld_name}_Envelope",

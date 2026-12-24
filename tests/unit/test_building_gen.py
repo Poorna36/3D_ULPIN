@@ -83,7 +83,7 @@ def test_defect_injector_manifests():
 def test_sensor_simulator_lidar_raycasting():
     """Sensor simulator must produce realistic noisy point clouds over building surfaces."""
     mesh = trimesh.creation.box(extents=[15.0, 15.0, 10.0])
-    sim = SensorSimulator(flight_altitude_m=100.0, scan_resolution_m=1.0, range_noise_sigma_m=0.05)
+    sim = SensorSimulator(scan_resolution_m=1.0, range_noise_sigma_m=0.05)
 
     pc = sim.render_lidar(mesh)
     assert pc.provenance == "SYNTHETIC"

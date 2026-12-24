@@ -5,6 +5,8 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
+from ulpin3d.identity.placement import utm_epsg
+
 SCALE = 0.001  # millimetres
 
 
@@ -70,11 +72,6 @@ class CityJSONWriter:
         if self._metadata:
             doc["metadata"] = self._metadata
         return doc
-
-
-def utm_epsg(lon: float, lat: float) -> int:
-    """EPSG code of the WGS 84 / UTM zone that contains the point."""
-    return (32600 if lat >= 0 else 32700) + int((lon + 180) // 6) + 1
 
 
 def record_outline(record: Dict[str, Any]) -> Optional[tuple[int, List[tuple[float, float]]]]:

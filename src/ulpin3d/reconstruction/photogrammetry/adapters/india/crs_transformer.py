@@ -2,8 +2,8 @@
 Indian CRS Transformation Utility
 Handles geodetic coordinate transformations between:
 - EPSG:4326 (WGS 84 Geographic Latitude/Longitude)
-- EPSG:32643 (UTM Zone 43N - Western India: Mumbai, Western Karnataka)
-- EPSG:32644 (UTM Zone 44N - Central/Eastern India: Bengaluru East, Hyderabad)
+- EPSG:32643 (UTM zone 43N, 72° to 78° E: Mumbai, Bengaluru, Delhi)
+- EPSG:32644 (UTM zone 44N, 78° to 84° E: Hyderabad, Chennai)
 - EPSG:7755  (WGS 84 / India Zone - Survey of India National Cadastral Datum)
 """
 import math

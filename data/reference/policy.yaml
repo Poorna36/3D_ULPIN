@@ -1,0 +1,28 @@
+# Limits used by the checks. "law" marks a limit with a legal source. "project" marks a value we chose ourselves:
+# no official Indian value was found, and an authority would have to set it.
+checked_on: 2026-12-24
+limits:
+  file_rounding_m: {value: 0.001, basis: project, why: "Files keep millimetres. Smaller overlaps are rounding."}
+  overlap_m: {value: 0.0, basis: project, why: "Two ownership volumes may not share space at all."}
+  storey_height_m: {value: 0.15, basis: project, why: "About one stair step. Far below one storey."}
+  building_offset_m: {value: 0.30, basis: project, why: "Height of the whole building against the plan."}
+  outline_m: {value: 0.10, basis: project, why: "About one thin wall."}
+  share_total_rounding: {value: 0.5, basis: project, why: "Half of the last recorded digit, per share."}
+  carpet_area_change:
+    value: 0.03
+    basis: law
+    why: "Model sale agreement of the Maharashtra RERA rules: final carpet area may differ by at most 3%. A shortfall must be refunded even below that."
+    source: https://www.freepressjournal.in/mumbai/consumer-connect-maharera-mandates-refund-for-carpet-area-shortfall-within-3-variation-cap
+    read: secondary sources only; the text of the rules was not read
+# Which evidence can check which object (docs/methods/pipeline.md, evidence ladder)
+evidence:
+  S: [E1, E4]
+  B: [E1, E2, E3, E4]
+  L: [E2, E3, E4]
+  U: [E3, E4]
+  C: [E3, E4]
+  P: [E3, E4]
+  A: [E1, E4]
+  E: [E1, E3, E4]
+  T: [E5, E4]
+  I: [E5, E4]

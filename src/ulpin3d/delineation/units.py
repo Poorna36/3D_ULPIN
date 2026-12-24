@@ -200,93 +200,24 @@ class H3Delineator:
         return proposed_units
 
     @staticmethod
-    def batch_allocate_building(
-        allocator: ULPIN3DAllocator,
-        parent_ulpin: str,
-        building_structure: Any,
-        issuer_node_id: str = "MH"
-    ) -> Dict[str, AllocationResult]:
-        """
-        Executes strict dependency-ordered batch allocation:
-        1. Building Envelope (B)
-        2. Level Envelopes (L)
-        3. Units & Common & Parking (U, C, P)
-        4. Airspace & Tunnel (A, T)
-        5. Elevated & Utility (E, I)
-        Each allocation is cryptographically verified and bound into the SQLite registry.
-        geo_anchor is propagated from the BuildingStructure to every allocate() call so
-        the spatial R-tree index stores real-world WGS84 bounding boxes.
-        """
-        allocation_map: Dict[str, AllocationResult] = {}
-        # Extract geo_anchor from building structure (None for synthetic/test buildings)
-        geo_anchor = getattr(building_structure, "geo_anchor", None)
-        jurisdiction = getattr(building_structure, "jurisdiction", "IN_MH")
-
-        # 1. Class B: Building Envelope
-        bld_vols = [v for v in building_structure.volumes if v.cls == "B"]
-        bld_rid = None
-        if bld_vols:
-            bv = bld_vols[0]
-            res_b = allocator.allocate(
-                ulpin14=parent_ulpin,
-                cls="B",
-                mesh=bv.mesh,
-                bld_seq="B0001",
-                parent_rid=None,
-                issuer_node_id=issuer_node_id,
-                data_provenance=bv.data_provenance,
-                jurisdiction=jurisdiction,
-                geo_anchor=geo_anchor
-            )
-            allocation_map[bv.label] = res_b
-            bld_rid = res_b.rid
-
-        # 2. Class L: Level Envelopes
-        level_rids: Dict[str, str] = {}
-        for lv in [v for v in building_structure.volumes if v.cls == "L"]:
-            res_l = allocator.allocate(
-                ulpin14=parent_ulpin,
-                cls="L",
-                mesh=lv.mesh,
-                bld_seq="B0001",
-                parent_rid=bld_rid,
-                issuer_node_id=issuer_node_id,
-                data_provenance=lv.data_provenance,
-                jurisdiction=jurisdiction,
-                geo_anchor=geo_anchor
-            )
-            allocation_map[lv.label] = res_l
-            level_rids[lv.label] = res_l.rid
-
-        # 3. Class U, C, P: Units, Common, Parking
-        for uv in [v for v in building_structure.volumes if v.cls in {"U", "C", "P"}]:
-            parent_l_rid = level_rids.get(uv.parent_label, bld_rid)
-            res_u = allocator.allocate(
-                ulpin14=parent_ulpin,
-                cls=uv.cls,
-                mesh=uv.mesh,
-                bld_seq="B0001",
-                parent_rid=parent_l_rid,
-                issuer_node_id=issuer_node_id,
-                data_provenance=uv.data_provenance,
-                jurisdiction=jurisdiction,
-                geo_anchor=geo_anchor
-            )
-            allocation_map[uv.label] = res_u
-
-        # 4. Class A, T, E, I: Remaining Special Volumes
-        for sv in [v for v in building_structure.volumes if v.cls in {"A", "T", "E", "I"}]:
-            res_s = allocator.allocate(
-                ulpin14=parent_ulpin,
-                cls=sv.cls,
-                mesh=sv.mesh,
-                bld_seq="B0001",
-                parent_rid=bld_rid,
-                issuer_node_id=issuer_node_id,
-                data_provenance=sv.data_provenance,
-                jurisdiction=jurisdiction,
-                geo_anchor=geo_anchor
-            )
-            allocation_map[sv.label] = res_s
-
-        return allocation_map
+    def batch_allocate_building(allocator: ULPIN3DAllocator, parent_ulpin: str, building_structure: Any,
+                                issuer_node_id: str = "MH", bld_seq: str = "B0001") -> Dict[str, AllocationResult]:
+        """Register all volumes of a building model, parents before their children. Returns the results by label."""
+        b = building_structure
+        labels = [v.label for v in b.volumes]
+        if len(set(labels)) != len(labels):
+            raise ValueError("two volumes of the building have the same label")
+        done: Dict[str, AllocationResult] = {}
+        waiting = list(b.volumes)
+        while waiting:
+            ready = [v for v in waiting if v.parent_label not in labels or v.parent_label in done]
+            if not ready:
+                raise ValueError("the parents of these volumes form a circle")
+            for v in ready:
+                done[v.label] = allocator.allocate(
+                    ulpin14=parent_ulpin, cls=v.cls, mesh=v.mesh, bld_seq=bld_seq, issuer_node_id=issuer_node_id,
+                    parent_rid=done[v.parent_label].rid if v.parent_label in done else None,
+                    data_provenance=v.data_provenance, jurisdiction=b.jurisdiction, geo_anchor=b.geo_anchor,
+                    height_reference="MSL" if b.geo_anchor else "GROUND")
+            waiting = [v for v in waiting if v.label not in done]
+        return done

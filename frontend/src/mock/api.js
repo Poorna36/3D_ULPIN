@@ -225,6 +225,10 @@ export const verifyCandidateGeometry = (rid, geometry) => registry('/verify', { 
 export const exportBuilding = (buildingId, format) => registry(`/api/buildings/${id(buildingId)}/export?format=${format}`);
 /** GET /lineage/{rid}: all recorded versions. */
 export const getLineage = (rid) => registry(`/lineage/${id(rid)}`);
+/** GET /validate/{rid}: all checks T0 to T4. */
+export const validateObject = (rid) => registry(`/validate/${id(rid)}`);
+/** POST /observe/{rid}: add survey evidence and compare it with the registered shape. */
+export const addSurvey = (rid, evidence) => registry(`/observe/${id(rid)}`, evidence);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Legacy & App Bridge Endpoints
