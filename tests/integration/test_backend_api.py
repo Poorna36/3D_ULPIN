@@ -1,6 +1,6 @@
 import unittest
 from fastapi.testclient import TestClient
-from ulpin3d.api.demo.main import app
+from ulpin3d.api.main import app
 from ulpin3d.api.demo.prototype_id import generate_prototype_3d_id
 
 class TestBackendAPI(unittest.TestCase):
