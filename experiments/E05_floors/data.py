@@ -24,7 +24,7 @@ def new_york(folder: Path) -> pd.DataFrame:
 
 
 def india(path: Path, plausible_only: bool = True) -> pd.DataFrame:
-    """Buildings in Mumbai and Bengaluru with a height and a floor count in OpenStreetMap (see fetch_india.py).
+    """Buildings in Mumbai and Bengaluru with a height and a floor count in OpenStreetMap (see experiments/fetch.py).
 
     Volunteers entered them, so this is a stand-in for a survey. About one entry in four has fewer than 2 m or more than
     8 m per floor; these are mistakes of entry and are left out unless `plausible_only` is False.

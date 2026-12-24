@@ -62,7 +62,8 @@ def main():
         print(name, json.dumps(rows[name]))
     save("E05_floors", {"question": "How sure can a floor count from height and footprint be?",
                         "data": "New York City building footprints and PLUTO, lots with one building",
-                        "buildings": {"train": len(fit), "calibration": len(calibrate), "test": len(test)}, "typical_storey_m": round(typical, 2),
+                        "buildings": {"train": len(fit), "calibration": len(calibrate), "test": len(test), "all": len(d),
+                                      "at_most_3_floors": round(float((d.floors <= 3).mean()), 4)}, "typical_storey_m": round(typical, 2),
                         "promised_coverage": 1 - MISS, "widest_answer": WIDEST, "calibration": counter.to_dict(), "results": rows})
 
 

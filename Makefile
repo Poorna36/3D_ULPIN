@@ -4,7 +4,7 @@ export TMPDIR := $(CURDIR)/runs/.tmp
 .PHONY: setup setup-nvidia setup-intel test test-backend test-site lint run
 setup:
 	test -x $(PY) || python3 -m venv .venv
-	$(PY) -m pip install -q -e ".[dev,exchange]"
+	$(PY) -m pip install -q -e ".[dev]"
 	cd frontend && npm ci --no-audit --no-fund
 
 # The builds of ONNX Runtime replace each other; only one can be installed.

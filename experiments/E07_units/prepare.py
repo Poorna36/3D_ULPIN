@@ -3,11 +3,13 @@
     python experiments/E07_units/prepare.py data/external/swiss-dwellings-v3.0.0.zip data/external/swiss_rooms.pkl
 """
 import argparse
+import json
 import pickle
 import sys
 import zipfile
 from collections import Counter
 from multiprocessing import Pool
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -60,8 +62,10 @@ def main():
     good = [x for x in done if not isinstance(x, str)]
     with open(a.target, "wb") as f:
         pickle.dump(good, f)
+    left_out = dict(Counter(x for x in done if isinstance(x, str)))
+    Path(a.target).with_suffix(".json").write_text(json.dumps(left_out, indent=1))
     print(f"{len(good)} storeys, {sum(int(g.truth.max()) + 1 for *_, g in good)} flats, {sum(g.n for *_, g in good)} rooms",
-          "| left out:", dict(Counter(x for x in done if isinstance(x, str))), file=sys.stderr)
+          "| left out:", left_out, file=sys.stderr)
 
 
 if __name__ == "__main__":

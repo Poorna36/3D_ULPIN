@@ -155,6 +155,8 @@ def main():
     h = detect_hardware()
     save("E10_speed", {"question": "How fast is the registry, and do other programs accept our exports?", "data": "synthetic flats and buildings",
                        "machine": {"cpu_cores": h.cpu_cores, "memory_gb": h.memory_gb}, "speed": rows, "log": log, "exports": files,
+                       "exports_total": {k: sum(f[k] for f in files.values()) for k in ("objects", "ifc_same_volume", "ifc_same_key", "val3dity_solids", "val3dity_valid")
+                                         if all(k in f for f in files.values())},
                        "outside_validators": ["cjval 0.8.2", "val3dity 2.7.0"] if outside else "not run: containers missing"})
 
 

@@ -6,6 +6,7 @@ Test homes come from sites the models have never seen. The rule based on wall th
 validation homes, so that it is compared at its best.
 """
 import argparse
+import json
 import pickle
 import sys
 import time
@@ -19,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import bootstrap, save, split  # noqa: E402
 
 from ulpin3d.delineation.grouping import COMMON, components, group_rooms  # noqa: E402
-from ulpin3d.delineation.rooms import PAIR_FEATURES  # noqa: E402
+from ulpin3d.delineation.rooms import NODE_FEATURES, PAIR_FEATURES  # noqa: E402
 from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, network_scores, tree_scores  # noqa: E402
 
 PLANS = {"labels and doors": {}, "labels only": {"doors": True}, "doors only": {"labels": True}, "shapes only": {"labels": True, "doors": True}}
@@ -151,6 +152,23 @@ def evaluate(graphs, methods, limits, pool):
     return table, pairs, sizes, trust, sites
 
 
+def walls(graphs):
+    """Median distance between neighbouring rooms, in metres: the wall between them."""
+    apart = {True: [], False: []}
+    for g in graphs:
+        a, b = g.truth[g.pairs[:, 0]], g.truth[g.pairs[:, 1]]
+        for same in apart:
+            apart[same].append(g.pair[(a >= 0) & (b >= 0) & ((a == b) == same), PAIR_FEATURES.index("wall_thickness")])
+    return {"inside a flat": round(float(np.median(np.concatenate(apart[True]))), 3), "between flats": round(float(np.median(np.concatenate(apart[False]))), 3)}
+
+
+def seen_before(everything):
+    """Test storeys with the same list of room areas (to 0.1 m²) as a storey outside the test set."""
+    areas = lambda g: tuple(sorted(np.round(g.node[:, NODE_FEATURES.index("area")], 1).tolist()))  # noqa: E731
+    others = {areas(g) for s, _, _, g in everything if split(s) != "test"}
+    return sum(areas(g) in others for s, _, _, g in everything if split(s) == "test")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("data")
@@ -178,6 +196,9 @@ def main():
     if not a.limit:
         save("E07_units", {"question": "Can flats be recovered from the rooms of a plan?", "data": "Swiss Dwellings v3.0.0, CC BY 4.0, "
                            "test sites only", "storeys": len(data), "flats": flats, "sites": len(set(sites)),
+                           "all_data": {"storeys": len(everything), "flats": sum(int(g.truth.max()) + 1 for *_, g in everything),
+                                        "sites": len({s for s, *_ in everything}), "storeys_left_out": json.loads(Path(a.data).with_suffix(".json").read_text())},
+                           "test_storeys_seen_before": seen_before(everything), "wall_thickness_m": walls(g for *_, g in everything),
                            "wall_limits_m": {"with doors": limits[True], "without doors": limits[False]}, "results": table,
                            "differences": pairs, "by_size": sizes, "confidence": trust})
 
