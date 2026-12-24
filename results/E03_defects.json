@@ -2957,7 +2957,7 @@
  "findings_on_clean_model": 0,
  "environment": {
   "date": "2026-12-24",
-  "commit": "dd85cac+changes",
+  "commit": "f5cc8a8",
   "python": "3.12.15",
   "machine": "x86_64",
   "system": "Linux"

@@ -1,45 +1,33 @@
-# Development Workflow
+# Working on the code
 
-## Before every change
+## Set up
 
-1. Read `README.md`.
-2. Read `ai-rules.md`.
-3. Read `docs/problem/solution.md` and any newer solution version.
-4. Read relevant architecture documents.
-5. Read `progress.md`.
-6. Inspect current code and tests.
-7. Append an intent entry to `progress.md`.
+```
+git clone https://github.com/piyushshukla11/3D_ULPIN && cd 3D_ULPIN
+make setup        Python environment in .venv, packages of the site
+make test lint    has to pass before every commit
+make run          server on :8000, site on :5173
+```
 
-## During change
+Python 3.11 or newer; Node 20.19, 22.12 or newer. Docker only for drone photogrammetry and the outside validators of E10.
 
-- keep changes small;
-- preserve source files;
-- do not overwrite historical solution/PS documents;
-- use migrations for database changes;
-- add tests with new functionality;
-- retain provenance.
+## Before a change
 
-## After change
+Read `ai-rules.md`, `AGENT_CONTRACT.md` and the last entries of `progress.md`. The files in `docs/problem/` are locked; CI compares their hashes.
 
-1. Run formatter/linter if configured.
-2. Run unit tests.
-3. Run relevant integration tests.
-4. Run geometry validation fixtures.
-5. Record results in `progress.md`.
-6. Record errors and fixes.
-7. Record remaining risks.
+## Where things go
 
-## Git
+| You add | Put it in | And also |
+|---|---|---|
+| A rule for buildings | `src/ulpin3d/validation/t0…t4` | Use `decision.py` for anything measured. Limits go into `data/reference/policy.yaml` with a reason |
+| A law | `data/reference/statutes.yaml` | Source, date, and how much of it was read |
+| A model | `models/`, with a card in `models/README.md` | Training script in `experiments/`, hash check when it is downloaded |
+| A number in a document | `docs/claims.yaml` | A result file that holds it |
+| Data | `data/reference`, `proxy` or `synthetic` | Source, licence and label. Large files are fetched into `data/external/` |
+| A new version of an ID or key | `identity/` | Old ones must stay readable |
 
-Use commits that describe one logical change.
+Rules must not import `ulpin3d.compute`: a verdict may not depend on the machine. A test checks it.
 
-Recommended prefixes:
-- `feat:`
-- `fix:`
-- `test:`
-- `docs:`
-- `refactor:`
-- `data:`
-- `chore:`
+## Commits
 
-Never use git history as a substitute for `progress.md`.
+One logical change each, with a message that says what is different now. Add what you did, found and verified to `progress.md`; it is only ever appended to.

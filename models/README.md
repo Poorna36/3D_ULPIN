@@ -26,7 +26,7 @@ scores into the measured share of proposals that were exactly right.
 | Type | Boosted trees, 1.4 MB, with conformal calibration in `calibration.json` |
 | Training data | New York City [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) and [PLUTO](https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change), 405,265 buildings; 58,419 more for calibration |
 | Test | 117,143 buildings in other city blocks: the range holds the true count in 95.8% (`results/E05_floors.json`) |
-| Limits | The promise **does not hold in India**: 84% on volunteer data from Mumbai and Bengaluru (`results/E06_india.json`). Use `FloorCounter.adapt` with local buildings; above 5 floors expect "cannot tell" |
+| Limits | The promise **does not hold in India**: 84.2% on volunteer data from Mumbai and Bengaluru (`results/E06_india.json`). Use `FloorCounter.adapt` with local buildings; above 5 floors expect "cannot tell" |
 
 ## photo/flair-tiny.onnx and photo/flair-large.onnx: buildings in aerial photos (H1)
 
@@ -39,7 +39,7 @@ scores into the measured share of proposals that were exactly right.
 | | |
 |---|---|
 | Authors and licence | IGN, the French mapping agency. [Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence): free use with attribution |
-| Not stored here | `ulpin3d-models fetch` downloads the weights, checks the SHA-256 and converts them. The converted file gives the same output (difference below 0.00001) |
+| Not stored here | `ulpin3d-models fetch` downloads the weights, checks the SHA-256 and converts them. It stops when the converted model gives another output (by more than 0.001) |
 | Input | RGB photo at 20 cm per pixel, tiles of 512 x 512 |
-| Our test | 16 Dutch squares against the official building register, together with measured heights (`results/E08_buildings.json`) |
+| Our test | 16 Dutch squares against the official building register, together with measured heights (`results/E08_buildings.json`): overlap 0.788 with the small and 0.789 with the large model. **The difference is not measurable** |
 | Limits | Trained on France. No measurement for India exists. A building the network does not know stays in the result, marked as disputed |

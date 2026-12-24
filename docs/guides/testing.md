@@ -1,56 +1,27 @@
-# Testing Strategy
+# Tests
 
-## Unit tests
+```
+make test                                          everything
+.venv/bin/python -m pytest tests/regression        one folder
+.venv/bin/python -m pytest -k natural_key          by name
+cd frontend && npm test                            the site
+```
 
-Test:
-- coordinate conversion;
-- Z-range calculations;
-- extrusion;
-- floor subdivision;
-- identifier determinism;
-- canonicalization;
-- schema validation.
+| Folder | What it holds |
+|---|---|
+| `tests/unit` | One module at a time |
+| `tests/integration` | Whole paths through the server: register, check, decide, export |
+| `tests/conformance` | IDs and keys: format, uniqueness, same result everywhere, two offices side by side |
+| `tests/photogrammetry` | Surveys from photos to buildings, with a stand-in for NodeODM |
+| `tests/regression` | One test for every fault the audit found (A1 to A37), and for claims about real buildings that must not come back |
+| `frontend/tests` | Graphics and compute modes, first-person walk, IDs in the browser |
 
-## Geometry tests
+**For a bug, write the failing test first**, in `tests/regression/`.
 
-Fixtures must include:
-- valid building;
-- self-intersecting polygon;
-- zero-area polygon;
-- invalid solid;
-- overlapping units;
-- touching-but-valid units;
-- basement;
-- elevated volume;
-- parcel/building boundary crossing.
+Tests need no network, no graphics card and no large model. `tests/conftest.py` switches the photo model off; `tests/unit/test_compute.py` pretends to be machines with
+different cards.
 
-## Integration tests
+CI (`.github/workflows/ci.yml`) runs all of this for every push, plus three checks of the documents: links lead somewhere, numbers match the result files, and the locked
+files are unchanged.
 
-Test:
-- adapter -> canonical model;
-- canonical model -> PostGIS;
-- PostGIS -> API;
-- API -> Cesium;
-- validation -> identifier.
-
-## Cross-city contract tests
-
-Every adapter must satisfy the same canonical schema.
-
-A city adapter that requires core-engine modifications should fail architecture review.
-
-## Regression tests
-
-Every bug that reaches `progress.md` should, where practical, become a regression test.
-
-## Performance tests
-
-Measure:
-- ingestion throughput;
-- validation throughput;
-- database query latency;
-- tile generation;
-- browser FPS/scene load;
-- memory consumption.
-
-Record hardware and dataset size for meaningful comparisons.
+Tests show that the code does what we meant. Whether that is any good is the job of the [experiments](reproduce.md).

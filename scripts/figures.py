@@ -56,7 +56,7 @@ def share_axis(ax, title):
 def decision_rule():
     s = result("E03_defects")["summary"]
     fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.35), sharey=True, gridspec_kw={"wspace": 0.42})
-    rules = (("fixed limits", ORANGE, "Fixed limits"), ("two sigma", AQUA, "Two-sigma rule"), ("M1", BLUE, "M1 (ours)"))
+    rules = (("fixed limits", ORANGE, "Fixed limits"), ("two sigma", AQUA, "Two-sigma rule"), ("M1", BLUE, "This work (M1)"))
     for ax, key, title in ((axes[0], "worst_false_alarm", "Correct building accused (worst case)"),
                            (axes[1], "mean_share_of_violations_passed", "Violation passed (average)")):
         for rule, colour, label in rules:
@@ -73,19 +73,19 @@ def decision_rule():
 
 def natural_key():
     r = result("E02_keys")["results"]
-    names = {"M2: 50 cm cells, offset per corner": "M2 (ours)", "centre and size in 3 m cells": "Centre and size", "50 cm cells, common shift (version 2)": "One common shift",
+    names = {"M2: 50 cm cells, offset per corner": "This work (M2)", "centre and size in 3 m cells": "Centre and size", "50 cm cells, common shift (version 2)": "One common shift",
              "50 cm cells": "Plain 50 cm cells", "corners rounded to 10 cm": "Rounded to 10 cm"}
     fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.5), sharey=True, gridspec_kw={"wspace": 0.5})
     for name, label in reversed(names.items()):
-        ours = label.startswith("M2")
+        ours = label.startswith("This work")
         a, b = r[name]["survives_survey_error_m"], r[name]["notices_moved_wall_m"]
         for ax, y in ((axes[0], [v["share"] for v in a.values()]), (axes[1], list(b.values()))):
             line(ax, range(5), y, BLUE if ours else GREY, ours)
     ends = {label: r[n]["survives_survey_error_m"]["0.1"]["share"] for n, label in names.items()}
-    for label, dy in (("Centre and size", 0), ("M2 (ours)", 0), ("One common shift", 8), ("Plain 50 cm cells", 0), ("Rounded to 10 cm", -8)):
-        name_at_end(axes[0], 4, ends[label], label, label.startswith("M2"), dy)
+    for label, dy in (("Centre and size", 0), ("This work (M2)", 0), ("One common shift", 8), ("Plain 50 cm cells", 0), ("Rounded to 10 cm", -8)):
+        name_at_end(axes[0], 4, ends[label], label, label.startswith("This work"), dy)
     name_at_end(axes[1], 4, r["centre and size in 3 m cells"]["notices_moved_wall_m"]["2.0"], "Centre and size")
-    name_at_end(axes[1], 4, 1.0, "M2 and all others", True)
+    name_at_end(axes[1], 4, 1.0, "This work and the others", True)
     share_axis(axes[0], "Key survives a new survey")
     share_axis(axes[1], "Key notices a moved wall")
     axes[0].set_xticks(range(5), ["1", "2", "3", "5", "10"])
@@ -119,17 +119,17 @@ def flats():
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("Flats recovered exactly (line: 95% interval)")
     marks = [plt.Rectangle((0, 0), 1, 1, fc=c) for c in (BLUE, AQUA, GREY)]
-    ax.legend(marks, ["M3: network + optimiser", "Boosted trees + optimiser", "Best simple rule"], loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=3,
+    ax.legend(marks, ["This work (M3)", "Boosted trees + optimiser", "Best simple rule"], loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=3,
               frameon=False, handlelength=0.9, handleheight=0.9, columnspacing=1.2, fontsize=7.5)
     save(fig, "flats")
 
 
 def calibration():
-    fig, axes = plt.subplots(1, 2, figsize=(5.0, 2.35), sharey=True, gridspec_kw={"wspace": 0.2})
+    fig, axes = plt.subplots(1, 2, figsize=(3.3, 1.75), sharey=True, gridspec_kw={"wspace": 0.22})
     rule = result("E04_provable")["calibration"]["one-sided"]
     model = result("E07_units")["confidence"]["M3: network + optimiser"]["bins"]
-    for ax, x, y, title, label in ((axes[0], [b["claimed"] for b in rule], [b["true_share"] for b in rule], "M1: the rule is met", "Claimed probability"),
-                                   (axes[1], [b["claimed"] for b in model], [b["right"] for b in model], "M3: the flat is right", "Claimed confidence")):
+    for ax, x, y, title, label in ((axes[0], [b["claimed"] for b in rule], [b["true_share"] for b in rule], "The rule is met", "Claimed probability"),
+                                   (axes[1], [b["claimed"] for b in model], [b["right"] for b in model], "The flat is right", "Claimed confidence")):
         ax.plot([0, 1], [0, 1], color=SOFT, lw=1.2, ls=(0, (5, 3)), zorder=2)
         line(ax, x, y, BLUE)
         share_axis(ax, title)
@@ -139,7 +139,7 @@ def calibration():
         ax.xaxis.set_major_formatter(PercentFormatter(1.0))
         ax.set_xlabel(label)
     axes[0].set_ylabel("How often it was true")
-    axes[0].annotate("perfect", (0.62, 0.62), xytext=(8, -10), textcoords="offset points", color=SOFT, fontsize=7.5)
+    axes[0].annotate("perfect", (0.62, 0.62), xytext=(4, -11), textcoords="offset points", color=SOFT, fontsize=7.5)
     save(fig, "calibration")
 
 

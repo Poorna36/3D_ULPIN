@@ -87,13 +87,13 @@
  },
  "device": "cpu",
  "seconds_per_square": {
-  "heights only": 2.2,
-  "flair-tiny": 22.0,
-  "flair-large": 50.8
+  "heights only": 2.0,
+  "flair-tiny": 14.2,
+  "flair-large": 44.9
  },
  "environment": {
   "date": "2026-12-24",
-  "commit": "dd85cac+changes",
+  "commit": "f5cc8a8",
   "python": "3.12.15",
   "machine": "x86_64",
   "system": "Linux"

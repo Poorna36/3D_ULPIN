@@ -1,7 +1,10 @@
 # Normal and High-end mode
 
-The project runs on any computer. A strong NVIDIA card makes two steps better: finding buildings in photos and turning
-drone photos into 3D. Everything else is the same in both modes.
+The project runs on any computer. With a strong NVIDIA card, High-end mode uses larger settings for two steps: finding buildings in photos and
+turning drone photos into 3D. Everything else is the same in both modes.
+
+**What to expect:** more detail and speed in photogrammetry, which nobody has measured here yet. For finding buildings the large model was **not measurably better** than
+the small one (experiment E8: +0.1 points, 95% interval from −1.7 to +2.2). Normal mode loses nothing we could show.
 
 | Step | Normal GPU (or none) | High-end GPU (NVIDIA, 8 GB or more) |
 |---|---|---|
@@ -41,8 +44,8 @@ ulpin3d-models fetch flair-large      High-end
 ```
 
 The three builds of ONNX Runtime cannot be installed side by side, so each command removes the others. AMD cards run on the
-processor for now. Intel graphics need the driver `intel-compute-runtime`. Without it OpenVINO uses the processor, which is still
-about 30% faster than the plain runtime, with the same results.
+processor for now. Intel graphics need the driver `intel-compute-runtime`. Without it OpenVINO uses the processor, with the
+same results.
 
 A device counts only after it has really run a model. ONNX Runtime itself would continue on the processor with nothing but a
 warning.

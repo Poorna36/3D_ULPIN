@@ -16,17 +16,16 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 LIST = ROOT / "docs" / "claims.yaml"
 PAPER = ROOT / "paper" / "numbers.tex"
-NUMBER = re.compile(r"(?<![\w.,/-])\d{1,3}(?:,\d{3})+(?![\w,])|(?<![\w.,/-])\d+(?:\.\d+)?%|(?<![\w.,/-])\d+\.\d+(?![\w.]|\.\d)")
-SIGN = {"-": "−"}
+NUMBER = re.compile(r"(?<![\w.,/-])\d{1,3}(?:,\d{3})+(?![\w,])|(?<![\w.,/-])\d+(?:\.\d+)?%|(?<![\w.,/-])\d+\.\d+(?!\w|[.,]\d)")
 
 
-def value(source: str):
-    """`E07_units / results / doors only / … / flats_recovered` from the result files."""
-    name, *keys = [k.strip() for k in source.split(" / ")]
+def value(source: list):
+    """[E07_units, results, doors only, …, flats_recovered] from results/E07_units.json"""
+    name, *keys = source
     path = ROOT / name if name.endswith(".json") else ROOT / "results" / f"{name}.json"
     found = json.loads(path.read_text(encoding="utf-8"))
     for k in keys:
-        found = found[int(k)] if isinstance(found, list) else found[k.replace("∕", "/")]
+        found = found[int(k)] if isinstance(found, list) else found[str(k)]
     return found
 
 
@@ -36,8 +35,10 @@ def written(v: float, form: str) -> str:
     digits = int(digits or 0)
     if kind == "count":
         return f"{v:,.0f}"
+    if kind == "percent" and v in (0, 1):
+        return f"{100 * v:.0f}%"
     text = f"{v * {'percent': 100, 'points': 100, 'cm': 100}.get(kind, 1):.{digits}f}"
-    if kind == "percent" and v not in (0, 1) and float(text) in (0, 100):
+    if kind == "percent" and float(text) in (0, 100):
         raise ValueError(f"{v} would be rounded to {text}%")
     return text + ("%" if kind == "percent" else "")
 
@@ -45,30 +46,30 @@ def written(v: float, form: str) -> str:
 def prose(path: Path) -> str:
     """The text of a document without code, link targets and comments."""
     text = path.read_text(encoding="utf-8")
-    for pattern, new in ((r"```.*?```", " "), (r"<!--.*?-->", " "), (r"`[^`\n]*`", " "), (r"\]\([^)]*\)", "]"), (r"https?://\S+", " ")):
+    for pattern, new in (("−", "-"), (r"```.*?```", " "), (r"<!--.*?-->", " "), (r"`[^`\n]*`", " "), (r"\]\([^)]*\)", "]"), (r"https?://\S+", " ")):
         text = re.sub(pattern, new, text, flags=re.S)
     return text
 
 
 def problems(claims) -> list[str]:
-    found, listed = [], {}
+    found, listed, files = [], {}, {k: ROOT / v for k, v in claims["documents"].items()}
     for name, c in claims["results"].items():
         try:
             text = written(value(c["from"]), c["as"])
-        except (KeyError, IndexError, ValueError, OSError) as error:
+        except (KeyError, IndexError, TypeError, ValueError, OSError) as error:
             found.append(f"{name}: {type(error).__name__} {error}")
             continue
         for doc in c.get("in", []):
             listed.setdefault(doc, set()).add(text)
-            if not re.search(rf"(?<![\d.,]){re.escape(text)}(?![\d%]|[.,]\d)", prose(ROOT / doc).replace(SIGN["-"], "-")):
-                found.append(f"{doc}: {name} should read {text}")
-    general = [str(k) for k in claims["constants"]["everywhere"]]
-    for doc in claims["documents"]:
-        text = prose(ROOT / doc)
+            if not re.search(rf"(?<![\d.,]){re.escape(text)}(?![\d%]|[.,]\d)", prose(files[doc])):
+                found.append(f"{claims['documents'][doc]}: {name} should read {text}")
+    general = {str(k) for k in claims["constants"]["everywhere"]}
+    for doc, path in files.items():
+        text = prose(path)
         for phrase in claims["phrases"]:
             text = re.sub(phrase, " ", text)
-        known = listed.get(doc, set()) | set(general) | {str(k) for k in claims["constants"].get(doc, {})}
-        found += [f"{doc}: {n} is not in docs/claims.yaml" for n in sorted(set(NUMBER.findall(text)) - known)]
+        known = {t.lstrip("-") for t in listed.get(doc, set())} | general | {str(k) for k in claims["constants"].get(doc, {})}
+        found += [f"{claims['documents'][doc]}: {n} is not in docs/claims.yaml" for n in sorted(set(NUMBER.findall(text)) - known)]
     return found
 
 

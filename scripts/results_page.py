@@ -104,7 +104,7 @@ def e07():
     order = ["every neighbour", "H3 before this work", "doors and openings", "thin walls and doors", "trees", "trees + optimiser", "network", "M3: network + optimiser"]
     rows = [(f"**{m}**" if m.startswith("M3") else m, *(f"{pct(v[m]['flats_recovered'])} ({span(v[m]['ci95'], 0)})" for v in d["results"].values())) for m in order]
     gain = {plan: v[2] for plan, v in d["differences"].items()}
-    return (f"{d['flats']:,} real flats on {d['storeys']:,} storeys at {d['sites']} Swiss sites the models had not seen. A flat counts only when exactly its rooms are found. "
+    return (f"{d['flats']:,} real flats on {d['storeys']:,} storeys at {d['sites']} Swiss sites the models had not seen. A flat counts only when exactly its rooms are found; one on two storeys counts once on each. "
             "In brackets: 95% interval.\n\n" + table(["Method", *(f"Plan shows {p}" for p in d["results"])], rows) + "\n\n![Flats recovered exactly](figures/flats.svg)\n\n"
             "The optimiser adds " + ", ".join(f"{100 * g['gain']:.1f} points ({p})" for p, g in gain.items()) + ".\n\n"
             "**Not measured:** Indian plans. No open set of Indian floor plans with known flats was found.")
