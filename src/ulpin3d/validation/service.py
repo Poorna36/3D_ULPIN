@@ -62,13 +62,13 @@ class ObjectChecker:
         r, me, found = self.record, placed_mesh(self.geometry), []
         others = self.store.near(self.geometry, r["parent_ulpin"], r["bld_seq"], list(CONFLICTS[r["cls"]]), 1.0, self.rid)
         above = self.store.ancestors(self.rid)
+        # A parking bay shares all its space with its basement. That is containment, checked below, not an overlap.
+        others = [o for o in others if _frame(o["geometry"]) == _frame(self.geometry) and o["rid"] not in above
+                  and self.rid not in self.store.ancestors(o["rid"])]
         for other in others:
-            # A parking bay shares all its space with its basement. That is containment, checked below, not an overlap.
-            family = other["rid"] in above or self.rid in self.store.ancestors(other["rid"])
-            if not family and _frame(other["geometry"]) == _frame(self.geometry):
-                found.append(T2TopologyValidator.check_no_overlap(
-                    me, placed_mesh(other["geometry"]), self.rid, other["rid"], self.error,
-                    PositionError.from_dict(other["sigma"]), data_provenance=self.provenance))
+            found.append(T2TopologyValidator.check_no_overlap(
+                me, placed_mesh(other["geometry"]), self.rid, other["rid"], self.error, PositionError.from_dict(other["sigma"]),
+                data_provenance=self.provenance, neighbours=len(others)))
         if not found:
             found.append(self._open("T2", "T2_NO_OVERLAP", "Nothing is registered nearby, so there is nothing to compare with."))
         parent = self.store.resolve_rid(r["parent_rid"], include_geometry=True) if r["parent_rid"] else None

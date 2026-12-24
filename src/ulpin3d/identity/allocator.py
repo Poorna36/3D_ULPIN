@@ -10,7 +10,7 @@ import trimesh
 from ulpin3d.evidence.sigma_propagation import EXACT
 from ulpin3d.identity.grammar import format_rid
 from ulpin3d.identity.ict import ICTDecision, ICTResult, ict_evaluate
-from ulpin3d.identity.natural_key import compute_nk
+from ulpin3d.identity.natural_key import VERSION, compute_nk
 from ulpin3d.identity.placement import frame_for
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.spatial_address import compute_sa_cover
@@ -53,11 +53,11 @@ class ULPIN3DAllocator:
         """ID of a registered object with this shape in this place, or None.
 
         Looks up what is near, then recomputes the natural key with the grid stored for each of those objects. A new
-        survey of a registered flat is found this way as long as no corner moved by more than the key's margin.
+        survey of a registered flat is normally found this way (experiment E2).
         """
         geometry = _geometry(mesh, geo_anchor)
         for other in self.store.near(geometry, ulpin14, bld_seq, [cls]):
-            if other["nk_parameters"].get("version") != 2:
+            if other["nk_parameters"].get("version") != VERSION:
                 continue
             try:
                 key = compute_nk(mesh, cls, geo_anchor, f"{ulpin14}/{bld_seq}", stored=other["nk_parameters"])

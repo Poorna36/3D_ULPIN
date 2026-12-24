@@ -11,8 +11,7 @@ from typing import List
 import numpy as np
 import trimesh
 from manifold3d import Manifold, Mesh64
-from shapely.geometry import MultiPolygon, Polygon
-from shapely.ops import unary_union
+from shapely.geometry import Polygon
 
 NOISE_M3 = 1e-6      # overlaps smaller than a cubic centimetre are rounding noise
 
@@ -150,9 +149,13 @@ def _flat_overlap(a: np.ndarray, b: np.ndarray, normal: np.ndarray) -> bool:
 
 
 def footprint(mesh: trimesh.Trimesh) -> Polygon:
-    """Outline of a solid seen from above. Of several parts, the largest."""
-    flat = [Polygon(t[:, :2]) for t, n in zip(mesh.triangles, mesh.face_normals) if abs(n[2]) > 1e-6]
-    shape = unary_union([p.buffer(0) for p in flat if p.area > 1e-9]).buffer(0)
-    if isinstance(shape, MultiPolygon):
-        shape = max(shape.geoms, key=lambda g: g.area)
-    return Polygon(shape.exterior, shape.interiors).simplify(0.001)
+    """Outline of a closed solid seen from above. Of several separate parts, the largest."""
+    origin = mesh.bounds[0]
+    rings = [Polygon(np.asarray(r)[:, :2] + origin[:2]) for r in to_solid(mesh, origin).project().to_polygons() if len(r) >= 3]
+    outer = [r for r in rings if r.exterior.is_ccw]
+    holes = [r for r in rings if not r.exterior.is_ccw]
+    if not outer:
+        raise SolidError("the shape has no outline from above")
+    shape = max(outer, key=lambda r: r.area)
+    inside = [h.exterior.coords for h in holes if shape.contains(h.representative_point())]
+    return Polygon(shape.exterior.coords, inside).simplify(0.001)

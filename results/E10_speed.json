@@ -1,0 +1,175 @@
+{
+ "experiment": "E10_speed",
+ "question": "How fast is the registry, and do other programs accept our exports?",
+ "data": "synthetic flats and buildings",
+ "machine": {
+  "cpu_cores": 8,
+  "memory_gb": 15.2
+ },
+ "speed": {
+  "1000": {
+   "resolve": {
+    "median_ms": 0.06,
+    "p99_ms": 0.07,
+    "repeats": 2000
+   },
+   "map_search_100_m": {
+    "median_ms": 2.06,
+    "p99_ms": 2.35,
+    "repeats": 500
+   },
+   "register": {
+    "median_ms": 7.54,
+    "p99_ms": 42.61,
+    "repeats": 200
+   },
+   "validate": {
+    "median_ms": 52.32,
+    "p99_ms": 69.19,
+    "repeats": 50
+   },
+   "database_mb": 3.1,
+   "filled_in_s": 0.2
+  },
+  "10000": {
+   "resolve": {
+    "median_ms": 0.06,
+    "p99_ms": 0.08,
+    "repeats": 2000
+   },
+   "map_search_100_m": {
+    "median_ms": 2.22,
+    "p99_ms": 2.44,
+    "repeats": 500
+   },
+   "register": {
+    "median_ms": 7.5,
+    "p99_ms": 36.65,
+    "repeats": 200
+   },
+   "validate": {
+    "median_ms": 53.12,
+    "p99_ms": 64.59,
+    "repeats": 50
+   },
+   "database_mb": 15.5,
+   "filled_in_s": 2.0
+  },
+  "100000": {
+   "resolve": {
+    "median_ms": 0.07,
+    "p99_ms": 0.09,
+    "repeats": 2000
+   },
+   "map_search_100_m": {
+    "median_ms": 4.58,
+    "p99_ms": 7.09,
+    "repeats": 500
+   },
+   "register": {
+    "median_ms": 7.57,
+    "p99_ms": 75.01,
+    "repeats": 200
+   },
+   "validate": {
+    "median_ms": 52.12,
+    "p99_ms": 62.34,
+    "repeats": 50
+   },
+   "database_mb": 119.7,
+   "filled_in_s": 21.5
+  },
+  "1000000": {
+   "resolve": {
+    "median_ms": 0.08,
+    "p99_ms": 0.1,
+    "repeats": 2000
+   },
+   "map_search_100_m": {
+    "median_ms": 7.11,
+    "p99_ms": 7.93,
+    "repeats": 500
+   },
+   "register": {
+    "median_ms": 7.69,
+    "p99_ms": 34.9,
+    "repeats": 200
+   },
+   "validate": {
+    "median_ms": 55.14,
+    "p99_ms": 63.61,
+    "repeats": 50
+   },
+   "database_mb": 1159.7,
+   "filled_in_s": 219.2
+  }
+ },
+ "log": {
+  "entries": 10800,
+  "verify_chain_ms": 52.96,
+  "make_checkpoint_ms": 18.52
+ },
+ "exports": {
+  "MZ1_Worli_Hero_Tower": {
+   "objects": 144,
+   "ifc_same_volume": 144,
+   "ifc_same_key": 144,
+   "cjval": "valid",
+   "val3dity_solids": 164,
+   "val3dity_valid": 164,
+   "val3dity_errors": [],
+   "val3dity_accepts": true
+  },
+  "BZ1_MGRoad_Hero_Tower": {
+   "objects": 107,
+   "ifc_same_volume": 107,
+   "ifc_same_key": 107,
+   "cjval": "valid",
+   "val3dity_solids": 122,
+   "val3dity_valid": 122,
+   "val3dity_errors": [],
+   "val3dity_accepts": true
+  },
+  "Metropolitan_Podium_Tower": {
+   "objects": 115,
+   "ifc_same_volume": 115,
+   "ifc_same_key": 115,
+   "cjval": "valid",
+   "val3dity_solids": 131,
+   "val3dity_valid": 131,
+   "val3dity_errors": [],
+   "val3dity_accepts": true
+  },
+  "Terrace_Stepped_Highrise": {
+   "objects": 99,
+   "ifc_same_volume": 99,
+   "ifc_same_key": 99,
+   "cjval": "valid",
+   "val3dity_solids": 113,
+   "val3dity_valid": 113,
+   "val3dity_errors": [],
+   "val3dity_accepts": true
+  },
+  "Whitefield_Tech_Campus": {
+   "objects": 50,
+   "ifc_same_volume": 50,
+   "ifc_same_key": 50,
+   "cjval": "valid",
+   "val3dity_solids": 56,
+   "val3dity_valid": 56,
+   "val3dity_errors": [],
+   "val3dity_accepts": true
+  }
+ },
+ "outside_validators": [
+  "cjval 0.8.2",
+  "val3dity 2.7.0"
+ ],
+ "environment": {
+  "date": "2026-12-24",
+  "commit": "dd85cac+changes",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

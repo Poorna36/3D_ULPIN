@@ -11,7 +11,7 @@ import trimesh
 
 from ulpin3d.evidence.sigma_propagation import EXACT, PositionError
 from ulpin3d.solids import SolidError, gap, outside_volume, overlap, union_volume
-from ulpin3d.validation.decision import Decision, cannot_decide, decide
+from ulpin3d.validation.decision import P_FAIL, Decision, cannot_decide, decide
 from ulpin3d.validation.explain import ExplainObject, create_finding, from_decision
 from ulpin3d.validation.policy import limit
 
@@ -20,13 +20,13 @@ CONFLICTS = {"S": "S", "B": "BETA", "L": "LETA", "U": "UCPETA", "C": "UCPETA", "
              "T": "TBLUCPEA", "A": "ABLUCPET", "I": "I"}
 
 
-def _verdict(depth: float, tolerance: float, a: PositionError, b: PositionError, vertical: bool) -> Decision:
+def _verdict(depth: float, tolerance: float, a: PositionError, b: PositionError, vertical: bool, p_fail: float = P_FAIL) -> Decision:
     """Verdict on how far one shape reaches where it should not. A shared wall of one survey is a single wall."""
     rounding = limit("file_rounding_m")
     same_wall = bool(a.source) and a.source == b.source and abs(depth) <= rounding
     if same_wall or (a.exact and b.exact):
         return decide(max(depth, 0.0), max(tolerance, rounding), 0.0)
-    return decide(depth, tolerance, a.between(b, vertical))
+    return decide(depth, tolerance, a.between(b, vertical), p_fail=p_fail)
 
 
 class T2TopologyValidator:
@@ -34,8 +34,13 @@ class T2TopologyValidator:
     @staticmethod
     def check_no_overlap(mesh_a: trimesh.Trimesh, mesh_b: trimesh.Trimesh, rid_a: str, rid_b: str,
                          error_a: PositionError = EXACT, error_b: PositionError = EXACT,
-                         tolerance_m: Optional[float] = None, data_provenance: str = "SYNTHETIC") -> ExplainObject:
-        """Two volumes may not share space (beyond `tolerance_m`, measured across the overlap)."""
+                         tolerance_m: Optional[float] = None, data_provenance: str = "SYNTHETIC",
+                         neighbours: int = 1) -> ExplainObject:
+        """Two volumes may not share space (beyond `tolerance_m`, measured across the overlap).
+
+        `neighbours` is how many volumes the first one is compared with. Each comparison gets its share of the 5% for false
+        alarms, so an object with many neighbours is not accused more often.
+        """
         tolerance = limit("overlap_m") if tolerance_m is None else tolerance_m
         try:
             o = overlap(mesh_a, mesh_b)
@@ -46,7 +51,7 @@ class T2TopologyValidator:
                                  data_provenance=data_provenance)
         text = (f"The volumes share {o.volume:.3f} m³ and overlap by {o.thickness:.3f} m." if o.volume
                 else f"The volumes are {-o.thickness:.3f} m apart.")
-        return from_decision("T2", "T2_NO_OVERLAP", _verdict(o.thickness, tolerance, error_a, error_b, o.vertical),
+        return from_decision("T2", "T2_NO_OVERLAP", _verdict(o.thickness, tolerance, error_a, error_b, o.vertical, P_FAIL / max(neighbours, 1)),
                              rid_a, rid_b, text, unit="m", data_provenance=data_provenance)
 
     @staticmethod

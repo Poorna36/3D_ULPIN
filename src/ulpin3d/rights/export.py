@@ -19,6 +19,8 @@ from ulpin3d.simulation.building_gen import BuildingStructure
 
 NOTE = "Prototype ID of a research project. Not an official ULPIN."
 CITYJSON_TYPE = {"B": "Building", "L": "BuildingStorey", "U": "BuildingUnit", "C": "BuildingUnit", "P": "BuildingUnit"}
+# A building, its storeys and its units fill the same space three times. They are three levels of detail of one thing.
+LEVEL_OF_DETAIL = {"B": "1", "L": "2", "U": "3", "C": "3", "P": "3"}
 CLASS_NAME = {"S": "Land parcel column", "B": "Building", "L": "Storey", "U": "Unit", "C": "Common area", "P": "Parking",
               "A": "Airspace lot", "T": "Tunnel or underground lot", "E": "Elevated corridor", "I": "Utility segment"}
 
@@ -87,7 +89,7 @@ def to_cityjson(b: ExportBuilding) -> Dict[str, Any]:
             kind = "GenericCityObject"         # CityJSON allows storeys and units only inside a building
         w.add(o.rid, kind, {"ulpinClass": o.cls, "volume_m3": round(abs(float(o.mesh.volume)), 3), "note": NOTE,
                             "heightReference": b.height_reference, **o.attributes},
-              w.triangles(o.mesh.vertices + b.offset, o.mesh.faces), parent)
+              w.triangles(o.mesh.vertices + b.offset, o.mesh.faces, LEVEL_OF_DETAIL.get(o.cls, "1")), parent)
         written.add(o.rid)
     return w.document()
 

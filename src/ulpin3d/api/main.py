@@ -40,7 +40,7 @@ from ulpin3d.evidence.sigma_propagation import PositionError
 from ulpin3d.identity.registry import RegistryStore
 from ulpin3d.identity.ict import ict_evaluate
 from ulpin3d.identity.allocator import AlreadyRegistered, ULPIN3DAllocator
-from ulpin3d.identity.natural_key import compute_nk
+from ulpin3d.identity.natural_key import VERSION, compute_nk
 from ulpin3d.identity.placement import placed_mesh
 from ulpin3d.rights.cityjson import export_record
 from ulpin3d.rights.export import ExportBuilding, to_cityjson, to_ifc, to_ladm
@@ -422,7 +422,7 @@ def verify_geometry(req: VerifyRequest):
     mesh = geometry_to_mesh(req.geometry)
     digest = rec["current_nk"]["digest"]
     key = compute_nk(mesh, rec["cls"], anchor, f"{rec['parent_ulpin']}/{rec['bld_seq']}",
-                     stored=stored if stored.get("version") == 2 else None)
+                     stored=stored if stored.get("version") == VERSION else None)
     common = {"computed_digest": key.digest, "registered_digest": digest, "key_margin_m": stored.get("margin_m")}
     candidate = {"vertices": mesh.vertices.tolist(), "faces": mesh.faces.tolist(), "origin": anchor}
     ict = ict_evaluate(placed_mesh(registered), placed_mesh(candidate), rec["cls"], rec["cls"])

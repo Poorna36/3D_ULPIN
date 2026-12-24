@@ -1,0 +1,38 @@
+{
+ "experiment": "E11_modes",
+ "question": "How fast is each model on this machine?",
+ "mode": "normal",
+ "device": "cpu",
+ "hardware": {
+  "cpu_cores": 8,
+  "memory_gb": 15.2,
+  "gpus": [
+   "Arc Graphics 130V/140V"
+  ]
+ },
+ "results": {
+  "flair-tiny": {
+   "seconds_per_tile": 0.91,
+   "hectares_per_minute": 69.1,
+   "tiles_per_step": 1,
+   "gpu_memory_gb": null
+  },
+  "flair-large": {
+   "seconds_per_tile": 2.672,
+   "hectares_per_minute": 23.5,
+   "tiles_per_step": 1,
+   "gpu_memory_gb": null
+  },
+  "rooms to flats, 64 rooms": {
+   "milliseconds": 31.9,
+   "device": "cpu in both modes"
+  }
+ },
+ "environment": {
+  "date": "2026-12-24",
+  "commit": "dd85cac+changes",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

@@ -83,6 +83,9 @@ class T3ReconciliationValidator:
         moves all levels together. A wrong reference shows up once, as an offset of the building; storey heights are
         differences, so it cancels there. `roof_seen` says that the survey reached the top of the building: only then
         does a missing top floor count as evidence.
+
+        A building has many storeys. Each is tested at a share of 5%, so that the chance of accusing a correct building stays
+        at 5% as a whole.
         """
         def add(predicate: str, decision: Decision, name: str, text: str) -> None:
             findings.append(from_decision("T3", predicate, decision, f"{building_rid}_{name}" if name else building_rid,
@@ -117,12 +120,13 @@ class T3ReconciliationValidator:
             add("T3_BUILDING_OFFSET", decision, "", f"The whole building sits {fit.offset:+.2f} m from its planned height.")
 
         # 2. Storey heights: differences between neighbouring levels
+        tested = sum(i in seen and i - 1 in seen for i in range(1, len(p)))
         for i in range(1, len(p)):
             if i in seen and i - 1 in seen:
                 a, b = seen[i - 1], seen[i]
                 change = (o[b] - o[a]) - (p[i] - p[i - 1])
                 error = None if None in (s[a], s[b]) else math.hypot(s[a], s[b])
-                add("T3_STOREY_HEIGHT", decide_within(change, storey, error), names[i],
+                add("T3_STOREY_HEIGHT", decide_within(change, storey, error, p_fail=P_FAIL / tested), names[i],
                     f"The storey below {names[i]} is {change:+.2f} m from its planned height.")
 
         # 3. Planned but not seen
@@ -140,7 +144,7 @@ class T3ReconciliationValidator:
         # 4. Seen but not planned
         for j in fit.extra:
             distance = min(abs(o[j] - fit.offset - z) for z in p)
-            add("T3_EXTRA_LEVEL", decide(distance, storey, rest(s[j]) if n else None), f"Z{o[j]:.2f}",
+            add("T3_EXTRA_LEVEL", decide(distance, storey, rest(s[j]) if n else None, p_fail=P_FAIL / len(o)), f"Z{o[j]:.2f}",
                 f"A level at {o[j]:.2f} m is {distance:.2f} m from the nearest planned level.")
 
         results = []

@@ -172,7 +172,7 @@ export default function OpenAPISandboxModal({ onClose }) {
                   <div style={{ marginTop: '6px' }}>{verify.data.reason}</div>
                   {verify.data.iou3d != null && <Row name="Shared volume (3D IoU)">{(verify.data.iou3d * 100).toFixed(1)}%</Row>}
                   {verify.data.key_margin_m != null && (
-                    <Row name="The key survives a new survey if no corner moves by more than">{(verify.data.key_margin_m * 100).toFixed(1)} cm</Row>
+                    <Row name="Each corner may move, without changing the key, by up to">{(verify.data.key_margin_m * 100).toFixed(1)} cm</Row>
                   )}
                   <Row name="Key of this box">{verify.data.computed_digest}</Row>
                   <Row name="Registered key">{verify.data.registered_digest}</Row>

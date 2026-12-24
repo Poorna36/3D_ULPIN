@@ -55,6 +55,6 @@ def test_ranking_puts_failures_first_and_learns_from_decisions():
     # examiners who confirm only small overlaps must change the order
     small = create_finding("T2", "T2_NO_OVERLAP", "FAIL", "a", magnitude=0.1, limit=0.0, sigma=0.02, probability=0.0)
     large = create_finding("T2", "T2_NO_OVERLAP", "FAIL", "b", magnitude=5.0, limit=0.0, sigma=0.02, probability=0.0)
-    assert not ranker.learn([(small, True)] * 10)                    # too few decisions
-    assert ranker.learn([(small, True), (large, False)] * 30)
+    assert not ranker.learn([(small, True)] * 100)                   # too few decisions
+    assert ranker.learn([(small, True), (large, False)] * 100)
     assert ranker.rank([large, small])[0].finding is small

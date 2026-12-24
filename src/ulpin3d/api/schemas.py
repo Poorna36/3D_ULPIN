@@ -138,7 +138,7 @@ class VerifyResponse(BaseModel):
     registered_digest: Optional[str] = None
     iou3d: Optional[float] = Field(None, description="Shared volume divided by joint volume")
     centroid_shift_m: Optional[float] = None
-    key_margin_m: Optional[float] = Field(None, description="The key stays the same as long as no corner moves further than this")
+    key_margin_m: Optional[float] = Field(None, description="How far each corner may move before the key changes, as long as the survey finds the same corners")
 
 
 class ObserveRequest(BaseModel):

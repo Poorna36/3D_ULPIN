@@ -16,7 +16,7 @@ from ulpin3d.validation.explain import ExplainObject
 
 SEVERITY = {"FAIL": 3.0, "WARN": 2.0, "UNVERIFIABLE": 1.0, "PASS": 0.0}
 TIERS = ("T0", "T1", "T2", "T3", "T4")
-MIN_DECISIONS = 50
+MIN_DECISIONS = 200          # with 50 decisions the learned order was worse than sorting by severity (experiment E9)
 
 
 @dataclass

@@ -23,6 +23,8 @@ from ulpin3d.evidence.plan_to_levels import PlanToLevels
 from ulpin3d.identity.allocator import AlreadyRegistered, NeedsExaminer, ULPIN3DAllocator
 from ulpin3d.identity.natural_key import compute_interior_point, compute_nk
 from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.evidence.sigma_propagation import PositionError
+from ulpin3d.simulation.sensor_sim import survey_outline
 from ulpin3d.identity.spatial_address import compute_sa_cover, morton_encode_3d, sa_lookup
 from ulpin3d.rights.export import ExportBuilding, to_cityjson, to_ifc
 from ulpin3d.rights.rrr_model import RRRStore
@@ -152,26 +154,23 @@ def test_a08_the_key_depends_on_shape_and_place_only():
     assert compute_nk(a, geo_anchor=ANCHOR).digest != compute_nk(a, geo_anchor=[77.5946, 12.9716, 920]).digest
 
 
-def test_a08_a_new_survey_within_the_margin_gives_the_same_key():
+def test_a08_a_new_survey_gives_the_same_key_and_a_real_change_does_not():
     rng = np.random.default_rng(0)
-    flat = trimesh.creation.extrude_polygon(Polygon([(0, 0), (11.3, 0), (11.3, 4.2), (6.1, 4.2), (6.1, 9.7), (0, 9.7)]), 3.05)
-    key = compute_nk(flat, geo_anchor=ANCHOR)
-    assert key.margin_m > 0.05
+    corners = np.array([(0, 0), (11.3, 0), (11.3, 4.2), (6.1, 4.2), (6.1, 9.7), (0, 9.7)])
+
+    def flat(outline, low=3.0, high=6.05):
+        m = trimesh.creation.extrude_polygon(Polygon(outline), high - low)
+        m.apply_translation([0, 0, low])
+        return m
+    key = compute_nk(flat(corners), geo_anchor=ANCHOR)
+    again = lambda m: compute_nk(m, geo_anchor=ANCHOR, stored=key.parameters()).digest == key.digest  # noqa: E731
     for _ in range(50):
-        moved = trimesh.Trimesh(flat.vertices + rng.uniform(-1, 1, flat.vertices.shape) * key.margin_m * 0.99, flat.faces, process=False)
-        vertical = np.round(flat.vertices[:, 2], 6)
-        for z in np.unique(vertical):                     # floors stay flat, as in a real survey
-            moved.vertices[vertical == z, 2] = z + rng.uniform(-1, 1) * key.margin_m * 0.99
-        walls = compute_nk(trimesh.creation.extrude_polygon(Polygon(moved.vertices[_outline(flat, moved)][:, :2]), 3.05),
-                           geo_anchor=ANCHOR, stored=key.parameters())
-        assert walls.digest == key.digest
-
-
-def _outline(flat, moved):
-    """Indices of the bottom corners in the order of the outline."""
-    corners = [(0, 0), (11.3, 0), (11.3, 4.2), (6.1, 4.2), (6.1, 9.7), (0, 9.7)]
-    low = flat.vertices[:, 2] < 0.01
-    return [int(np.flatnonzero(low & np.all(np.abs(flat.vertices[:, :2] - c) < 1e-6, axis=1))[0]) for c in corners]
+        seen = survey_outline(corners, PositionError(0.05, 0.05, 0.0, 0.0), rng)
+        assert again(flat(seen, 3.0 + rng.normal(0, 0.05), 6.05 + rng.normal(0, 0.05)))
+    assert again(flat(np.roll(corners, 2, axis=0))) and again(flat(corners[::-1]))      # drawn from another corner, or the other way round
+    wider = corners.copy()
+    wider[1:3, 0] += 0.4
+    assert not again(flat(wider)) and not again(flat(corners, 3.0, 6.45)) and not again(flat(corners + [0.4, 0.0]))
 
 
 def test_a09_the_address_covers_everything_or_says_so():
