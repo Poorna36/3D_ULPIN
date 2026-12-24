@@ -1,6 +1,6 @@
-import { tierStatus, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tiersFromReport, unreachableTiers } from '../src/utils/validationTiers.js';
+import { tierStatus, tiersFromReport, unreachableTiers } from '../src/utils/validationTiers.js';
 
 const report = { checks: [
   { id: 'CHK_2D_RING', name: '2D Ring', status: 'PASS', detail: 'ok' },
