@@ -73,7 +73,7 @@ def main():
         for _ in range(20):
             ranker = FindingRanker()
             sample = [decisions[i] for i in rng.permutation(len(decisions))[:n]]
-            if ranker.learn(sample):
+            if ranker.learn(sample, at_least=n):
                 gains.append(ranking(ranker, offices))
         ap, top = (np.mean([g[k] for g in gains], axis=0) for k in (0, 1))
         difference = ap - base[0]

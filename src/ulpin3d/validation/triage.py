@@ -49,10 +49,13 @@ class FindingRanker:
     def learned(self) -> bool:
         return self._model is not None
 
-    def learn(self, decisions: Sequence[Tuple[ExplainObject, bool]]) -> bool:
-        """Learn from (finding, confirmed by an examiner). Returns False when there is too little to learn from."""
+    def learn(self, decisions: Sequence[Tuple[ExplainObject, bool]], at_least: int = MIN_DECISIONS) -> bool:
+        """Learn from (finding, confirmed by an examiner). Returns False when there is too little to learn from.
+
+        Only experiment E9 lowers `at_least`: it measures what too few decisions do.
+        """
         answers = [bool(c) for _, c in decisions]
-        if len(answers) < MIN_DECISIONS or min(answers.count(True), answers.count(False)) < 5:
+        if len(answers) < at_least or min(answers.count(True), answers.count(False)) < 5:
             return False
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import make_pipeline

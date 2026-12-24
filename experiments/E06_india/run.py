@@ -46,7 +46,7 @@ def main():
         m = np.nanmean(got, axis=0)
         rows[f"adapted with {n} local buildings"] = {
             "local_buildings": n, "range_holds_truth": round(m[0], 4), "spread_5_95": [round(v, 4) for v in np.percentile([g[0] for g in got], [5, 95])],
-            "answers": round(m[1], 4), "exact": round(m[2], 4), "right_when_answering": round(m[3], 4)}
+            "answers": round(m[1], 4), "exact": round(m[2], 4), "right_when_answering": round(m[3], 4) if m[1] > 0 else None}      # no answer, nothing to be right about
     for name, r in rows.items():
         print(f"{name:34}", r)
     print(shortcut, "| with implausible entries:", [round(float(v), 3) for v in judge(base, everything)])

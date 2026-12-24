@@ -7,7 +7,8 @@ from ulpin3d.identity.grammar import (
     verify_check_symbol,
     format_rid,
     parse_rid,
-    ISO7064_CHARSET
+    ISO7064_CHARSET,
+    is_public_id
 )
 
 
@@ -56,3 +57,16 @@ def test_invalid_classes_rejected():
 def test_invalid_length_rejected():
     with pytest.raises(ValueError):
         format_rid("SHORT", "B0001", "U", "00001")  # ULPIN14 must be 14 chars
+
+
+def test_example_ids_in_the_documents_are_valid():
+    """The specification once showed an ID with a wrong check character."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[2]
+    pattern = re.compile(r"\b[A-Z0-9][A-Z0-9-]{12}[A-Z0-9]-B[0-9A-Z]{4}-[SBLUCPATEI][0-9A-Z]{5}-[0-9A-Z]\b")
+    files = [root / "README.md", *(p for p in (root / "docs").rglob("*.md") if not {"archive", "problem"} & set(p.parts))]
+    found = {rid for p in files for rid in pattern.findall(p.read_text(encoding="utf-8"))}
+    assert found and [rid for rid in found if not verify_check_symbol(rid)] == []
+    public = {i for p in files for i in re.findall(r"\b[A-Z]{2}-[0-9A-Z]{10}-[0-9A-Z]\b", p.read_text(encoding="utf-8"))}
+    assert public and [i for i in public if not is_public_id(i)] == []

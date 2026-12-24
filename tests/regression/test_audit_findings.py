@@ -1,6 +1,6 @@
 """One test per audit finding. Each failed on the code before 24 December 2026.
 
-The numbers A1 to A35 are explained on the `research` branch in research/audit/README.md.
+The numbers A1 to A37 are explained on the `research` branch in research/audit/README.md.
 """
 import json
 import math
@@ -248,10 +248,12 @@ def test_a16_shares_follow_the_example_in_the_karnataka_act():
 
 # ---------------------------------------------------------------- found while fixing the others
 def test_a22_overlaps_are_exact_at_map_coordinates():
-    """The old check worked in 32 bits. Two million metres north of the equator it missed this overlap completely."""
+    """The old check worked in 32 bits. At map coordinates it found nothing, and a rough estimate then answered 5.6 m³. It also
+    called two flats that share a wall an overlap of 5.2 m³."""
     at = np.array([273_000.0, 2_099_000.0, 8.5])
     o = overlap(box(at=at), box(at=at + [9.95, 0, 0]))
     assert o.volume == pytest.approx(1.2, abs=1e-6) and o.thickness == pytest.approx(0.05, abs=1e-6)
+    assert overlap(box(at=at), box(at=at + [10, 0, 0])).volume == pytest.approx(0.0, abs=1e-6)
 
 
 def test_a23_a_missing_area_is_not_a_perfect_area(client):

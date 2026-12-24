@@ -51,18 +51,28 @@ def environment() -> Dict[str, Any]:
 
 
 def plain(v: Any) -> Any:
-    """Numbers and lists as JSON knows them. A value that could not be computed becomes null."""
+    """Numbers and lists as JSON knows them."""
     if isinstance(v, dict):
         return {str(k): plain(x) for k, x in v.items()}
     if isinstance(v, (list, tuple, np.ndarray)):
         return [plain(x) for x in v]
-    if hasattr(v, "item"):
-        v = v.item()
-    return None if isinstance(v, float) and not np.isfinite(v) else v
+    return v.item() if hasattr(v, "item") else v
+
+
+def not_computed(v: Any, where: str = "") -> list[str]:
+    """Places of all values that are not a number. A missing value on purpose is None and is not listed."""
+    if isinstance(v, dict):
+        return [p for k, x in v.items() for p in not_computed(x, f"{where} / {k}")]
+    if isinstance(v, (list, tuple, np.ndarray)):
+        return [p for k, x in enumerate(v) for p in not_computed(x, f"{where} / {k}")]
+    v = v.item() if hasattr(v, "item") else v
+    return [where.removeprefix(" / ")] if isinstance(v, float) and not np.isfinite(v) else []
 
 
 def save(name: str, result: Dict[str, Any], mode: Optional[str] = None) -> Path:
     """Write `results/<name>.json`, or `results/<mode>/<name>.json` for experiments that depend on the compute mode."""
+    if lost := not_computed(result):
+        raise ValueError(f"{name}: {len(lost)} values could not be computed, for example {lost[0]}")
     path = (RESULTS / mode if mode else RESULTS) / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(plain({"experiment": name, **result, "environment": environment()}), indent=1, allow_nan=False) + "\n",
