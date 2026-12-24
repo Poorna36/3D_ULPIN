@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { OBJECT_CLASSES } from '../utils/grammar.js';
+import { OBJECT_CLASSES, formatRID } from '../utils/grammar.js';
 import { searchBuildingsQuery, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
 
@@ -268,8 +268,8 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
         <span>{label}</span>
         <span style={{ color: '#52525b' }}>•</span>
         <span>{building.city}</span>
-        <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#10b981', fontWeight: 500 }}>
-          Verified
+        <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#a1a1aa', fontWeight: 500 }}>
+          {building.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
         </span>
       </div>
 
@@ -512,7 +512,7 @@ function ThreeLayerIdentityCard({ building }) {
         <div style={{ marginTop: '8px', padding: '8px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', fontSize: '11px', lineHeight: 1.5 }}>
           <div className="mono" style={{ color: '#e5e5e5' }}>3D-ULPIN := ULPIN14 - BLD - CLS SEQ - CHK</div>
           <div style={{ color: 'var(--text-secondary)', marginTop: '4px' }}>
-            • <strong>Parent ULPIN:</strong> {building.parent_ulpin || 'IN-KA-BLR-000101'}<br />
+            • <strong>Parent ULPIN:</strong> {building.parent_ulpin} (made up for this demonstration)<br />
             • <strong>Class:</strong> {building.cls || 'B'} (Building Envelope)<br />
             • <strong>Check character:</strong> catches every single wrong character and 99.84% of swapped neighbours.
           </div>
@@ -544,14 +544,18 @@ function ThreeLayerIdentityCard({ building }) {
   );
 }
 
-// TenClassesBreakdownCard — Section 3.5: 10 Canonical Object Classes
+// The ten object classes, with an example ID for each. Only the building itself comes from the record.
 function TenClassesBreakdownCard({ building, onOpenStrata }) {
-  const classes = building.classes_10 || [];
+  const classes = Object.values(OBJECT_CLASSES).map(c => ({
+    cls: c.code,
+    name: c.name,
+    rid: formatRID(building.parent_ulpin || '', 'SETI'.includes(c.code) ? 'B0000' : building.bld_seq, c.code, '00001'),
+  }));
 
   return (
     <div className="card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-        <h3 className="card-head-title" style={{ margin: 0 }}>10 Property Classes (Section 3.5)</h3>
+        <h3 className="card-head-title" style={{ margin: 0 }}>The ten object classes, with example IDs</h3>
         <button className="btn-ghost" style={{ fontSize: '11px', color: '#e5e5e5', padding: '2px 6px' }} onClick={onOpenStrata}>
           Vertical Strata ▾
         </button>
@@ -654,10 +658,10 @@ function FloorUnitList({ building, explodedFloor, onFloorClick, onEnterInterior 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
         <div>
           <div style={{ fontSize: '8px', fontWeight: 800, color: '#e5e5e5', letterSpacing: '0.8px', textTransform: 'uppercase' }}>
-            ISO 19152 LADM LEVEL CADASTRE
+            Class L, prototype IDs
           </div>
           <h3 className="card-head-title" style={{ margin: '2px 0 0 0', fontSize: '13px' }}>
-            Storeys & 3D Floor ULPINs ({fullList.length})
+            Storeys and their 3D IDs ({fullList.length})
           </h3>
         </div>
         {onEnterInterior && (

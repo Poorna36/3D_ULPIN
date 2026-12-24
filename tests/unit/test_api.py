@@ -1,6 +1,5 @@
 """
 Unit Tests for FastAPI 3D ULPIN REST Service Layer
-Conforms to docs/specification/contracts.md § 8.4 and Phase 10A.
 """
 import os
 import tempfile
@@ -161,13 +160,6 @@ def test_api_lineage_and_cover_and_validate(client_with_isolated_db):
     exp_resp_evicted = client.get(f"/explain/{finding_id}")
     assert exp_resp_evicted.status_code == 200
     assert exp_resp_evicted.json()["finding_id"] == finding_id
-
-
-def test_api_console_static_mount(client_with_isolated_db):
-    client = client_with_isolated_db
-    resp = client.get("/console/index.html")
-    assert resp.status_code == 200
-    assert "3D ULPIN Examiner Console" in resp.text
 
 
 def test_api_validate_with_registered_rights(client_with_isolated_db):

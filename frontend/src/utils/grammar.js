@@ -1,9 +1,8 @@
 /**
  * 3D ULPIN Grammar & Three-Layer Identity Architecture
- * Conforms strictly to docs/specification/features.md, docs/specification/contracts.md, and docs/decisions/decisions.md.
  * 
  * Layer 1: REGISTRY ID (RID)     — ULPIN14-BLD-CLSSEQ-CHK
- * Layer 2: NATURAL KEY (NK)      — SHA-256 canonical digest + 3D Morton interior point
+ * Layer 2: NATURAL KEY (NK)      — computed by the registry server from a registered solid
  * Layer 3: SPATIAL ADDRESS (SA)  — 63-bit Morton 3D grid cell cover
  */
 
@@ -11,7 +10,7 @@ export const CHARSET_ALPHANUMERIC = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 export const CROCKFORD_BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // No I, L, O, U
 
 /**
- * 10 Canonical Object Classes defined in docs/specification/features.md Section 3.5
+ * The ten object classes (docs/specification/identifiers.md)
  */
 export const OBJECT_CLASSES = {
   S: { code: 'S', name: 'Surface Parcel Column', geometry: 'Prism', parent: 'ULPIN', minEvidence: 'E1', color: '#919191' },
@@ -28,8 +27,7 @@ export const OBJECT_CLASSES = {
 
 /**
  * ISO 7064 MOD 37,36 Check Symbol Algorithm
- * Catches 100% of single-character substitutions and adjacent transpositions.
- * docs/specification/features.md Section 3.4
+ * Catches every single wrong character and 99.84% of swapped neighbours.
  */
 export function computeCheckSymbol(payload) {
   const cleanPayload = payload.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
@@ -112,7 +110,7 @@ export function parseRID(rid) {
 
 /**
  * Simple 3D Morton (Z-order) bit interleave for 63-bit spatial address
- * Quantises lon, lat, and height. docs/specification/features.md Section 3.6 / 3.7
+ * Quantises lon, lat, and height.
  */
 export function encodeMorton3D(lon, lat, height = 0) {
   // Normalize lon (-180..180), lat (-90..90), height (-200..2000m) to 21-bit integers

@@ -16,12 +16,12 @@ FastAPI TestClient. Validates:
  12. GET /validate/{rid} — multi-tier validation pipeline
  13. GET /explain/{finding_id} — explain object for findings
  14. OpenAPI /docs — Swagger docs served
- 15. /console — GIS inspection console served
- 16. Frontend contract alignment — response shapes match what frontend expects
+ 15. Frontend contract alignment — response shapes match what frontend expects
 """
 
 import pytest
 from fastapi.testclient import TestClient
+import ulpin3d
 from ulpin3d.api.main import app
 
 client = TestClient(app)
@@ -42,7 +42,7 @@ class TestHealthEndpoint:
     def test_health_has_version(self):
         data = client.get("/health").json()
         assert "version" in data
-        assert data["version"] == "1.0.0"
+        assert data["version"] == ulpin3d.__version__
 
     def test_health_lists_endpoints(self):
         data = client.get("/health").json()
@@ -486,17 +486,7 @@ class TestDocs:
 
 
 # =============================================================================
-# 15. /console — Static GIS console
-# =============================================================================
-class TestConsole:
-    def test_console_serves_html(self):
-        r = client.get("/console/")
-        assert r.status_code == 200
-        assert "text/html" in r.headers.get("content-type", "")
-
-
-# =============================================================================
-# 16. END-TO-END WORKFLOWS
+# 15. END-TO-END WORKFLOWS
 # =============================================================================
 class TestEndToEndWorkflows:
     def test_allocate_then_resolve_then_validate(self):

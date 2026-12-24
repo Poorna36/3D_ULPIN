@@ -16,5 +16,4 @@ Write-Host "`n===================================================" -ForegroundCo
 Write-Host "Applications are launching:" -ForegroundColor Green
 Write-Host "  - Frontend:          http://127.0.0.1:5173/" -ForegroundColor White
 Write-Host "  - Backend API Docs:  http://127.0.0.1:8000/docs" -ForegroundColor White
-Write-Host "  - Examiner Console:  http://127.0.0.1:8000/console/" -ForegroundColor White
 Write-Host "===================================================" -ForegroundColor Cyan

@@ -1,99 +1,101 @@
 import { useState } from 'react';
+import { formatRID } from '../utils/grammar.js';
 
 export default function VerticalStrataExplorer({ building, onClose, onHighlightClass }) {
   const [selectedClass, setSelectedClass] = useState(null);
 
   if (!building) return null;
 
+  const id = (cls, building_seq = building.bld_seq) => formatRID(building.parent_ulpin || '', building_seq, cls, '00001');
+  // Legal basis: data/reference/statutes.yaml. "Assumed" means that we found no law for it.
   const strataLayers = [
     {
       cls: 'A',
-      name: 'Airspace Development Lot (Air-Rights)',
+      name: 'Airspace above the building',
       z_min: building.height,
       z_max: building.height + 25,
       color: '#a6a6a6',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-A00001-8`,
+      rid: id('A'),
       legalBasis: 'Assumed. Height limits restrict building; they do not create ownership of air.',
       desc: 'Space above the roof.'
     },
     {
       cls: 'U',
-      name: 'Residential & Commercial Units (Carpet Area)',
+      name: 'Units: flats, shops, offices',
       z_min: 14,
       z_max: building.height,
       color: '#bdbdbd',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-U00101-5`,
-      legalBasis: 'Apartment Ownership Acts + RERA Carpet Area definition',
-      desc: 'Exclusive freehold strata units with individual legal boundaries.'
+      rid: id('U'),
+      legalBasis: 'Apartment Acts of the states.',
+      desc: 'Each unit is a solid of its own.'
     },
     {
       cls: 'C',
-      name: 'Common Areas & Fire Exit Corridors',
+      name: 'Common areas',
       z_min: 0,
       z_max: building.height,
       color: '#b0b0b0',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-C00001-9`,
-      legalBasis: 'RERA 2016 Common Facilities & Undivided Share (UDS)',
-      desc: 'Stairwells, elevator cores, refuge floors, and entrance lobbies.'
+      rid: id('C'),
+      legalBasis: 'Apartment Acts of the states: an undivided share for each unit.',
+      desc: 'Stairs, lifts, corridors and lobbies.'
     },
     {
       cls: 'E',
-      name: 'Elevated Corridor / Viaduct Right-of-Way',
+      name: 'Elevated corridor',
       z_min: 12,
       z_max: 18,
       color: '#949494',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-E00001-3`,
-      legalBasis: 'Transit Authority Elevated Right-of-Way Grant',
-      desc: 'Overpassing metro/transit viaduct passing adjacent to parcel column.'
+      rid: id('E', 'B0000'),
+      legalBasis: 'Metro Railways (Construction of Works) Act 1978: right of user. A separate 3D title is assumed.',
+      desc: 'A viaduct crossing the parcel.'
     },
     {
       cls: 'B',
-      name: 'Sanctioned Building Envelope',
+      name: 'Building envelope',
       z_min: 0,
       z_max: building.height,
       color: '#e5e5e5',
-      rid: building.canonical_rid || `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-B00001-7`,
-      legalBasis: 'Municipal Sanctioned Plan (AutoDCR / BBMP)',
-      desc: 'Total sanctioned geometric envelope enclosing all interior levels.'
+      rid: building.canonical_rid || id('B'),
+      legalBasis: 'Building plan. Not verified by us.',
+      desc: 'Everything between the lowest floor and the roof.'
     },
     {
       cls: 'S',
-      name: 'Surface Cadastral Parcel Column',
+      name: 'Column of the land parcel',
       z_min: -15,
       z_max: 0,
       color: '#919191',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-S00001-4`,
-      legalBasis: 'State Revenue Department Cadastral Parcel Survey',
-      desc: 'Ground parcel polygon extruded between subterranean limit and ground level.'
+      rid: id('S', 'B0000'),
+      legalBasis: 'Land record of the state. Not verified by us.',
+      desc: 'The outline of the parcel, continued downwards.'
     },
     {
       cls: 'P',
-      name: 'Multi-Tier Automated Basement Parking Vaults',
+      name: 'Basement parking',
       z_min: -10,
       z_max: 0,
       color: '#717171',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0001-P00001-1`,
-      legalBasis: 'Allotted Accessory Spaces under Apartment Deed',
-      desc: 'Subsurface vehicular parking bays, mechanical ventilation, and DG sets.'
+      rid: id('P'),
+      legalBasis: 'Limited common area under the apartment Acts. Not verified by us.',
+      desc: 'Parking bays and machine rooms.'
     },
     {
       cls: 'I',
-      name: 'Municipal Utility Conduit & Storm Drain',
+      name: 'Pipes, cables and drains',
       z_min: -3.5,
       z_max: -1.0,
       color: '#b0b0b0',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-I00001-0`,
-      status: building.city === 'bengaluru' ? 'DISPUTED' : 'VERIFIED',
-      legalBasis: 'Indian Easements Act 1882 / Municipal Drain Easement',
-      desc: 'Subsurface storm water conduit (Raja Kaluve) and municipal utilities.'
+      rid: id('I', 'B0000'),
+      legalBasis: 'Right to place lines (Telegraph Act 1885, repeal passed). Not verified by us.',
+      desc: 'Lines below the parcel.'
     },
     {
       cls: 'T',
-      name: 'Deep Underground Metro Tunnel Corridor',
+      name: 'Metro tunnel',
       z_min: -28,
       z_max: -16,
       color: '#ef4444',
-      rid: `${building.parent_ulpin || 'IN-KA-BLR-000101'}-B0000-T00001-5`,
+      rid: id('T', 'B0000'),
       legalBasis: 'Metro Railways (Construction of Works) Act 1978: right of user. A separate 3D title is assumed.',
       desc: 'A tunnel below the parcel.'
     }

@@ -4,11 +4,11 @@ import { useMemo } from 'react';
 const LAYER_DEFS = [
   { id: 'google3d',    label: 'Photorealistic 3D Mesh',  tag: 'Google', desc: 'Global photogrammetric 3D tiles' },
   { id: 'tileset3d',   label: '3D Buildings',            tag: 'LoD2',   desc: 'OpenStreetMap and municipal LoD2 geometry' },
-  { id: 'parcels',     label: 'Cadastral Parcels',       tag: 'DoLR',   desc: 'NAKSHA plots (Class S) and tolerance anchors' },
-  { id: 'buildings',   label: 'Building Envelopes',      tag: 'LiDAR',  desc: 'Airborne LiDAR envelopes (Class B) with ULPIN tags' },
-  { id: 'volumes',     label: 'Storey Slabs',            tag: 'Strata', desc: 'Volumetric storey plates (Class L)' },
-  { id: 'interior',    label: 'BIM Interiors',           tag: 'IFC',    desc: 'Units, corridors and stairwells (Class U and C)' },
-  { id: 'underground', label: 'Underground & Utilities', tag: 'GPR',    desc: 'Metro tunnels and utility networks (Class T and I)' },
+  { id: 'parcels',     label: 'Cadastral Parcels',       tag: 'Demo',   desc: 'Example plots drawn by hand (class S)' },
+  { id: 'buildings',   label: 'Building Envelopes',      tag: 'Demo',   desc: 'Unverified heights, with prototype IDs (class B)' },
+  { id: 'volumes',     label: 'Storey Slabs',            tag: 'Demo',   desc: 'Storeys, equally divided (class L)' },
+  { id: 'interior',    label: 'Interiors',               tag: 'Demo',   desc: 'Example units, corridors and stairs (class U and C)' },
+  { id: 'underground', label: 'Underground & Utilities', tag: 'Demo',   desc: 'Example tunnels and utility lines (class T and I)' },
   { id: 'surveys',     label: 'Drone Surveys',           tag: 'UAV',    desc: 'Your orthophotos and 3D meshes' },
   { id: 'shadows',     label: 'Sun & Shadow',            tag: 'Solar',  desc: 'Solar path and shadow casting' },
 ];

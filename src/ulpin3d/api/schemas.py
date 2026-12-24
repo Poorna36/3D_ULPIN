@@ -1,4 +1,4 @@
-"""Request and answer formats of the API (docs/specification/contracts.md)."""
+"""Request and answer formats of the API (docs/specification/api.md)."""
 from typing import List, Optional, Dict, Any, Literal, Union
 from pydantic import BaseModel, Field, model_validator
 

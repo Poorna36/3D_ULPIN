@@ -19,8 +19,6 @@ const singaporeBuildings = [
     "prototype_3d_id": "3D-SGP-MBF-b2c9d4e1f803",
     "data_label": "UNVERIFIED",
     "bim_enabled": true,
-    "bim_standard": "IFC4 (CORENET X / SLA 3D Strata Cadastre)",
-    "sla_survey_plan": "CP/SLA/2024-MBFC3",
     "provenance": {
       "source_dataset": "Compiled by the project team; original source not recorded",
       "crs": "EPSG:4326",
@@ -37,15 +35,11 @@ const singaporeBuildings = [
         "status": "NOT_ASSESSED",
         "strata_units": [
           {
-            "unit_id": "MK01-U0001R",
+            "unit_id": "Example 00-R",
             "name": "Ground Banking Atrium & Retail Wing",
-            "ifc_space": "IfcSpace:RetailBanking:00",
             "gross_area_sqm": 480,
             "net_internal_area_sqm": 442,
-            "share_value": "32/1000",
             "ceiling_height": 5.3,
-            "tenure": "99-year Leasehold",
-            "boundary_type": "Physical Structural Curtain & Common Property",
             "rooms": [
               {
                 "name": "Main Banking Hall",
@@ -73,15 +67,11 @@ const singaporeBuildings = [
         "status": "NOT_ASSESSED",
         "strata_units": [
           {
-            "unit_id": "MK01-U0101A",
-            "name": "Strata Suite 01-A (Corner Wealth Advisory)",
-            "ifc_space": "IfcSpace:CommercialUnit:01-A",
+            "unit_id": "Example 01-A",
+            "name": "Suite 01-A (Corner Wealth Advisory)",
             "gross_area_sqm": 168.4,
             "net_internal_area_sqm": 154.2,
-            "share_value": "14/1000",
             "ceiling_height": 3.8,
-            "tenure": "99-year Leasehold",
-            "boundary_type": "Physical 200mm RC Wall + Glass Curtain",
             "rooms": [
               {
                 "name": "Private Advisory Suite",
@@ -102,15 +92,11 @@ const singaporeBuildings = [
             ]
           },
           {
-            "unit_id": "MK01-U0102B",
-            "name": "Strata Suite 01-B (Trading & Tech Hub)",
-            "ifc_space": "IfcSpace:CommercialUnit:01-B",
+            "unit_id": "Example 01-B",
+            "name": "Suite 01-B (Trading & Tech Hub)",
             "gross_area_sqm": 215,
             "net_internal_area_sqm": 198.6,
-            "share_value": "18/1000",
             "ceiling_height": 3.8,
-            "tenure": "99-year Leasehold",
-            "boundary_type": "Physical Drywall + Structural Column Core",
             "rooms": [
               {
                 "name": "Open Collaborative Floor",
@@ -142,15 +128,11 @@ const singaporeBuildings = [
         "status": "NOT_ASSESSED",
         "strata_units": [
           {
-            "unit_id": "MK01-U2501S",
-            "name": "Common Property Sky Terrace",
-            "ifc_space": "IfcSpace:Amenity:SkyTerrace",
+            "unit_id": "Example 25-S",
+            "name": "Sky Terrace",
             "gross_area_sqm": 320,
             "net_internal_area_sqm": 298,
-            "share_value": "Common Property (MCST 3812)",
             "ceiling_height": 4.5,
-            "tenure": "Common Property",
-            "boundary_type": "Open Air Parcel with LADM Volumetric Boundary",
             "rooms": [
               {
                 "name": "Landscaped Sky Lounge",
@@ -178,15 +160,11 @@ const singaporeBuildings = [
         "status": "NOT_ASSESSED",
         "strata_units": [
           {
-            "unit_id": "MK01-U5001P",
+            "unit_id": "Example 50-P",
             "name": "Apex Executive Penthouse Suite",
-            "ifc_space": "IfcSpace:ExecutivePenthouse:50",
             "gross_area_sqm": 385,
             "net_internal_area_sqm": 362,
-            "share_value": "35/1000",
             "ceiling_height": 4.8,
-            "tenure": "99-year Leasehold",
-            "boundary_type": "Physical 250mm Reinforced Structural Wall",
             "rooms": [
               {
                 "name": "Global Boardroom (360° Marina Panorama)",
@@ -218,15 +196,11 @@ const singaporeBuildings = [
         "status": "NOT_ASSESSED",
         "strata_units": [
           {
-            "unit_id": "MK01-SUB-B101",
-            "name": "Downtown MRT Subterranean Transit Link",
-            "ifc_space": "IfcSpace:SubterraneanInfrastructure:TransitLink",
+            "unit_id": "Example B1-1",
+            "name": "Underground Link",
             "gross_area_sqm": 420,
             "net_internal_area_sqm": 395,
-            "share_value": "Statutory SLA Subterranean Easement",
             "ceiling_height": 4.2,
-            "tenure": "State Land Subterranean Lot",
-            "boundary_type": "Underground Cast-in-place Diaphragm Wall",
             "rooms": [
               {
                 "name": "Subterranean Pedestrian Concourse",

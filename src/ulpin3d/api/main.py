@@ -1,10 +1,11 @@
 """
 3D ULPIN REST API Service
-Exposes the 7 core cadastral REST endpoints conforming strictly to docs/specification/contracts.md § 8.4.
+The requests are described in docs/specification/api.md.
 """
 import os
 import logging
 
+from ulpin3d import __version__
 from ulpin3d.paths import ROOT
 
 # Read .env before any module that looks at the environment at import time
@@ -23,7 +24,6 @@ from typing import Optional, List, Any, Literal
 from fastapi import FastAPI, HTTPException, Query, Path, status
 from fastapi.responses import RedirectResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ulpin3d.api.schemas import (
@@ -157,8 +157,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Tesseract — 3D Cadastral REST API",
-    version="1.0.0",
-    description="Tesseract: Unified 3D Cadastre & Spatial Identity System REST API conforming to docs/specification/contracts.md",
+    version=__version__,
+    description="Proposed 3D identifiers for property units, and checks that say what the evidence can prove. IDs are not official ULPINs.",
     lifespan=lifespan
 )
 
@@ -173,10 +173,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
-
-console_dir = os.path.join(os.path.dirname(__file__), "console")
-if os.path.isdir(console_dir):
-    app.mount("/console", StaticFiles(directory=console_dir, html=True), name="console")
 
 # Legacy & prototype compatibility stores
 try:
@@ -263,12 +259,12 @@ def health_check():
     return {
         "status": "ok",
         "service": "3d-ulpin-backend",
-        "version": "1.0.0",
+        "version": __version__,
         "cadastral_registry": "active",
         "endpoints": [
             "/allocate", "/resolve/{rid}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/observe/{rid}",
-            "/export/{ulpin14}/{building_seq}", "/api/compute", "/console",
+            "/export/{ulpin14}/{building_seq}", "/api/compute",
             "/api/drone/surveys", "/api/drone/process",
             "/api/drone/profiles", "/api/drone/hardware", "/api/drone/jobs"
         ]
