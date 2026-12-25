@@ -10,7 +10,7 @@ We found no open dataset with an approved plan **and** a survey of the same Indi
 |---|---|---|
 | Decision rule (M1), E3 and E4 | Simulated surveys | Errors are drawn from a normal distribution, with one common shift per survey. Real surveys also have gross errors and errors that change from place to place |
 | Natural key (M2), E2 | Real Swiss outlines, simulated surveys | A survey that finds another number of corners changes the key |
-| Rooms to flats (M3), E7 | Real Swiss homes at unseen sites | Indian plans may differ in wall thickness, shafts, corridors and in how much they show |
+| Rooms to flats (M3), E7 | Real Swiss homes at unseen sites; invented tower storeys | Indian plans may differ in wall thickness, shafts, corridors and in how much they show. On the invented storeys 97.8% of the flats are recovered |
 | Floor count (M4), E5 and E6 | New York; a small volunteer sample from Mumbai and Bengaluru | The promised 95% fell to 84.2% in India. The Indian entries themselves are unchecked. In New York it holds on average, but only in 89.7% for 6 to 10 floors |
 | Buildings from photos, E8 | 16 Dutch squares, aerial photos at 20 cm per pixel | Indian roofs, dense settlements and drone photos |
 | Ranking of findings, E9 | Simulated decisions | Whether real examiners would agree with it |
@@ -23,6 +23,8 @@ No land office, surveyor or lawyer has tried the system yet.
 
 * **A careful rule leaves many cases open.** With a survey error of 5 cm, a correct building of 12 storeys is not confirmed as a whole in any of our simulations. It is not accused
   either; it stays UNVERIFIABLE. Confirming it takes a better survey.
+* **The rule is as honest as the stated error.** If a survey is really twice as inexact as it says, a building on the limit is accused in 20.5% of surveys instead of 5% (E4).
+  Surveys need independent check points, not the error that the software prints.
 * **PASS means "no violation proven or likely within these rules".** Rules nobody wrote are not checked: fire safety, structure, light, floor area ratio.
 * **The planted defects are of kinds we had written checks for.** Finding all of them says nothing about other kinds.
 * **Limits are our own**, except for one. An authority has to set them.

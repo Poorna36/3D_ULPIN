@@ -77,6 +77,9 @@ def e04():
         (v["survey"], f"{float(k):g} m", f"{v['smallest_provable_m']:g} m", v["storeys_of_3_m"], pct(v["found_in_simulation"]), pct(v["false_alarms_at_the_limit"]))
         for k, v in d["smallest_provable"].items()]) + ("\n\nThe stated probabilities are right: in every tenth from 0 to 100% they differ from the true share by at most "
                                                         + pct(max(abs(b["claimed"] - b["true_share"]) for c in d["calibration"].values() for b in c)) + ".\n\n"
+                                                        "**The rule trusts the stated error.** If a survey is worse than it says, false alarms rise: "
+                                                        + ", ".join(f"{pct(v['false_alarms_at_the_limit'])} when the real error is {k} times the stated one"
+                                                                    for k, v in d["error_understated_by_factor"].items() if k != "1") + ".\n\n"
                                                         "![Claimed probability against how often it was true](figures/calibration.svg)")
 
 
@@ -101,12 +104,21 @@ def e06():
 
 def e07():
     d = result("E07_units")
-    order = ["every neighbour", "H3 before this work", "doors and openings", "thin walls and doors", "trees", "trees + optimiser", "network", "M3: network + optimiser"]
+    order = ["every neighbour", "H3 before this work", "doors and openings", "thin walls and doors", "trees + optimiser", "network, Swiss plans only + optimiser",
+             "network + optimiser", "both models",
+             "M3: both models + optimiser"]
     rows = [(f"**{m}**" if m.startswith("M3") else m, *(f"{pct(v[m]['flats_recovered'])} ({span(v[m]['ci95'], 0)})" for v in d["results"].values())) for m in order]
-    gain = {plan: v[2] for plan, v in d["differences"].items()}
+    gain = {plan: next(x for x in v if x["against"] == "both models") for plan, v in d["differences"].items()}
+    x = d["invented_storeys"]
+    drawn = [(f"**{m}**" if m.startswith("M3") else m, *(pct(v[m]["flats_recovered"]) for v in x["results"].values()))
+             for m in order[2:]]
     return (f"{d['flats']:,} real flats on {d['storeys']:,} storeys at {d['sites']} Swiss sites the models had not seen. A flat counts only when exactly its rooms are found; one on two storeys counts once on each. "
             "In brackets: 95% interval.\n\n" + table(["Method", *(f"Plan shows {p}" for p in d["results"])], rows) + "\n\n![Flats recovered exactly](figures/flats.svg)\n\n"
             "The optimiser adds " + ", ".join(f"{100 * g['gain']:.1f} points ({p})" for p, g in gain.items()) + ".\n\n"
+            f"### On plans drawn in another way\n\n**Data label: {x['label']}.** {x['flats']:,} flats on {x['storeys']} invented storeys of residential towers with a landing, stairs and two "
+            "or four flats (`experiments/E07_units/drawn.py`). They were never used for training, and they were drawn after all choices had been made. They show whether the method survives another drawing style, "
+            "not how well it works in India. The network that saw the Swiss plans only as they are fails on many of them; trained on varied versions of the same plans, with "
+            "other walls, sizes and labels, it does not.\n\n" + table(["Method", *(f"Plan shows {p}" for p in x["results"])], drawn) + "\n\n"
             "**Not measured:** Indian plans. No open set of Indian floor plans with known flats was found.")
 
 

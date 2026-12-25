@@ -37,7 +37,7 @@ The compute mode (Normal or High-end) can only influence stage 4.
 | 3 Expected model | DXF, IFC and JSON plans become solids. Nothing is filled in | `evidence/plan_parser.py`, `ifc_reader.py`, `plan_to_levels.py` | Missing units or shapes: the file is refused |
 | 4 Observed model | Drone photos become surfaces, surfaces become buildings; point clouds become floor levels | `reconstruction/` | What the photo model does not recognise is marked as disputed |
 | 5 Align | Planned and observed levels are matched; a common offset is estimated once | `validation/t3_reconciliation.py` | An offset of more than half a storey cannot be told from a missing floor |
-| 6 Units | The plan's own flats, or a proposal with a measured confidence | `delineation/` | Proposals need an examiner |
+| 6 Units | The plan's own flats, or a proposal with a measured confidence | `delineation/` | A proposal of a model is refused until a person approves it by name |
 | 7 Identity | Permanent ID, natural key, grid address, continuity test | `identity/` | Open shapes, duplicates and unclear continuity are refused |
 | 8 Checks | T0 to T4 on every object | `validation/` | Anything but PASS goes to stage 9 |
 | 9 Examiner | Accept, reject or override with a reason; logged | `api/main.py`, site | An override needs a justification |

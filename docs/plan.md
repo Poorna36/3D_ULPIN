@@ -19,7 +19,7 @@ what is nice to have.
 | 3 Expected model | DXF, IFC, JSON | Planned solids | Rule; refuses incomplete plans | Built. No reader for scanned paper plans |
 | 4 Observed model | Drone photos, point clouds | Buildings, storey levels, floor count range (M4) | Model proposes | Built. High-end mode not yet run |
 | 5 Align | Both models | One common offset | Rule | Built |
-| 6 Units | Rooms | Flats with a confidence | Model proposes, plan wins | Built. Never tested on Indian plans |
+| 6 Units | Rooms | Flats with a confidence | Model proposes, plan wins, a person approves | Built; try it on the site under *OpenAPI*, *Find flats*. Never tested on Indian plans |
 | 7 Identity | Solids | ID, natural key, address, public ID | Rule; unclear cases stop | Built |
 | 8 Checks | Plan, survey, rights | PASS, FAIL or UNVERIFIABLE, and the smallest provable violation | Rule | Built. Limits are our own |
 | 9 Examiner | Everything that is not a pass | Accept, reject or override, with a reason | **Person** | Built. No accounts |
@@ -30,7 +30,7 @@ what is nice to have.
 
 | Task | Choice | Because |
 |---|---|---|
-| Rooms to flats | Small graph network and an optimiser | 94.0% of flats against 54.3% for the best simple rule (E7) |
+| Rooms to flats | Small graph network and an optimiser | 93.0% of flats against 54.3% for the best simple rule (E7) |
 | Buildings in photos | Published network together with heights | Overlap 0.788 against 0.549 for heights alone (E8) |
 | Floor count from outside | Boosted trees with a promised coverage | A single number was wrong for one building in five (E5) |
 | Order of findings for the examiner | Logistic regression, after 200 decisions | Helps a little in simulation, hurts with fewer (E9) |

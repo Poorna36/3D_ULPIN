@@ -11,7 +11,6 @@ import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyBboxPatch  # noqa: E402
 from matplotlib.ticker import PercentFormatter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,38 +95,40 @@ def natural_key():
 
 
 def flats():
-    r = result("E07_units")["results"]
+    d = result("E07_units")
     plans = {"labels and doors": "Labels and doors", "doors only": "Doors only", "labels only": "Labels only", "shapes only": "Room shapes only"}
     simple = ("every neighbour", "doors and openings", "thin walls and doors")
-    fig, ax = plt.subplots(figsize=(5.0, 2.6))
-    height, step = 0.2, 0.235
-    for k, plan in enumerate(plans):
-        best = max(simple, key=lambda m: r[plan][m]["flats_recovered"])
-        for j, (row, colour) in enumerate(((r[plan]["M3: network + optimiser"], BLUE), (r[plan]["trees + optimiser"], AQUA), (r[plan][best], GREY))):
-            y, v, (low, high) = k + (j - 1) * step, row["flats_recovered"], row["ci95"]
-            # The bar starts left of the axis, where it is cut off: round at the value, square at zero.
-            ax.add_patch(FancyBboxPatch((-0.05, y - height / 2), v + 0.05, height, boxstyle="round,pad=0,rounding_size=0.008", fc=colour, ec="none",
-                                        mutation_aspect=8, zorder=3))
-            ax.plot([low, high], [y, y], color=INK, lw=0.9, zorder=5)
-            ax.text(high + 0.012, y, f"{v:.0%}", va="center", fontsize=7.5, fontweight="bold" if j == 0 else "normal", color=INK if j == 0 else SOFT)
-    ax.set_yticks(range(4), plans.values(), color=INK)
-    ax.set_ylim(3.5, -0.5)
-    ax.set_xlim(0, 1.06)
-    ax.set_xticks([0, 0.25, 0.5, 0.75, 1])
-    ax.xaxis.set_major_formatter(PercentFormatter(1.0))
-    ax.grid(axis="y", visible=False)
-    ax.spines["left"].set_visible(False)
-    ax.set_xlabel("Flats recovered exactly (line: 95% interval)")
-    marks = [plt.Rectangle((0, 0), 1, 1, fc=c) for c in (BLUE, AQUA, GREY)]
-    ax.legend(marks, ["This work (M3)", "Boosted trees + optimiser", "Best simple rule"], loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=3,
-              frameon=False, handlelength=0.9, handleheight=0.9, columnspacing=1.2, fontsize=7.5)
+    series = (("best simple rule", GREY, "Best simple rule"), ("trees + optimiser", ORANGE, "Trees + optimiser"),
+              ("network, Swiss plans only + optimiser", AQUA, "Network, trained on Swiss plans only"),
+              ("M3: both models + optimiser", BLUE, "This work (M3)"))
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 1.95), sharey=True, gridspec_kw={"wspace": 0.08})
+    for ax, table, title in ((axes[0], d["results"], "Real homes at unseen Swiss sites"), (axes[1], d["invented_storeys"]["results"], "Invented tower storeys")):
+        for k, plan in enumerate(plans):
+            values = {m: v["flats_recovered"] for m, v in table[plan].items()}
+            values["best simple rule"] = max(values[m] for m in simple)
+            ax.plot([min(values[m] for m, *_ in series), max(values[m] for m, *_ in series)], [k, k], color=GRID, lw=3, solid_capstyle="round", zorder=1)
+            for method, colour, _ in series:
+                ours = method.startswith("M3")
+                ax.plot(values[method], k, "o", ms=8 if ours else 6.5, mfc=colour, mec="white", mew=1.2, zorder=4 + ours)
+            ax.annotate(f"{values[series[-1][0]]:.0%}", (values[series[-1][0]], k), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=7.5, fontweight="bold", color=INK)
+        ax.set_yticks(range(4), plans.values(), color=INK)
+        ax.set_ylim(3.5, -0.75)
+        ax.set_xlim(-0.03, 1.03)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1])
+        ax.xaxis.set_major_formatter(PercentFormatter(1.0))
+        ax.grid(axis="y", visible=False)
+        ax.spines["left"].set_visible(False)
+        ax.set_title(title, loc="left", fontsize=8.5, fontweight="bold", pad=6)
+        ax.set_xlabel("Flats recovered exactly")
+    marks = [plt.Line2D([], [], marker="o", ls="", ms=6.5, mfc=c, mec="white") for _, c, _ in series]
+    fig.legend(marks, [t for *_, t in series], loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False, handletextpad=0.2, columnspacing=1.4, fontsize=7.5)
     save(fig, "flats")
 
 
 def calibration():
     fig, axes = plt.subplots(1, 2, figsize=(3.3, 1.75), sharey=True, gridspec_kw={"wspace": 0.22})
     rule = result("E04_provable")["calibration"]["one-sided"]
-    model = result("E07_units")["confidence"]["M3: network + optimiser"]["bins"]
+    model = result("E07_units")["confidence"]["M3: both models + optimiser"]["bins"]
     for ax, x, y, title, label in ((axes[0], [b["claimed"] for b in rule], [b["true_share"] for b in rule], "The rule is met", "Claimed probability"),
                                    (axes[1], [b["claimed"] for b in model], [b["right"] for b in model], "The flat is right", "Claimed confidence")):
         ax.plot([0, 1], [0, 1], color=SOFT, lw=1.2, ls=(0, (5, 3)), zorder=2)

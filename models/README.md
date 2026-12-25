@@ -3,20 +3,22 @@
 Small models are stored here as ONNX files. Large ones are downloaded by `ulpin3d-models` and checked against a hash.
 Every model only makes a proposal. Rules decide, and an examiner signs.
 
-## units/network.onnx: which rooms form a flat (M3)
+## units: which rooms form a flat (M3)
+
+Two models answer together: `network.onnx` and the pair `trees_same_flat.onnx`, `trees_common_area.onnx`.
 
 | | |
 |---|---|
 | Task | For two neighbouring rooms, the probability that they belong to one flat; for each room, the probability that it is a common area |
-| Type | Graph neural network, 5 message-passing layers, width 96, 2.4 MB. Runs on any processor in about 10 ms per storey |
+| Type | Graph neural network, 5 message-passing layers, width 96, 2.4 MB; and boosted trees, 1.8 MB. `blend.json` holds the share of the network. Both run on any processor, about 20 ms per storey together with the optimiser |
 | Input | Room outlines. Room labels and doors help but are optional |
 | Training data | [Swiss Dwellings v3.0.0](https://doi.org/10.5281/zenodo.7788422), CC BY 4.0: 9,248 storeys. Validation and test homes come from other sites |
-| Training | `experiments/E07_units/train_network.py`, seed 0, 30 minutes on a laptop processor |
-| Test | 10,066 flats on 2,872 storeys at 300 unseen sites. Flats recovered exactly: 94.0% with labels and doors, 82.3% with labels only, 91.7% with doors only, 76.1% with shapes only (`results/E07_units.json`) |
+| Training | `experiments/E07_units/`: `train_trees.py`, `train_network.py` (seed 0, 20 minutes on a laptop processor), `choose_share.py`, `fit_confidence.py`, in this order. Labels and doors are hidden at random; for the network, walls, sizes and labels are varied too |
+| Test | 10,066 flats on 2,872 storeys at 300 unseen sites. Flats recovered exactly: 93.0% with labels and doors, 84.8% with labels only, 89.1% with doors only, 77.0% with shapes only (`results/E07_units.json`) |
+| Second test | 400 invented tower storeys with 1,186 flats, drawn in another style: 97.8% with labels and doors |
 | Limits | Trained on Swiss homes only; **never measured on Indian plans**. Plans without wall thickness get no confidence value. Weakest where one flat fills the whole storey |
 
-`units/trees_*.onnx` are boosted trees, kept only as the baseline of the same experiment. `units/confidence.json` turns
-scores into the measured share of proposals that were exactly right.
+`network_plain.onnx` is a baseline of the experiment: the same network, trained without varied plans. `confidence.json` turns scores into the measured share of proposals that were exactly right.
 
 ## floors/floors.onnx: how many floors (M4)
 

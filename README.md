@@ -17,7 +17,7 @@ PASS, FAIL or UNVERIFIABLE, and says how large a violation would have to be befo
 |---|---|---|
 | How often is a building accused that just keeps the limit? | At most 6.0% of surveys, against up to 100% with fixed limits | Simulated surveys (E3) |
 | Does the key of a flat survive a new survey with 5 cm error? | 86.5%. Rounded coordinates: 0.04% | 2,700 real flat outlines, simulated surveys (E2) |
-| Can flats be found from the rooms of a plan? | 94.0% exactly right. Best simple rule: 54.3% | 10,066 real Swiss flats (E7) |
+| Can flats be found from the rooms of a plan? | 93.0% exactly right. Best simple rule: 54.3% | 10,066 real Swiss flats (E7) |
 | Can floors be counted from outside? | New York: the range holds the truth in 95.8% of cases. **India: only 84.2%** | 117,143 and 374 buildings (E5, E6) |
 
 **Nothing was measured on an Indian building with known truth**, because we found no open data for it. All results: [results.md](docs/evaluation/results.md).

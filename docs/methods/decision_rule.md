@@ -53,6 +53,9 @@ So the answer is not "cannot tell" but "this survey could only prove 15 cm; one 
 the same survey, does not shrink with more points, and is never forgotten between two surveys. A wall that two flats of one survey share is one wall: it
 cannot overlap itself.
 
+The rule trusts these numbers. When the real error is twice the stated one, false alarms rise from 5% to 20.5% (E4), so the stated error has to come from check points and
+not from the software alone.
+
 ## Many checks at once
 
 A building has many storeys, walls and neighbours. If each were tested at 5%, a correct building would often be accused somewhere. The 5% are therefore

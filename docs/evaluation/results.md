@@ -60,6 +60,8 @@ All nine kinds of defect planted in an exact building model were found every tim
 
 The stated probabilities are right: in every tenth from 0 to 100% they differ from the true share by at most 1.9%.
 
+**The rule trusts the stated error.** If a survey is worse than it says, false alarms rise: 9.6% when the real error is 1.25 times the stated one, 13.7% when the real error is 1.5 times the stated one, 20.5% when the real error is 2 times the stated one, 29.0% when the real error is 3 times the stated one.
+
 ![Claimed probability against how often it was true](figures/calibration.svg)
 
 ## E5. Floor count from outside, New York (M4)
@@ -99,14 +101,29 @@ The promise from New York **does not hold in India**. Local buildings restore it
 | H3 before this work | 0.8% (0 to 1) | 0.8% (0 to 1) | 0.9% (0 to 1) | 0.9% (0 to 1) |
 | doors and openings | 54.3% (48 to 61) | 0.8% (0 to 1) | 8.4% (5 to 12) | 0.9% (0 to 1) |
 | thin walls and doors | 52.9% (46 to 59) | 14.1% (11 to 18) | 8.3% (5 to 12) | 10.2% (7 to 14) |
-| trees | 45.7% (41 to 51) | 31.9% (27 to 37) | 29.6% (26 to 34) | 13.2% (10 to 16) |
-| trees + optimiser | 80.0% (77 to 84) | 63.9% (60 to 68) | 71.1% (68 to 74) | 39.8% (36 to 44) |
-| network | 82.9% (80 to 86) | 64.3% (60 to 69) | 82.0% (79 to 85) | 58.4% (54 to 62) |
-| **M3: network + optimiser** | 94.0% (92 to 96) | 82.3% (79 to 85) | 91.7% (89 to 94) | 76.1% (73 to 80) |
+| trees + optimiser | 79.0% (76 to 83) | 64.5% (60 to 69) | 62.4% (59 to 66) | 40.2% (36 to 45) |
+| network, Swiss plans only + optimiser | 92.6% (91 to 94) | 85.5% (83 to 88) | 86.6% (84 to 89) | 77.5% (74 to 81) |
+| network + optimiser | 92.7% (91 to 94) | 84.2% (81 to 87) | 88.6% (86 to 91) | 76.6% (74 to 80) |
+| both models | 81.2% (78 to 84) | 73.0% (69 to 77) | 76.7% (73 to 80) | 66.5% (63 to 70) |
+| **M3: both models + optimiser** | 93.0% (91 to 95) | 84.8% (82 to 87) | 89.1% (87 to 91) | 77.0% (74 to 80) |
 
 ![Flats recovered exactly](figures/flats.svg)
 
-The optimiser adds 11.1 points (labels and doors), 18.0 points (labels only), 9.7 points (doors only), 17.6 points (shapes only).
+The optimiser adds 11.8 points (labels and doors), 11.7 points (labels only), 12.4 points (doors only), 10.5 points (shapes only).
+
+### On plans drawn in another way
+
+**Data label: SYNTHETIC.** 1,186 flats on 400 invented storeys of residential towers with a landing, stairs and two or four flats (`experiments/E07_units/drawn.py`). They were never used for training or for choosing a setting. They show whether the method survives another drawing style, not how well it works in India. The network that saw the Swiss plans only as they are fails on many of them; trained on varied versions of the same plans, with other walls, sizes and labels, it does not.
+
+| Method | Plan shows labels and doors | Plan shows labels only | Plan shows doors only | Plan shows shapes only |
+|---|---|---|---|---|
+| doors and openings | 0% | 0% | 0% | 0% |
+| thin walls and doors | 0% | 39.5% | 0% | 39.5% |
+| trees + optimiser | 91.2% | 85.3% | 84.5% | 76.7% |
+| network, Swiss plans only + optimiser | 73.7% | 73.5% | 46.9% | 43.0% |
+| network + optimiser | 97.1% | 94.3% | 86.5% | 83.0% |
+| both models | 88.7% | 87.5% | 78.6% | 75.5% |
+| **M3: both models + optimiser** | 97.8% | 95.8% | 91.2% | 86.5% |
 
 **Not measured:** Indian plans. No open set of Indian floor plans with known flats was found.
 

@@ -105,6 +105,8 @@ results:
   provableFound: {from: [E04_provable, smallest_provable, "0.05", found_in_simulation], as: percent 1}
   provableAlarms: {from: [E04_provable, smallest_provable, "0.05", false_alarms_at_the_limit], as: percent 1}
 
+  understatedTwice: {from: [E04_provable, error_understated_by_factor, "2", false_alarms_at_the_limit], as: percent 1, in: [rule, limits]}
+
   # E5, floors in New York
   floorTrain: {from: [E05_floors, buildings, train], as: count, in: [models]}
   floorCalibration: {from: [E05_floors, buildings, calibration], as: count, in: [models]}
@@ -140,14 +142,14 @@ results:
   networkSize: {from: [models/units/network_training.json, parameters], as: count}
   wallInside: {from: [E07_units, wall_thickness_m, inside a flat], as: cm, in: [flats]}
   wallBetween: {from: [E07_units, wall_thickness_m, between flats], as: cm, in: [flats]}
-  flatsBoth: {from: [E07_units, results, labels and doors, "M3: network + optimiser", flats_recovered], as: percent 1, in: [readme, models, flats, decisions, plan]}
-  flatsLabels: {from: [E07_units, results, labels only, "M3: network + optimiser", flats_recovered], as: percent 1, in: [models]}
-  flatsDoors: {from: [E07_units, results, doors only, "M3: network + optimiser", flats_recovered], as: percent 1, in: [models]}
-  flatsShapes: {from: [E07_units, results, shapes only, "M3: network + optimiser", flats_recovered], as: percent 1, in: [models, flats]}
-  networkBoth: {from: [E07_units, results, labels and doors, network, flats_recovered], as: percent 1}
-  networkLabels: {from: [E07_units, results, labels only, network, flats_recovered], as: percent 1}
-  networkDoors: {from: [E07_units, results, doors only, network, flats_recovered], as: percent 1}
-  networkShapes: {from: [E07_units, results, shapes only, network, flats_recovered], as: percent 1}
+  flatsBoth: {from: [E07_units, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [readme, models, flats, decisions, plan]}
+  flatsLabels: {from: [E07_units, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
+  flatsDoors: {from: [E07_units, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
+  flatsShapes: {from: [E07_units, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models, flats]}
+  networkBoth: {from: [E07_units, results, labels and doors, network + optimiser, flats_recovered], as: percent 1}
+  networkLabels: {from: [E07_units, results, labels only, network + optimiser, flats_recovered], as: percent 1}
+  networkDoors: {from: [E07_units, results, doors only, network + optimiser, flats_recovered], as: percent 1}
+  networkShapes: {from: [E07_units, results, shapes only, network + optimiser, flats_recovered], as: percent 1}
   treesBoth: {from: [E07_units, results, labels and doors, trees + optimiser, flats_recovered], as: percent 1}
   treesLabels: {from: [E07_units, results, labels only, trees + optimiser, flats_recovered], as: percent 1}
   treesDoors: {from: [E07_units, results, doors only, trees + optimiser, flats_recovered], as: percent 1}
@@ -160,8 +162,43 @@ results:
   simpleLabels: {from: [E07_units, results, labels only, thin walls and doors, flats_recovered], as: percent 1}
   simpleDoors: {from: [E07_units, results, doors only, doors and openings, flats_recovered], as: percent 1}
   simpleShapes: {from: [E07_units, results, shapes only, thin walls and doors, flats_recovered], as: percent 1, in: [flats]}
-  gainLeast: {from: [E07_units, differences, doors only, 2, gain], as: points 1, in: [flats]}
-  gainMost: {from: [E07_units, differences, labels only, 2, gain], as: points 1, in: [flats]}
+  gainLeast: {from: [E07_units, differences, shapes only, "3", gain], as: points 1, in: [flats]}
+  gainMost: {from: [E07_units, differences, doors only, "3", gain], as: points 1, in: [flats]}
+  drawnStoreys: {from: [E07_units, invented_storeys, storeys], as: count, in: [flats, models]}
+  drawnFlats: {from: [E07_units, invented_storeys, flats], as: count, in: [flats, models]}
+  drawnBoth: {from: [E07_units, invented_storeys, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [flats, models, limits]}
+  drawnLabels: {from: [E07_units, invented_storeys, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1}
+  drawnDoors: {from: [E07_units, invented_storeys, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1}
+  drawnShapes: {from: [E07_units, invented_storeys, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [flats]}
+  cutBoth: {from: [E07_units, results, labels and doors, both models, flats_recovered], as: percent 1}
+  drawnNetworkBoth: {from: [E07_units, invented_storeys, results, labels and doors, network + optimiser, flats_recovered], as: percent 1}
+  drawnTreesBoth: {from: [E07_units, invented_storeys, results, labels and doors, trees + optimiser, flats_recovered], as: percent 1}
+  drawnCutBoth: {from: [E07_units, invented_storeys, results, labels and doors, both models, flats_recovered], as: percent 1}
+  cutLabels: {from: [E07_units, results, labels only, both models, flats_recovered], as: percent 1}
+  drawnNetworkLabels: {from: [E07_units, invented_storeys, results, labels only, network + optimiser, flats_recovered], as: percent 1}
+  drawnTreesLabels: {from: [E07_units, invented_storeys, results, labels only, trees + optimiser, flats_recovered], as: percent 1}
+  drawnCutLabels: {from: [E07_units, invented_storeys, results, labels only, both models, flats_recovered], as: percent 1}
+  cutDoors: {from: [E07_units, results, doors only, both models, flats_recovered], as: percent 1}
+  drawnNetworkDoors: {from: [E07_units, invented_storeys, results, doors only, network + optimiser, flats_recovered], as: percent 1}
+  drawnTreesDoors: {from: [E07_units, invented_storeys, results, doors only, trees + optimiser, flats_recovered], as: percent 1}
+  drawnCutDoors: {from: [E07_units, invented_storeys, results, doors only, both models, flats_recovered], as: percent 1}
+  cutShapes: {from: [E07_units, results, shapes only, both models, flats_recovered], as: percent 1}
+  drawnNetworkShapes: {from: [E07_units, invented_storeys, results, shapes only, network + optimiser, flats_recovered], as: percent 1}
+  drawnTreesShapes: {from: [E07_units, invented_storeys, results, shapes only, trees + optimiser, flats_recovered], as: percent 1}
+  drawnCutShapes: {from: [E07_units, invented_storeys, results, shapes only, both models, flats_recovered], as: percent 1}
+  drawnSimpleBoth: {from: [E07_units, invented_storeys, results, labels and doors, doors and openings, flats_recovered], as: percent 1}
+  drawnSimpleLabels: {from: [E07_units, invented_storeys, results, labels only, thin walls and doors, flats_recovered], as: percent 1}
+  drawnSimpleDoors: {from: [E07_units, invented_storeys, results, doors only, doors and openings, flats_recovered], as: percent 1}
+  drawnSimpleShapes: {from: [E07_units, invented_storeys, results, shapes only, thin walls and doors, flats_recovered], as: percent 1}
+  plainBoth: {from: [E07_units, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  drawnPlainBoth: {from: [E07_units, invented_storeys, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1, in: [flats]}
+  plainLabels: {from: [E07_units, results, labels only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  drawnPlainLabels: {from: [E07_units, invented_storeys, results, labels only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  plainDoors: {from: [E07_units, results, doors only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  drawnPlainDoors: {from: [E07_units, invented_storeys, results, doors only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  plainShapes: {from: [E07_units, results, shapes only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  drawnPlainShapes: {from: [E07_units, invented_storeys, results, shapes only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  networkShare: {from: [E07_units, network_share], as: percent 0}
 
   # E8, buildings
   squares: {from: [E08_buildings, squares], as: count, in: [buildings, limits]}
@@ -202,6 +239,7 @@ constants:
     "82.4%": building overlap of the small photo model, published by IGN
     "84.0%": the same for the large model
     "2.4": size of the network in MB
+    "1.8": size of the boosted trees in MB
     "1.4": size of the floor model in MB
     "0.001": largest difference that the conversion accepts (compute/fetch.py)
   rule:
@@ -213,6 +251,8 @@ constants:
     "5.9": error of GlobalBuildingAtlas for Asia, published by its authors
   checks:
     "100%": shares have to sum to this
+  flats:
+    "76%": entrance doors listed more than once in Swiss Dwellings (counted once; research branch, notes/10_rooms_to_flats.md)
   buildings:
     "2.5": lowest building in metres (building_extraction.py)
   ids:

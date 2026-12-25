@@ -20,7 +20,7 @@ India numbers its land parcels, but not the flats, floors and tunnels above and 
 usually compare a measurement with a fixed limit and answer yes or no. We present an open prototype that first asks what the survey is able to prove.
 (1)~Every check ends in pass, fail or \emph{unverifiable}, and reports the smallest violation that this survey could have proved. In simulated surveys,
 buildings that just keep a limit are accused in at most \oursAccusedTwo{} of cases, against up to \fixedAccusedFifty{} with fixed limits. (2)~A key computed from
-the geometry of a unit survives \keyFive{} of new surveys with an error of 5\,cm and notices \keySeesHalf{} of walls moved by 50\,cm. (3)~A graph network and an integer
+the geometry of a unit survives \keyFive{} of simulated new surveys with an error of 5\,cm and notices \keySeesHalf{} of walls moved by 50\,cm. (3)~Two learned models and an integer
 program group the rooms of a plan into flats. They recover \flatsBoth{} of \flatsTest{} real Swiss flats exactly; the best simple rule recovers \simpleBoth{}. We also report
 what did not work: a floor-count model keeps its promise of 95\% in New York but only \indiaHolds{} in two Indian cities, and a photo model almost seven times larger does not find
 buildings measurably better. No Indian building with known truth was available to us. Code, models and result files are public.
@@ -165,8 +165,10 @@ offsets do not say in which cells the corners are. A key fails when the survey f
 Plans show rooms, but property needs flats. We treat a storey as a graph. Rooms closer than 60\,cm are linked, and each link knows the thickness of the wall, the length of the shared boundary and the doors in it. In our
 data the median wall is \wallBetween{}\,cm thick between flats and \wallInside{}\,cm inside a flat.
 
-A graph network with five rounds of message passing and \networkSize{} parameters gives each link the probability $p_{ij}$ that both rooms belong to one flat, and each room the probability $q_i$ that it is a common area. In training, room labels and doors
-are hidden at random, so that one network serves all kinds of plans.
+Two models give each link the probability $p_{ij}$ that both rooms belong to one flat, and each room the probability $q_i$ that it is a common area. A graph network with five rounds of message passing
+and \networkSize{} parameters sees the whole storey. Boosted trees judge each link and each room by its own features and those of its direct neighbours. In training, room labels and doors are hidden, all or some of them; for the network, walls are also made
+thinner or thicker and rooms smaller or larger, because plans of other countries look different. We average the log-odds of both models, where the network counts \networkShare{}, a share chosen on held-out Swiss homes and on drawn storeys that are not in the test. Section~\ref{sec:flatresults} shows that varying the plans in training
+decides whether the method works on plans from elsewhere.
 
 Such scores contradict each other: $A$ belongs to $B$ and $B$ to $C$, but $A$ not to $C$. We therefore solve a correlation clustering problem~\cite{bansal2004}. With $x_{ij}=1$ if rooms $i$ and $j$ share a flat and $k_i=1$ if room $i$ is common,
 \begin{align}
@@ -174,7 +176,7 @@ Such scores contradict each other: $A$ belongs to $B$ and $B$ to $C$, but $A$ no
 \text{s.t. } & x_{ij} + k_i \le 1, \quad x_{ij} + k_j \le 1, \nonumber\\
 & \textstyle\sum_{e \in P} x_e - x_{ij} \le |P| - 1 \nonumber
 \end{align}
-for every pair $(i,j)$ and every path $P$ from $i$ to $j$. Path constraints are added only when a solution breaks them. A small logistic model, fitted on other homes, turns each proposal into the probability that it is exactly right. For plans without wall thickness this was never
+for every pair $(i,j)$ and every path $P$ from $i$ to $j$. Path constraints are added only when a solution breaks them. A small logistic model, fitted on held-out homes, turns each proposal into the probability that it is exactly right. For plans without wall thickness this was never
 measured, so no probability is given.
 
 \subsection{Supporting parts}
@@ -184,7 +186,8 @@ marked as disputed. \emph{Signed checkpoints} of the log~\cite{crosby2009,rfc696
 
 \section{Experiments}
 \subsection{Data and protocol}
-Table~\ref{tab:data} lists the data. Parts for training, validation and test are split by site or city block with a fixed hash, so that neighbours never fall into different parts. Settings were chosen on data that is not in the test. Intervals are 95\%
+Table~\ref{tab:data} lists the data. Parts for training, validation and test are split by site or city block with a fixed hash, so that neighbours never fall into different parts. Settings were chosen on data that is not in the test. The Swiss data
+lists 76\% of the entrance doors more than once, but only 5\% of the other doors. We count a door as present or not; an earlier version of our network had learned the repetition instead of the plan. Intervals are 95\%
 intervals; for flats, floors in New York and buildings they come from a bootstrap over whole sites, city blocks or squares.
 
 \begin{table}[t]
@@ -220,13 +223,14 @@ surveys: with an error of 50\,cm it passes \sigmaPassedFifty{} of the violations
 \correctOpenFive{} of surveys. With an error of 1\,m, the additional storey itself is found in only \storeyMetre{}.
 
 \textbf{What a survey can prove.} Equation~\eqref{eq:delta} gives \provableTwo{}\,cm for an error of 2\,cm, \provableFive{}\,cm for 5\,cm and \provableTen{}\,cm for 10\,cm. For the published height error of a global satellite dataset in Asia, 5.9\,m~\cite{zhu2025gba}, it gives \provableAsia{}\,m: such data
-cannot show an illegal storey. In 20\,000 simulated surveys, violations of the predicted size were found in \provableFound{} of cases with \provableAlarms{} false alarms (error of 5\,cm). Fig.~\ref{fig:calibration} (left) shows that the stated probabilities are right.
+cannot show an illegal storey. In 20\,000 simulated surveys, violations of the predicted size were found in \provableFound{} of cases with \provableAlarms{} false alarms (error of 5\,cm). Fig.~\ref{fig:calibration} (left) shows that the stated probabilities are right, as long as the stated error is. If the real error is twice the stated
+one, false alarms rise to \understatedTwice{}, so the error of a survey has to come from independent check points.
 
 \subsection{Natural key}
 Each of \keyFlats{} real outlines is turned at random, registered, and measured again with errors of 1 to 10\,cm. We compare our key with corners rounded to 10\,cm (as in~\cite{strata}), with plain 50\,cm cells, with one common shift per axis (our previous version), and with centre and extents in
 3\,m cells, which is our transfer of the idea of~\cite{wang2019ubid} to equality of keys; the original is matched by overlap.
 
-Fig.~\ref{fig:key} shows both sides of the problem. Our key survives \keyTwo{} of surveys with an error of 2\,cm and \keyFive{} with 5\,cm; at 10\,cm this falls to \keyTen{}. Rounding survives in \keyRoundTwo{} and \keyRoundFive{}. Up to 5\,cm, centre and extents survive as often as our key, and at 10\,cm more often (\keyBoxTen{}),
+Fig.~\ref{fig:key} shows both sides of the problem. Our key survives \keyTwo{} of the simulated surveys with an error of 2\,cm and \keyFive{} with 5\,cm; at 10\,cm this falls to \keyTen{}. Rounding survives in \keyRoundTwo{} and \keyRoundFive{}. Up to 5\,cm, centre and extents survive as often as our key, and at 10\,cm more often (\keyBoxTen{}),
 but they notice only \keyBoxSeesHalf{} of walls moved by 50\,cm, against \keySeesHalf{}. When a surveyed flat is searched among \keyRegistered{} registered ones, the right one is found in \keyFoundTwo{} (2\,cm) and \keyFoundFive{} (5\,cm) of cases and nothing is found otherwise; a wrong flat was never returned.
 
 \begin{figure*}[t]
@@ -235,26 +239,34 @@ but they notice only \keyBoxSeesHalf{} of walls moved by 50\,cm, against \keySee
 \label{fig:key}
 \end{figure*}
 
-\subsection{Rooms to flats}
-A flat counts only if exactly its rooms are found. Table~\ref{tab:flats} shows four kinds of plans, from full information to bare room shapes. The network with the optimiser recovers \flatsBoth{} of flats when the plan shows labels and doors, and still \flatsShapes{} from shapes alone. The optimiser is worth \gainLeast{} to \gainMost{} points over
-cutting weak links. Boosted trees that score each pair of rooms alone are clearly weaker, which suggests that the context of the whole storey matters. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth, a little too high for weak proposals. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside
-the test set.
+\subsection{Rooms to flats}\label{sec:flatresults}
+A flat counts only if exactly its rooms are found. We test on two kinds of storeys: real Swiss homes at sites that no model has seen, and \drawnStoreys{} storeys of residential towers that we drew ourselves, with a landing, stairs and two or four
+flats (\drawnFlats{} flats). The drawn storeys played no part in training. An early network failed on such storeys, which is why we vary the training plans; those of this test were drawn when all choices had been made. They test whether the method survives another drawing style; they are no evidence for real Indian plans.
 
-\begin{table}[t]
+Table~\ref{tab:flats} shows the result for four kinds of plans, from full information to bare room shapes. On real homes, the method recovers \flatsBoth{} of the flats when the plan shows labels and doors, and still \flatsShapes{} from shapes alone. A network that was trained on the Swiss plans as they are
+does as well there, but falls to \drawnPlainBoth{} on the drawn storeys and to \drawnPlainShapes{} when only shapes are shown. Varying walls, sizes and labels in training lifts this to \drawnNetworkBoth{} and \drawnNetworkShapes{}, and adding the trees to \drawnBoth{} and
+\drawnShapes{}. A test on homes of one country would not have shown the difference. The optimiser is worth \gainLeast{} to \gainMost{} points on real homes over
+cutting weak links. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside the test set.
+
+\begin{table*}[t]
 \caption{Flats recovered exactly, by what the plan shows}
 \label{tab:flats}
 \centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Method & Labels+doors & Labels & Doors & Shapes \\
+& \multicolumn{4}{c}{\flatsTest{} real flats at unseen Swiss sites} & \multicolumn{4}{c}{\drawnFlats{} flats on invented tower storeys} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method & Labels+doors & Labels & Doors & Shapes & Labels+doors & Labels & Doors & Shapes \\
 \midrule
-Best simple rule & \simpleBoth & \simpleLabels & \simpleDoors & \simpleShapes \\
-Trees + optimiser & \treesBoth & \treesLabels & \treesDoors & \treesShapes \\
-Network, weak links cut & \networkBoth & \networkLabels & \networkDoors & \networkShapes \\
-\textbf{Network + optimiser} & \textbf{\flatsBoth} & \textbf{\flatsLabels} & \textbf{\flatsDoors} & \textbf{\flatsShapes} \\
+Best simple rule & \simpleBoth & \simpleLabels & \simpleDoors & \simpleShapes & \drawnSimpleBoth & \drawnSimpleLabels & \drawnSimpleDoors & \drawnSimpleShapes \\
+Trees + optimiser & \treesBoth & \treesLabels & \treesDoors & \treesShapes & \drawnTreesBoth & \drawnTreesLabels & \drawnTreesDoors & \drawnTreesShapes \\
+Network trained on Swiss plans only + optimiser & \plainBoth & \plainLabels & \plainDoors & \plainShapes & \drawnPlainBoth & \drawnPlainLabels & \drawnPlainDoors & \drawnPlainShapes \\
+Network + optimiser & \networkBoth & \networkLabels & \networkDoors & \networkShapes & \drawnNetworkBoth & \drawnNetworkLabels & \drawnNetworkDoors & \drawnNetworkShapes \\
+Network and trees, weak links cut & \cutBoth & \cutLabels & \cutDoors & \cutShapes & \drawnCutBoth & \drawnCutLabels & \drawnCutDoors & \drawnCutShapes \\
+\textbf{Network and trees + optimiser (M3)} & \textbf{\flatsBoth} & \textbf{\flatsLabels} & \textbf{\flatsDoors} & \textbf{\flatsShapes} & \textbf{\drawnBoth} & \textbf{\drawnLabels} & \textbf{\drawnDoors} & \textbf{\drawnShapes} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{figure}[t]
 \centering\includegraphics{calibration.pdf}
@@ -277,14 +289,14 @@ With one million registered objects on a laptop, looking up an ID takes \msResol
 \textbf{``Cannot tell'' is a result.} A registry that must answer yes or no hides how good its evidence is. The smallest provable violation turns this into a number that can be planned with. An office that wants to prove violations of 30\,cm knows from~\eqref{eq:delta} that the checked value needs a standard uncertainty of about 10\,cm, before it pays for a
 flight.
 
-\textbf{Limits.} None of our methods was measured on an Indian building with known truth; we found no open data that has both an approved plan and a survey. Swiss plans may differ from Indian ones in walls, shafts and corridors. Simulated surveys have normally distributed errors and one common shift; real ones also have gross
-errors. Nearly all limits in the prototype are our own choice, and an authority would have to set them. The legal mapping of object classes needs a lawyer. The high-end mode of the prototype has not been run on the graphics card it is made for.
+\textbf{Limits.} None of our methods was measured on an Indian building with known truth; we found no open data that has both an approved plan and a survey. Swiss plans may differ from Indian ones in walls, shafts and corridors. Simulated surveys have normally distributed errors and one common shift, and they find the same corners; real ones also have gross
+errors and miss or add corners, so the key will survive less often than here. Nearly all limits in the prototype are our own choice, and an authority would have to set them. The legal mapping of object classes needs a lawyer. The high-end mode of the prototype has not been run on the graphics card it is made for.
 
 \textbf{Responsibility.} The probability in~\eqref{eq:p} speaks about a rule and a survey, not about guilt, and nobody should act on it without a visit and a hearing. Homes without an approved plan, as in informal settlements, get \unver{} everywhere. That must never be read as illegal. IDs, keys and plans
 reveal where and how people live, so only the public ID should ever be published.
 
 \section{Conclusion}
-Vertical property can be identified and checked with open tools today, if the system says how much its evidence is worth. A rule from metrology, a stored offset for each corner and an optimiser over a graph network each solve one part, and each was measured against simpler methods. What is missing is not another model. It is one Indian building
+Vertical property can be identified and checked with open tools today, if the system says how much its evidence is worth. A rule from metrology, a stored offset for each corner, and an optimiser over two learned models each solve one part, and each was measured against simpler methods. What is missing is not another model. It is one Indian building
 with an approved plan, a drone survey and an indoor scan, open to all.
 
 \section*{Acknowledgment}
