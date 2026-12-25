@@ -414,7 +414,8 @@ export default function App() {
               currentFloorIdx={currentFloorIdx}
               onCameraControlsReady={handleCameraControlsReady}
               quality={quality.id}
-              paused={showPhotogrammetryPage}
+              // A window covers the globe. Loading tiles behind it would only make the window slow.
+              paused={showPhotogrammetryPage || showValidation || showConflicts || showStrata || showSandbox || showExport}
               surveys={surveyLayers}
             />
           </Suspense>

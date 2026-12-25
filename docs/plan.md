@@ -61,6 +61,7 @@ what is nice to have.
 ### 4. More Indian plans for M3
 
 * A model can look perfect in one country and fail on plans drawn in another way; E7 shows a case. So measure first.
+* Average several trained networks first. Five trainings differ by ten points on storeys drawn in another way (E7, repeated), and an average should be steadier.
 * If step 1 shows a drop: label storeys from several builders and cities, keep whole builders out of training, train again with
   `experiments/E07_units/train_network.py`, and report both the Swiss and the Indian score.
 * The same for roofs if the photo model misses buildings.

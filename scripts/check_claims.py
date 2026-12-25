@@ -70,6 +70,8 @@ def problems(claims) -> list[str]:
             found.append(f"{name}: {type(error).__name__} {error}")
             continue
         results.add(text.lstrip("-"))
+        if c["as"].startswith("points"):
+            results.add(text.lstrip("-") + "%")      # the end of a range, as in 87.7 to 98.0%
         for doc in c.get("in", []):
             listed.setdefault(doc, set()).add(text)
             if not re.search(rf"(?<![\d.,]){re.escape(text)}(?![\d%]|[.,]\d)", prose(files[doc])):

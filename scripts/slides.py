@@ -463,7 +463,7 @@ Plans show rooms. Property needs flats. Somebody has to say which rooms belong t
 A small graph network and boosted trees judge every pair of neighbouring rooms. These judgements contradict each other, so an optimiser finds the grouping that fits best.
 We tested on {n('flatsTest')} real flats at places no model had seen. {n('flatsBoth')} came out exactly right, with every room in place. The best simple rule reaches {n('simpleBoth')}.
 From bare room shapes, without names and doors, it is still {n('flatsShapes')}.
-We also drew {n('drawnStoreys')} storeys of towers ourselves, in another style: {n('drawnBoth')}. But those are invented, and all real homes are Swiss. How it works on Indian plans, nobody has measured.
+We also drew {n('drawnStoreys')} storeys of towers ourselves, in another style. There, five trainings of the same network gave between {n('repMDrawnBothLow')} and {n('repMDrawnBothHigh')}%. So on a new kind of plan the result is partly luck. How it works on Indian plans, nobody has measured.
 That is why a proposal is never registered on its own. A person signs it.
 """)
     rooms = storey()
@@ -475,7 +475,7 @@ That is why a proposal is never registered on its own. A person signs it.
     text(s, 6.6, 1.5, 6.0, 0.4, "Flats recovered exactly", 18, bold=True)
     bars(s, 6.5, 1.9, 6.2, 3.2, ["This work", "Trees + optimiser", "Best simple rule", "Our old code"], [raw(k) for k in ("flatsBoth", "treesBoth", "simpleBoth", "oldBoth")],
          [BLUE, GREY, GREY, GREY], "0.0%", 1.25, size=15)
-    text(s, 6.6, 5.2, 6.0, 1.2, [[("From bare room shapes: ", {"bold": True}), (n("flatsShapes"), {})], [("On tower storeys we invented: ", {"bold": True}), (n("drawnBoth"), {})],
+    text(s, 6.6, 5.2, 6.0, 1.2, [[("From bare room shapes: ", {"bold": True}), (n("flatsShapes"), {})], [("On towers we invented, 5 trainings: ", {"bold": True}), (f"{n('repMDrawnBothLow')} to {n('repMDrawnBothHigh')}%", {})],
                                  [("On Indian plans: not measured", {"bold": True, "colour": ORANGE})]], 17, gap=4)
     text(s, LEFT, 6.52, 11.2, 0.35, f"{n('flatsTest')} flats, {n('sitesTest')} unseen sites. Plan and data: Swiss Dwellings, Archilyse AG, CC BY 4.0", 12, SOFT)
 
@@ -486,18 +486,18 @@ We report what failed, because it may save you the time.
 First: counting floors from outside. In New York our range holds the truth in {n('floorHolds')} of cases, as promised. In Mumbai and Bengaluru only in {n('indiaHolds')}. A promise made in one city does not hold in another.
 Second: a photo model almost seven times larger found buildings no better. The difference is {n('largeGain')} points, and the interval contains zero.
 Third, the most useful one. The Swiss data lists most entrance doors more than once. Our first network had learned to see that, instead of the plan. Its score was excellent, and it failed on every plan we drew ourselves. If you have only one source of data, draw a few examples by hand.
-Fourth: learning the order of findings from only 50 examiner decisions made it worse.
+Fourth: one training is not enough. From the first ones we had concluded that our way of training makes the method work elsewhere. Then we repeated them, and most of that was luck. What stayed: the worst case is much better.
 """)
     cards = ((n("indiaHolds"), "instead of 95%", "Floor counts from outside hold their promise in New York, but not in Mumbai and Bengaluru."),
              (f"+{n('largeGain')} points", f"interval {n('largeGainLow').replace('-', '−')} to +{n('largeGainHigh')}", "A photo model almost seven times larger does not find buildings measurably better."),
              ("76%", "of entrance doors listed more than once", "Our first network learned this quirk of the data instead of the plan, and failed on every normal drawing."),
-             (f"{n('rankFifty').replace('-', '−')} points", "from 50 decisions", "Learning which finding to show first needs about 200 examiner decisions. With 50 it does harm."))
+             (f"{n('repMDrawnBothLow')} to {n('repMDrawnBothHigh')}%", "in five trainings", "On towers we drew ourselves the random start moves the result by ten points. At home you do not see it."))
     for k, (big, small, what) in enumerate(cards):
         x, y = LEFT + (k % 2) * 6.13, 1.65 + (k // 2) * 2.45
         box(s, x, y, 5.9, 2.2, PALE)
         text(s, x + 0.3, y + 0.22, 5.3, 0.75, [[(big, {"bold": True, "size": 34, "colour": ORANGE}), ("   " + small, {"size": 16, "colour": SOFT})]], 16)
         text(s, x + 0.3, y + 1.05, 5.3, 1.0, what, 17)
-    text(s, LEFT, 6.52, 11.2, 0.35, f"{n('indiaBuildings')} buildings in India (volunteer data), {n('floorTest')} in New York; {n('squares')} squares in the Netherlands; simulated decisions.", 12, SOFT)
+    text(s, LEFT, 6.52, 11.2, 0.35, f"{n('indiaBuildings')} buildings in India (volunteer data), {n('floorTest')} in New York; {n('squares')} squares in the Netherlands; {n('drawnFlats')} flats drawn by us.", 12, SOFT)
 
     # 10 ----------------------------------------------------------------------------------------------- demo
     s = add_slide(prs, dark, "Demo: the same 30 cm, two surveys, two answers", """
@@ -571,7 +571,8 @@ def backup(prs, light):
 
     s = add_slide(prs, light, "Backup: flats recovered exactly, by what the plan shows", f"""
 Real homes: {n('flatsTest')} flats at {n('sitesTest')} sites. Invented towers: {n('drawnFlats')} flats on {n('drawnStoreys')} storeys.
-Important row: the network trained on Swiss plans only. On Swiss homes it is as good as ours, on other drawings it fails. A test on homes of one country would not have shown it.
+Each line is the first training. Repeated on the towers, with names and doors: this work {n('repMDrawnBothLow')} to {n('repMDrawnBothHigh')}%, the network with Swiss plans only {n('repPlainDrawnBothLow')} to {n('repPlainDrawnBothHigh')}%. From shapes: {n('repMDrawnShapesLow')} to {n('repMDrawnShapesHigh')}% against {n('repPlainDrawnShapesLow')} to {n('repPlainDrawnShapesHigh')}%.
+On Swiss homes the two look the same. A test at home does not show how a model behaves elsewhere.
 """)
     head = ["Method", "Names + doors", "Names", "Doors", "Shapes"]
     methods = (("Best simple rule", "simple"), ("Trees + optimiser", "trees"), ("Network, Swiss plans only", "plain"), ("Network + optimiser", "network"), ("This work: both + optimiser", "flats"))
@@ -581,6 +582,7 @@ Important row: the network trained on Swiss plans only. On Swiss homes it is as 
     table(s, LEFT, 1.9, [4.4, 1.95, 1.9, 1.9, 1.88], [head] + [[name] + [n(key + k) for k in kinds] for name, key in methods], 14, 0.36)
     text(s, LEFT, 4.25, 8, 0.4, "Tower storeys that we drew ourselves", 17, bold=True)
     table(s, LEFT, 4.65, [4.4, 1.95, 1.9, 1.9, 1.88], [head] + [[name] + [n(invented.get(key, "drawn" + key.capitalize()) + k) for k in kinds] for name, key in methods], 14, 0.36)
+    text(s, LEFT, 6.92, 11.2, 0.3, f"First training of each. All {n('repM')} on towers, names + doors: {n('repMDrawnBothLow')} to {n('repMDrawnBothHigh')}%; Swiss plans only ({n('repPlain')}): {n('repPlainDrawnBothLow')} to {n('repPlainDrawnBothHigh')}%.", 12, SOFT)
 
     s = add_slide(prs, light, "Backup: which law each kind of object rests on", """
 Our own reading, not legal advice. A lawyer has to check it. Sources: research/legal/statutes.md.

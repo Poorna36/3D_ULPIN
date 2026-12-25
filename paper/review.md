@@ -12,7 +12,7 @@ Done on 26 December 2026, before anyone outside the team has seen the paper. A r
 | "In Table III your bold row is not always the best" | The caption says what bold means |
 | "Has anybody used this?" | The limits now say that no examiner, surveyor or land office has tried it |
 | "Rounding to 10 cm is a straw man" | The text says that the project it comes from rounds positions more finely, which survives even less |
-| "One training run may be luck" | Being measured, see `experiments/E07_units/repeat.py` |
+| "One training run may be luck" Trained again from other random starts. At home the result holds (91.5 to 93.3 percent). On the drawn storeys it moves by ten points, and our claim that varied training decides whether the method travels was mostly luck. The section is rewritten |
 
 ## Objections that stand
 
@@ -23,6 +23,7 @@ Done on 26 December 2026, before anyone outside the team has seen the paper. A r
 | The tests of the rule use four kinds of violation that we chose; the average over sizes from 5 cm to 2 m depends on that choice | True. The curves for each kind are in `results/E03_defects.json` | Violations from real cases |
 | The invented storeys come from our own program, and a part of them helped to choose the share of the two models | True. Those in the test were drawn later, but by the same program. They show another style, not another country | Plans from other builders |
 | The simple rules are weak opponents for the flats | They are the best we could think of, tuned on validation homes. We found no published method to compare with | A second team, or a shared benchmark |
+| Five and three trainings are few, and each kind of plan has only one test set | True. The ranges are what we saw, not limits | More trainings; averaging several networks should also make the result steadier |
 | The Swiss data was drawn by one company | True. Test sites are new, the way of drawing is not | Data from elsewhere |
 | Floor counts, photos and speed are a second paper | Fair. They are short because they are supporting parts, and two of them are negative results | Cut them if pages are short |
 | The minimal detectable bias is old | The paper says so. The new part is reporting it for property rules | – |
@@ -34,7 +35,7 @@ Done on 26 December 2026, before anyone outside the team has seen the paper. A r
 2. Floor counts and buildings in photos down to one paragraph.
 3. Table I (checks), if the workflow figure stays.
 
-Keep the table of flats: the line "network trained on Swiss plans only" carries the most useful lesson of the paper.
+Keep the paragraph "One training is not enough". It is the most useful lesson of the paper.
 
 ## Still missing: the statement on AI tools
 

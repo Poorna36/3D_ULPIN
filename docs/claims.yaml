@@ -173,10 +173,10 @@ results:
   gainMost: {from: [E07_units, differences, doors only, "3", gain], as: points 1, in: [flats]}
   drawnStoreys: {from: [E07_units, invented_storeys, storeys], as: count, in: [flats, models]}
   drawnFlats: {from: [E07_units, invented_storeys, flats], as: count, in: [flats, models]}
-  drawnBoth: {from: [E07_units, invented_storeys, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [flats, models, limits]}
+  drawnBoth: {from: [E07_units, invented_storeys, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1}
   drawnLabels: {from: [E07_units, invented_storeys, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1}
   drawnDoors: {from: [E07_units, invented_storeys, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1}
-  drawnShapes: {from: [E07_units, invented_storeys, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [flats]}
+  drawnShapes: {from: [E07_units, invented_storeys, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1}
   cutBoth: {from: [E07_units, results, labels and doors, both models, flats_recovered], as: percent 1}
   drawnNetworkBoth: {from: [E07_units, invented_storeys, results, labels and doors, network + optimiser, flats_recovered], as: percent 1}
   drawnTreesBoth: {from: [E07_units, invented_storeys, results, labels and doors, trees + optimiser, flats_recovered], as: percent 1}
@@ -198,13 +198,47 @@ results:
   drawnSimpleDoors: {from: [E07_units, invented_storeys, results, doors only, doors and openings, flats_recovered], as: percent 1}
   drawnSimpleShapes: {from: [E07_units, invented_storeys, results, shapes only, thin walls and doors, flats_recovered], as: percent 1}
   plainBoth: {from: [E07_units, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
-  drawnPlainBoth: {from: [E07_units, invented_storeys, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1, in: [flats, decisions]}
+  drawnPlainBoth: {from: [E07_units, invented_storeys, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   plainLabels: {from: [E07_units, results, labels only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   drawnPlainLabels: {from: [E07_units, invented_storeys, results, labels only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   plainDoors: {from: [E07_units, results, doors only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   drawnPlainDoors: {from: [E07_units, invented_storeys, results, doors only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   plainShapes: {from: [E07_units, results, shapes only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   drawnPlainShapes: {from: [E07_units, invented_storeys, results, shapes only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
+  repM: {from: [E07_repeat, trainings, M3], as: count}
+  repPlain: {from: [E07_repeat, trainings, "network, Swiss plans only + optimiser"], as: count}
+  repMHomeBothLow: {from: [E07_repeat, results, M3, real homes, labels and doors, lowest], as: points 1, in: [flats, models]}
+  repMHomeBothHigh: {from: [E07_repeat, results, M3, real homes, labels and doors, highest], as: points 1, in: [flats, models]}
+  repMHomeLabelsLow: {from: [E07_repeat, results, M3, real homes, labels only, lowest], as: points 1}
+  repMHomeLabelsHigh: {from: [E07_repeat, results, M3, real homes, labels only, highest], as: points 1}
+  repMHomeDoorsLow: {from: [E07_repeat, results, M3, real homes, doors only, lowest], as: points 1}
+  repMHomeDoorsHigh: {from: [E07_repeat, results, M3, real homes, doors only, highest], as: points 1}
+  repMHomeShapesLow: {from: [E07_repeat, results, M3, real homes, shapes only, lowest], as: points 1}
+  repMHomeShapesHigh: {from: [E07_repeat, results, M3, real homes, shapes only, highest], as: points 1}
+  repMDrawnBothLow: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, lowest], as: points 1, in: [flats, models, limits]}
+  repMDrawnBothHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, highest], as: points 1, in: [flats, models, limits]}
+  repMDrawnLabelsLow: {from: [E07_repeat, results, M3, invented tower storeys, labels only, lowest], as: points 1}
+  repMDrawnLabelsHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels only, highest], as: points 1}
+  repMDrawnDoorsLow: {from: [E07_repeat, results, M3, invented tower storeys, doors only, lowest], as: points 1}
+  repMDrawnDoorsHigh: {from: [E07_repeat, results, M3, invented tower storeys, doors only, highest], as: points 1}
+  repMDrawnShapesLow: {from: [E07_repeat, results, M3, invented tower storeys, shapes only, lowest], as: points 1, in: [flats, decisions]}
+  repMDrawnShapesHigh: {from: [E07_repeat, results, M3, invented tower storeys, shapes only, highest], as: points 1, in: [flats, decisions]}
+  repPlainHomeBothLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, labels and doors, lowest], as: points 1}
+  repPlainHomeBothHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, labels and doors, highest], as: points 1}
+  repPlainHomeLabelsLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, labels only, lowest], as: points 1}
+  repPlainHomeLabelsHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, labels only, highest], as: points 1}
+  repPlainHomeDoorsLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, doors only, lowest], as: points 1}
+  repPlainHomeDoorsHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, doors only, highest], as: points 1}
+  repPlainHomeShapesLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, shapes only, lowest], as: points 1}
+  repPlainHomeShapesHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", real homes, shapes only, highest], as: points 1}
+  repPlainDrawnBothLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, labels and doors, lowest], as: points 1, in: [flats, decisions]}
+  repPlainDrawnBothHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, labels and doors, highest], as: points 1, in: [flats, decisions]}
+  repPlainDrawnLabelsLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, labels only, lowest], as: points 1}
+  repPlainDrawnLabelsHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, labels only, highest], as: points 1}
+  repPlainDrawnDoorsLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, doors only, lowest], as: points 1}
+  repPlainDrawnDoorsHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, doors only, highest], as: points 1}
+  repPlainDrawnShapesLow: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, shapes only, lowest], as: points 1, in: [flats, decisions]}
+  repPlainDrawnShapesHigh: {from: [E07_repeat, results, "network, Swiss plans only + optimiser", invented tower storeys, shapes only, highest], as: points 1, in: [flats, decisions]}
   networkShare: {from: [E07_units, network_share], as: percent 0}
 
   # E8, buildings
@@ -287,6 +321,8 @@ constants:
     "60%": limit of the continuity test (identity/ict.py)
   api:
     "90%": limit for DRIFT (identity/ict.py)
+  modes:
+    "1.27": first version of ONNX Runtime for CUDA 13 (PyPI)
   settings:
     "3%": carpet area, model sale agreement of Maharashtra
   plan:

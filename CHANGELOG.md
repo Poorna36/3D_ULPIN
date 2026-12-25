@@ -23,8 +23,13 @@ Details of every change are in `progress.md`.
 ### Server
 - **Read-only mode** (`ULPIN_READ_ONLY`), on by default when hosted, because there is no login.
 
+### Corrected claims
+- "Varied training decides whether M3 works on plans from elsewhere" was mostly the luck of one training. Now each network was trained several times, and the documents give ranges.
+- Five statements of the paper about other work, see `research/citations_check.md`.
+
 ### Fixed
 - The globe stayed black without internet. Now it shows a simple map.
+- The globe kept loading behind open windows and made them slow. Now it pauses.
 - Basements of residential towers held flats, and the 3D views did not say that their rooms are invented.
 - The camera flew so close to a building that neighbours hid it.
 - "Only a violation of 0.41 or more" named no unit.

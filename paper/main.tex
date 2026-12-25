@@ -78,8 +78,8 @@ enough~\cite{ubid_spec}. Subashini et al.\ add a hash of the verified geometry t
 geometry with positions rounded to about 1\,cm and heights to 10\,cm~\cite{strata}. We found no measurement of how often such a key survives a new survey.
 
 \textbf{Flats from rooms.} Networks classify the use of rooms~\cite{paudel2021,ziaee2025}, and data on whole storeys exists~\cite{swissdwellings,msd2024}. Van Engelenburg et al.\ obtain flats by cutting
-the room graph at entrances that the data already marks~\cite{vanengelenburg2025}. A review of 2026 found no study that separates the individual apartments of a plan, and suggests graph partitioning as
-future work~\cite{gautam2026}. That is what we do.
+the room graph at entrances that the data already marks~\cite{vanengelenburg2025}. A review of 2026 found no study that separates the individual apartments of a plan, and suggests graph partitioning, which is what
+we do~\cite{gautam2026}.
 
 \textbf{Counting floors.} Roy et al.\ predict the number of floors of Dutch homes with 94.5\% accuracy up to five floors and 52.3\% above~\cite{roy2022}. Conformal methods give ranges with a promised coverage;
 calibration in one region need not hold in another~\cite{lou2024geocp,lou2026geocrc}.
@@ -150,8 +150,7 @@ narrow band is small whenever $u$ is large.
 \begin{equation}
 \delta = (z_{0.95} + z_{0.90})\,u \approx 2.93\,u , \label{eq:delta}
 \end{equation}
-the size of a violation that this survey would find with 90\% certainty while accusing at most 5\% of buildings that keep the limit. Both levels are settings, and an authority should choose them by the harm of each mistake. For an open case we also report the uncertainty with which the same measured value would settle it. The examiner
-therefore does not read ``cannot tell'', but ``this survey could only prove 15\,cm; an error of 6\,cm would settle the question''.
+the size of a violation that this survey would find with 90\% certainty while accusing at most 5\% of buildings that keep the limit. Both levels are settings, and an authority should choose them by the harm of each mistake. For an open case we also report the uncertainty that would settle it: ``this survey could only prove 15\,cm; an error of 6\,cm would settle the question''.
 
 \textbf{Shared errors.} The error of a position has two parts: one for each wall or floor, and one that shifts the whole survey. The second cancels between objects of the same survey and
 does not shrink with more points. A wall that two flats of one survey share cannot overlap itself.
@@ -175,8 +174,8 @@ data the median wall is \wallBetween{}\,cm thick between flats and \wallInside{}
 
 Two models give each link the probability $p_{ij}$ that both rooms belong to one flat, and each room the probability $q_i$ that it is a common area. A graph network with five rounds of message passing
 and \networkSize{} parameters sees the whole storey. Boosted trees judge each link and each room by its own features and those of its direct neighbours. In training, room labels and doors are hidden, all or some of them; for the network, walls are also made
-thinner or thicker and rooms smaller or larger, because plans of other countries look different. We average the log-odds of both models, where the network counts \networkShare{}, a share chosen on held-out Swiss homes and on drawn storeys that are not in the test. Section~\ref{sec:flatresults} shows that varying the plans in training
-decides whether the method works on plans from elsewhere.
+thinner or thicker and rooms smaller or larger, because plans of other countries look different. We average the log-odds of both models, where the network counts \networkShare{}, a share chosen on held-out Swiss homes and on drawn storeys that are not in the test. Section~\ref{sec:flatresults} measures how much
+this helps on plans from elsewhere.
 
 Such scores contradict each other: $A$ belongs to $B$ and $B$ to $C$, but $A$ not to $C$. We therefore solve a correlation clustering problem with the log odds as weights~\cite{bansal2004}. With $x_{ij}=1$ if rooms $i$ and $j$ share a flat and $k_i=1$ if room $i$ is common,
 \begin{align}
@@ -249,17 +248,20 @@ but they notice only \keyBoxSeesHalf{} of walls moved by 50\,cm, against \keySee
 
 \subsection{Rooms to flats}\label{sec:flatresults}
 A flat counts only if exactly its rooms are found. We test on two kinds of storeys: real Swiss homes at sites that no model has seen, and \drawnStoreys{} storeys of residential towers that we drew ourselves, with a landing, stairs and two or four
-flats (\drawnFlats{} flats). The drawn storeys played no part in training. An early network failed on such storeys, which is why we vary the training plans; those of this test were drawn when all choices had been made. They test whether the method survives another drawing style; they are no evidence for real Indian plans.
+flats (\drawnFlats{} flats). The drawn storeys played no part in training, and those of this test were drawn when all choices had been made. They test whether the method survives another drawing style; they are no evidence for Indian plans.
 
-Table~\ref{tab:flats} shows the result for four kinds of plans, from full information to bare room shapes. On real homes, the method recovers \flatsBoth{} of the flats when the plan shows labels and doors, and still \flatsShapes{} from shapes alone. A network that was trained on the Swiss plans as they are
-does as well there, but falls to \drawnPlainBoth{} on the drawn storeys and to \drawnPlainShapes{} when only shapes are shown. Varying walls, sizes and labels in training lifts this to \drawnNetworkBoth{} and \drawnNetworkShapes{}, and adding the trees to \drawnBoth{} and
-\drawnShapes{}. A test on homes of one country would not have shown the difference. The optimiser is worth \gainLeast{} to \gainMost{} points on real homes over
+Table~\ref{tab:flats} shows the result for four kinds of plans, from full information to bare room shapes. On real homes, the method recovers \flatsBoth{} of the flats when the plan shows labels and doors, and still \flatsShapes{} from shapes alone. The optimiser is worth \gainLeast{} to \gainMost{} points on real homes over
 cutting weak links. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth for sure proposals and too high for weak ones. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside the test set.
 
+\textbf{One training is not enough.} We trained our method \repM{} times from other random starts, and \repPlain{} times a network that sees the Swiss plans only as they are. At home little changes: with labels and doors
+our method recovers \repMHomeBothLow{} to \repMHomeBothHigh{} percent, the other \repPlainHomeBothLow{} to \repPlainHomeBothHigh{}. On the drawn storeys the start matters: ours gives \repMDrawnBothLow{} to \repMDrawnBothHigh{} percent, the other anything from \repPlainDrawnBothLow{} to
+\repPlainDrawnBothHigh{}. From shapes alone it is \repMDrawnShapesLow{} to \repMDrawnShapesHigh{} against \repPlainDrawnShapesLow{} to \repPlainDrawnShapesHigh{}. Varied training plans, together with the trees, thus do little for the best result and much for the worst. A test on homes of one
+country shows none of this, and from the first trainings alone we had drawn a stronger conclusion.
+
 \begin{table*}[t]
-\caption{Flats recovered exactly, by what the plan shows. Bold: our method, not always the highest number}
+\caption{Flats recovered exactly, by what the plan shows. Bold: our method, not always the highest number. Each line shows the first training, chosen before the others existed}
 \label{tab:flats}
-\centering\footnotesize
+\centering\footnotesize\setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
 & \multicolumn{4}{c}{\flatsTest{} real flats at unseen Swiss sites} & \multicolumn{4}{c}{\drawnFlats{} flats on invented tower storeys} \\
@@ -269,9 +271,11 @@ Method & Labels+doors & Labels & Doors & Shapes & Labels+doors & Labels & Doors 
 Best simple rule & \simpleBoth & \simpleLabels & \simpleDoors & \simpleShapes & \drawnSimpleBoth & \drawnSimpleLabels & \drawnSimpleDoors & \drawnSimpleShapes \\
 Trees + optimiser & \treesBoth & \treesLabels & \treesDoors & \treesShapes & \drawnTreesBoth & \drawnTreesLabels & \drawnTreesDoors & \drawnTreesShapes \\
 Network trained on Swiss plans only + optimiser & \plainBoth & \plainLabels & \plainDoors & \plainShapes & \drawnPlainBoth & \drawnPlainLabels & \drawnPlainDoors & \drawnPlainShapes \\
+\quad lowest and highest of \repPlain{} trainings & \repPlainHomeBothLow--\repPlainHomeBothHigh & \repPlainHomeLabelsLow--\repPlainHomeLabelsHigh & \repPlainHomeDoorsLow--\repPlainHomeDoorsHigh & \repPlainHomeShapesLow--\repPlainHomeShapesHigh & \repPlainDrawnBothLow--\repPlainDrawnBothHigh & \repPlainDrawnLabelsLow--\repPlainDrawnLabelsHigh & \repPlainDrawnDoorsLow--\repPlainDrawnDoorsHigh & \repPlainDrawnShapesLow--\repPlainDrawnShapesHigh \\
 Network + optimiser & \networkBoth & \networkLabels & \networkDoors & \networkShapes & \drawnNetworkBoth & \drawnNetworkLabels & \drawnNetworkDoors & \drawnNetworkShapes \\
 Network and trees, weak links cut & \cutBoth & \cutLabels & \cutDoors & \cutShapes & \drawnCutBoth & \drawnCutLabels & \drawnCutDoors & \drawnCutShapes \\
 \textbf{Network and trees + optimiser (M3)} & \textbf{\flatsBoth} & \textbf{\flatsLabels} & \textbf{\flatsDoors} & \textbf{\flatsShapes} & \textbf{\drawnBoth} & \textbf{\drawnLabels} & \textbf{\drawnDoors} & \textbf{\drawnShapes} \\
+\quad lowest and highest of \repM{} trainings & \repMHomeBothLow--\repMHomeBothHigh & \repMHomeLabelsLow--\repMHomeLabelsHigh & \repMHomeDoorsLow--\repMHomeDoorsHigh & \repMHomeShapesLow--\repMHomeShapesHigh & \repMDrawnBothLow--\repMDrawnBothHigh & \repMDrawnLabelsLow--\repMDrawnLabelsHigh & \repMDrawnDoorsLow--\repMDrawnDoorsHigh & \repMDrawnShapesLow--\repMDrawnShapesHigh \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -284,7 +288,7 @@ Network and trees, weak links cut & \cutBoth & \cutLabels & \cutDoors & \cutShap
 
 \subsection{Where the evidence is weak}
 \textbf{Floor counts.} In New York the range holds the true count for \floorHolds{} of \floorTest{} buildings. The usual shortcut, height divided by 3\,m, is exactly right for \floorByThree{}. The promise holds only on average: for 6 to 10 floors it is \floorMidHolds{}. In Mumbai and Bengaluru it breaks: \indiaHolds{} instead of
-95\%. Calibrating with 50 local buildings restores it (\indiaLocalHolds{}), but then the model answers in only \indiaLocalAnswers{} of cases. Height alone is not enough evidence in these cities.
+95\%. Calibrating with 50 local buildings restores it (\indiaLocalHolds{}), but then the model answers in only \indiaLocalAnswers{} of cases.
 
 \textbf{Buildings in photos.} On \squares{} Dutch squares, heights alone reach an overlap (IoU) of \iouHeights{} with the official register, and \iouSmall{} together with the small photo network. A network almost seven times larger reaches \iouLarge{}: a difference of \largeGain{} points, with an interval from \largeGainLow{} to
 \largeGainHigh{}. Of the buildings that only the heights showed, \disputedRight{} were real, which is why the system keeps them.
@@ -297,14 +301,14 @@ With one million registered objects on a laptop, looking up an ID takes \msResol
 \textbf{``Cannot tell'' is a result.} A registry that must answer yes or no hides how good its evidence is. The smallest provable violation turns this into a number that can be planned with. An office that wants to prove violations of 30\,cm knows from~\eqref{eq:delta} that the checked value needs a standard uncertainty of about 10\,cm, before it pays for a
 flight.
 
-\textbf{Limits.} None of our methods was measured on an Indian building with known truth; we found no open data that has both an approved plan and a survey. Swiss plans may differ from Indian ones in walls, shafts and corridors. Simulated surveys have normally distributed errors and one common shift, and they find the same corners; real ones also have gross
+\textbf{Limits.} None of our methods was measured on an Indian building with known truth; we found no open data that has both an approved plan and a survey. Simulated surveys have normally distributed errors and one common shift, and they find the same corners; real ones also have gross
 errors and miss or add corners, so the key will survive less often than here. Nearly all limits in the prototype are our own choice, and an authority would have to set them. The legal mapping of object classes needs a lawyer. The high-end mode of the prototype has not been run on the graphics card it is made for. No examiner, surveyor or land office has tried the system.
 
 \textbf{Responsibility.} The probability in~\eqref{eq:p} speaks about a rule and a survey, not about guilt, and nobody should act on it without a visit and a hearing. Homes without an approved plan, as in informal settlements, get \unver{} everywhere. That must never be read as illegal. IDs, keys and plans
 reveal where and how people live, so only the public ID should ever be published.
 
 \section{Conclusion}
-Vertical property can be identified and checked with open tools today, if the system says how much its evidence is worth. A rule from metrology, a stored offset for each corner, and an optimiser over two learned models each solve one part, and each was measured against simpler methods. What is missing is not another model. It is one Indian building
+Vertical property can be identified and checked today, if the system says how much its evidence is worth. A rule from metrology, a stored offset for each corner, and an optimiser over two learned models each solve one part, and each was measured against simpler methods. What is missing is not another model but one Indian building
 with an approved plan, a drone survey and an indoor scan, open to all.
 
 \section*{Acknowledgment}
@@ -313,7 +317,7 @@ by IGN (Etalab~2.0). \ifanonymous\else\emph{To be completed by the authors: fund
 
 \section*{Availability}
 \ifanonymous Code, models, experiments and result files are public. The link is removed for review.\else
-Code, models, experiments and result files: \url{https://github.com/piyushshukla11/3D_ULPIN}. The folder \texttt{research} holds the literature log, the legal sources and an audit of the first version.\fi
+Code, models, experiments and result files: \url{https://github.com/piyushshukla11/3D_ULPIN}.\fi
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

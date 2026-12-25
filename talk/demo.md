@@ -5,10 +5,11 @@ The point to make: **a survey can prove some things and not others, and this sys
 ## Before the talk
 
 1. On the day before: `./run.sh --demo` in one terminal, `make demo-check` in another. It clicks through this page and stops at the first thing that differs.
-2. **Start `./run.sh --demo` again right before the talk.** That empties the registry; it refuses to register the same flat twice.
-3. Open `http://127.0.0.1:5181` in Chrome or Edge, full screen, and **leave the start page open for 2 minutes**. The cities load behind it.
+2. **Plug the laptop in and choose the fastest power mode.** On battery, in power-saver mode, steps that need 2 to 5 seconds took 20 to 40.
+3. **Start `./run.sh --demo` again right before the talk.** That empties the registry; it refuses to register the same flat twice.
+4. Open `http://127.0.0.1:5181` in Chrome or Edge, full screen, and **leave the start page open for 2 minutes**. The cities load behind it.
    Without that wait some steps take 10 seconds instead of 2 to 5.
-4. Have the recorded video open in another window.
+5. Have the recorded video open in another window.
 
 Needs Linux or macOS. It runs on this computer only, so the server is not reachable from outside.
 
@@ -45,4 +46,4 @@ Pause after step 10. That is the sentence people should remember.
 python scripts/demo_check.py --record ~/Work/ulpin-demo
 ```
 
-It writes `demo.mp4` and one picture per step. Neither belongs in the repository.
+It writes `demo.mp4`, without the loading pauses, and one picture per step. Neither belongs in the repository.

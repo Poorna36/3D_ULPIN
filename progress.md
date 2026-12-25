@@ -4116,3 +4116,43 @@ Let the new version run beside an older copy on the same computer.
 
 ### Status
 Complete.
+
+## Entry 0123 — 2026-12-26 IST
+
+### Request
+Be ready for a conference before its name, date and format are known: paper, talk and live demo. The team agreed on Apache-2.0. Testing a real Indian building comes later.
+
+### Changes
+- **Licence:** Apache-2.0, with `NOTICE` for everything that keeps other terms (problem statement, paper, stored papers, data). Ten unused pictures without a known source removed.
+- **Paper:** all 36 sources checked against their text (`research/citations_check.md`, `research/tools/check_quotes.py`), objections of a strict reviewer (`paper/review.md`), an anonymous version
+  (`paper/anonymous.tex`), a list of conferences (`research/conferences.md`).
+- **Talk:** `talk/slides.pptx` built by `scripts/slides.py` from the result files, with notes and six backup slides; `talk/questions.md`. `scripts/check_claims.py` now reads slides and notes too.
+- **Demo:** `run.sh --demo` (finished build, empty registry, own ports), the route in `talk/demo.md`, and `scripts/demo_check.py`, which walks it in a browser, also without internet, and records it.
+- **Read-only server:** `ULPIN_READ_ONLY`, on by default in the hosting commands. Every write request is refused except three calculations; SQLite refuses to write too.
+- **E7 repeated:** `experiments/E07_units/repeat.py` trains the networks from other random starts.
+
+### Errors and corrections
+- **A claim of ours was mostly luck.** We had said that varied training plans decide whether M3 works on plans drawn in another way (75.7% against 96.9%). Trained again, the network without them gave 75.7,
+  97.7 and 92.8 percent, and M3 between 87.7 and 98.0. What holds: a better worst case, and a clear gain from bare shapes. Paper, documents and slides now give ranges.
+- Five statements about other work were wrong or too strong. Acar widens the outlines of the base map, not the roofs. STRATA rounds positions to about 1 cm, not 10. The quote about vertical property is by two members of
+  the Survey of India, not by the agency. The minimal detectable bias is now cited from a source we read. The ULPIN has 14 characters, not digits.
+- `GET /validate` writes to the log, so refusing only write requests would not have made the server read-only. In read-only mode it no longer stores anything.
+- The test for leaked tokens still named folders that had been moved, and skipped the whole server. It now reads every file.
+- The 3D view and the first-person walk did not say that their rooms are invented; an earlier clean-up had missed them. Basements of residential towers held flats.
+- Only 2 of 31 demonstration buildings agree with a second source on height or floors. Documented in `limitations.md`, with a test; the demo uses one of the two.
+- Without internet the globe was black. The camera flew too close to buildings. "A violation of 0.41 or more" named no unit.
+- On battery one click of the demo took more than 90 seconds: the globe went on loading behind the open window. It now pauses while a window covers it, and the same click took 5.
+- The commands of the GPU notebook, run in a clean environment, showed that the newest ONNX Runtime needs CUDA 13 and driver 580. `scripts/nvidia_runtime.py` now picks the version that fits.
+
+### Verified
+- 421 backend tests, 36 site tests, lint, build, links, locked documents. The audit: 37 of 37.
+- The demo route walked with and without internet, on battery in power-saver mode, and recorded. The read-only server tried in a browser: registration refused with a reason, search for flats still works.
+- 214 numbers match their result files, 48 quotes are in their sources. The paper has 6 pages without overfull lines. Every slide was looked at.
+- The notebook up to the point where it needs a card: installation, conversion of the small model, refusal without a card.
+
+### Open
+- From the team: conference, names of the authors, their statement on AI tools, one Indian building, a run of the notebook on an NVIDIA card, revoking the old Cesium token.
+- Averaging several trained networks should make M3 steadier. Not tried.
+
+### Status
+Complete, except for the open points.

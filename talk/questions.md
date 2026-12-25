@@ -50,8 +50,8 @@ Because it sees too little: it notices only 22.4% of walls moved by half a metre
 We did not test that. Our network has about 600 thousand parameters, runs on a laptop processor in milliseconds, gives the same answer every time, and its confidence was measured.
 
 **14. How do you know that the network did not just learn the data?**
-The first one did. The Swiss data lists 76% of entrance doors more than once, and the network had learned that. We found it by drawing a storey ourselves. Now the training plans are varied, and we test on
-unseen sites and on 400 storeys that we invented: 96.9% there, 93.0% on real homes.
+The first one did. The Swiss data lists 76% of entrance doors more than once, and the network had learned that. We found it by drawing a storey ourselves. Now we also test on 400 storeys that we
+invented, and we train several times. On real homes that gives 91.5 to 93.3%. On the invented storeys it moves between 87.7 and 98.0%, so on a new kind of plan the result is partly luck.
 
 **15. What does the large GPU model bring?**
 Nothing we could measure: +0.1 points on 16 squares, with an interval from -1.7 to +2.2. Drone photos may turn into finer 3D on a strong card; we have not run that.

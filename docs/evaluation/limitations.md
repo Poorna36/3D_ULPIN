@@ -10,7 +10,7 @@ We found no open dataset with an approved plan **and** a survey of the same Indi
 |---|---|---|
 | Decision rule (M1), E3 and E4 | Simulated surveys | Errors are drawn from a normal distribution, with one common shift per survey. Real surveys also have gross errors and errors that change from place to place |
 | Natural key (M2), E2 | Real Swiss outlines, simulated surveys | A survey that finds another number of corners changes the key |
-| Rooms to flats (M3), E7 | Real Swiss homes at unseen sites; invented tower storeys | Indian plans may differ in wall thickness, shafts, corridors and in how much they show. On the invented storeys 96.9% of the flats are recovered |
+| Rooms to flats (M3), E7 | Real Swiss homes at unseen sites; invented tower storeys | Indian plans may differ in wall thickness, shafts, corridors and in how much they show. On the invented storeys, five trainings that differ only in their random start recover between 87.7 and 98.0 percent. How well it works on a new kind of plan is partly luck, and a test at home does not show it |
 | Floor count (M4), E5 and E6 | New York; a small volunteer sample from Mumbai and Bengaluru | The promised 95% fell to 84.2% in India. The Indian entries themselves are unchecked. In New York it holds on average, but only in 89.7% for 6 to 10 floors |
 | Buildings from photos, E8 | 16 Dutch squares, aerial photos at 20 cm per pixel | Indian roofs, dense settlements and drone photos |
 | Ranking of findings, E9 | Simulated decisions | Whether real examiners would agree with it |

@@ -11,7 +11,7 @@
 
 | Time | Show |
 |---|---|
-| 10 minutes | Slides 1 to 3, 5 to 8, 10 with the recorded video (75 seconds), 11 and 12 |
+| 10 minutes | Slides 1 to 3, 5 to 8, 10 with the recorded video (about 75 seconds), 11 and 12 |
 | 15 minutes | All 12 slides, the demo as video |
 | 20 minutes | All 12 slides, the demo live |
 

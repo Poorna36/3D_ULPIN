@@ -4,7 +4,7 @@
     ./run.sh --demo                                   in one terminal, started again before each check
     python scripts/demo_check.py                      in another; exit code 0 means the demo is ready
     python scripts/demo_check.py --offline            the same with the internet cut off
-    python scripts/demo_check.py --record FOLDER      slower, and saved as a video and one picture per step
+    python scripts/demo_check.py --record FOLDER      the same, saved as a video without the loading pauses, and one picture per step
 
 Needs `pip install playwright` and `playwright install chromium`.
 """
@@ -23,6 +23,21 @@ from playwright.sync_api import expect, sync_playwright
 SLOW = 8.0  # seconds after which an audience gets restless
 LOCAL = ("127.0.0.1", "localhost", None)
 SIZE = {"width": 1440, "height": 810}
+
+
+def on_battery():
+    """Linux only. Laptops slow down on battery, and then the same route takes several times as long."""
+    return any(f.read_text().strip() == "Discharging" for f in pathlib.Path("/sys/class/power_supply").glob("BAT*/status"))
+
+
+def cut(raw, video, scenes):
+    """Keep the start of each click, and what the page then shows; leave out the time in between, when it only loads."""
+    keep = []
+    for clicked, shown, left in scenes:
+        keep += [(clicked, left)] if shown - clicked < 4 else [(clicked, clicked + 1.5), (shown - 1, left)]
+    chosen = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in keep)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-vf", f"select='{chosen}',setpts=N/FRAME_RATE/TB", "-c:v", "libx264", "-crf", "20",
+                    "-pix_fmt", "yuv420p", video], check=True)
 
 
 def route(page):
@@ -106,6 +121,9 @@ def main():
     if log["entries"]:
         sys.exit("The registry has been used, and it refuses to register the same flat twice. Stop ./run.sh --demo and start it again; that empties it.")
 
+    if on_battery():
+        print("This computer runs on battery. Plug it in and choose the fastest power mode, or the demo will be slow.")
+
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-angle=gl-egl", "--ignore-gpu-blocklist"])
         extra = {}
@@ -115,26 +133,30 @@ def main():
         context = browser.new_context(viewport=SIZE, **extra)
         if args.offline:
             context.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname in LOCAL else r.abort("internetdisconnected"))
-        page, faults = context.new_page(), []
+        filming = time.time()
+        page, faults, scenes = context.new_page(), [], []
         page.on("pageerror", lambda e: faults.append(str(e)))
         page.set_default_timeout(30000)
         page.goto(args.site, wait_until="domcontentloaded")
         page.wait_for_timeout(1000 * args.wait)
+        page.set_default_timeout(90000)      # slow is reported, only wrong is an error
+        expect.set_options(timeout=90000)
         start = time.time()
         for name, _, *hold in route(page):
-            took = time.time() - start
+            shown = time.time()
+            took = shown - start
             print(f"{took:5.1f} s  {'SLOW' if took > SLOW else 'ok  '}  {name}", flush=True)
             page.wait_for_timeout(1000 * (hold[0] if hold else 3))
             if args.record:
                 page.screenshot(path=args.record / f"{name.split()[0].zfill(2)}.png")
+            scenes.append((start - filming, shown - filming, time.time() - filming))
             start = time.time()
         context.close()
         if args.record:
             raw = pathlib.Path(page.video.path())
             if shutil.which("ffmpeg"):
                 video = args.record / "demo.mp4"
-                skip = str(max(0, args.wait - 3))
-                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", skip, "-i", raw, "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", video], check=True)
+                cut(raw, video, scenes)
                 shutil.rmtree(raw.parent)
                 raw = video
             print("video:", raw)
