@@ -4,10 +4,10 @@ Attach real building outlines from Overture Maps to the pilot buildings.
     pip install overturemaps            # data-prep only, not an API dependency
     python scripts/fetch_pilot_footprints.py [--workers 6]
 
-For each pilot building in services/api/store.py, downloads Overture buildings in
+For each pilot building in src/ulpin3d/api/demo/store.py, downloads Overture buildings in
 a ~120 m box around its point and keeps the polygon that contains the point, or
 the nearest one within MAX_DISTANCE_M. Buildings with no such polygon get no
-footprint rather than a guess. Output: data/real/pilot_footprints_overture.geojson
+footprint rather than a guess. Output: data/reference/pilot_footprints_overture.geojson
 (one feature per matched building, with the Overture id, the upstream sources
 and their licences, and how the match was made).
 """
@@ -28,10 +28,10 @@ from pathlib import Path
 from shapely.geometry import Point, mapping, shape
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
-from services.api.store import BUILDINGS_DB  # noqa: E402
+sys.path.insert(0, str(REPO / "src"))
+from ulpin3d.api.demo.store import BUILDINGS_DB  # noqa: E402
 
-OUT = REPO / "data" / "real" / "pilot_footprints_overture.geojson"
+OUT = REPO / "data" / "reference" / "pilot_footprints_overture.geojson"
 HALF_BOX_DEG = 0.0006          # ~65 m each way
 MAX_DISTANCE_M = 15.0
 

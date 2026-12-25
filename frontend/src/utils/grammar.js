@@ -1,9 +1,8 @@
 /**
  * 3D ULPIN Grammar & Three-Layer Identity Architecture
- * Conforms strictly to docs/features.md, docs/contracts.md, and docs/decisions.md.
  * 
  * Layer 1: REGISTRY ID (RID)     — ULPIN14-BLD-CLSSEQ-CHK
- * Layer 2: NATURAL KEY (NK)      — SHA-256 canonical digest + 3D Morton interior point
+ * Layer 2: NATURAL KEY (NK)      — computed by the registry server from a registered solid
  * Layer 3: SPATIAL ADDRESS (SA)  — 63-bit Morton 3D grid cell cover
  */
 
@@ -11,25 +10,24 @@ export const CHARSET_ALPHANUMERIC = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 export const CROCKFORD_BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // No I, L, O, U
 
 /**
- * 10 Canonical Object Classes defined in docs/features.md Section 3.5
+ * The ten object classes (docs/specification/identifiers.md)
  */
 export const OBJECT_CLASSES = {
-  S: { code: 'S', name: 'Surface Parcel Column', geometry: 'Prism', parent: 'ULPIN', minEvidence: 'E1', color: '#10b981' },
-  B: { code: 'B', name: 'Building Envelope', geometry: 'Solid', parent: 'S', minEvidence: 'E1-E2', color: '#3b82f6' },
-  L: { code: 'L', name: 'Level / Storey', geometry: 'Slab Volume', parent: 'B', minEvidence: 'E2-E3', color: '#6366f1' },
-  U: { code: 'U', name: 'Unit (Apartment/Commercial)', geometry: 'Solid', parent: 'L', minEvidence: 'E3-E4', color: '#06b6d4' },
-  C: { code: 'C', name: 'Common Area (Lobbies/Stairs)', geometry: 'Solid', parent: 'B/L', minEvidence: 'E3-E4', color: '#8b5cf6' },
-  P: { code: 'P', name: 'Accessory (Parking/Storage)', geometry: 'Solid/Prism', parent: 'B/L/S', minEvidence: 'E3', color: '#ec4899' },
-  A: { code: 'A', name: 'Airspace Lot (Air-Rights)', geometry: 'Solid above S/B', parent: 'S', minEvidence: 'Plan+E1', color: '#f59e0b' },
+  S: { code: 'S', name: 'Surface Parcel Column', geometry: 'Prism', parent: 'ULPIN', minEvidence: 'E1', color: '#919191' },
+  B: { code: 'B', name: 'Building Envelope', geometry: 'Solid', parent: 'S', minEvidence: 'E1-E2', color: '#e5e5e5' },
+  L: { code: 'L', name: 'Level / Storey', geometry: 'Slab Volume', parent: 'B', minEvidence: 'E2-E3', color: '#a3a3a3' },
+  U: { code: 'U', name: 'Unit (Apartment/Commercial)', geometry: 'Solid', parent: 'L', minEvidence: 'E3-E4', color: '#bdbdbd' },
+  C: { code: 'C', name: 'Common Area (Lobbies/Stairs)', geometry: 'Solid', parent: 'B/L', minEvidence: 'E3-E4', color: '#b0b0b0' },
+  P: { code: 'P', name: 'Accessory (Parking/Storage)', geometry: 'Solid/Prism', parent: 'B/L/S', minEvidence: 'E3', color: '#717171' },
+  A: { code: 'A', name: 'Airspace Lot (Air-Rights)', geometry: 'Solid above S/B', parent: 'S', minEvidence: 'Plan+E1', color: '#a6a6a6' },
   T: { code: 'T', name: 'Subterranean Lot (Tunnel/Basement)', geometry: 'Solid', parent: 'S', minEvidence: 'Plan+E5', color: '#ef4444' },
-  E: { code: 'E', name: 'Elevated Corridor (Viaduct)', geometry: 'Solid (Multi-parcel)', parent: 'anchor S', minEvidence: 'Plan+E1', color: '#14b8a6' },
-  I: { code: 'I', name: 'Utility Network Segment (Drain/Conduit)', geometry: 'Line to Buffer', parent: 'T/S', minEvidence: 'E5', color: '#84cc16' },
+  E: { code: 'E', name: 'Elevated Corridor (Viaduct)', geometry: 'Solid (Multi-parcel)', parent: 'anchor S', minEvidence: 'Plan+E1', color: '#949494' },
+  I: { code: 'I', name: 'Utility Network Segment (Drain/Conduit)', geometry: 'Line to Buffer', parent: 'T/S', minEvidence: 'E5', color: '#b0b0b0' },
 };
 
 /**
  * ISO 7064 MOD 37,36 Check Symbol Algorithm
- * Catches 100% of single-character substitutions and adjacent transpositions.
- * docs/features.md Section 3.4
+ * Catches every single wrong character and 99.84% of swapped neighbours.
  */
 export function computeCheckSymbol(payload) {
   const cleanPayload = payload.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
@@ -112,7 +110,7 @@ export function parseRID(rid) {
 
 /**
  * Simple 3D Morton (Z-order) bit interleave for 63-bit spatial address
- * Quantises lon, lat, and height. docs/features.md Section 3.6 / 3.7
+ * Quantises lon, lat, and height.
  */
 export function encodeMorton3D(lon, lat, height = 0) {
   // Normalize lon (-180..180), lat (-90..90), height (-200..2000m) to 21-bit integers
@@ -128,52 +126,4 @@ export function encodeMorton3D(lon, lat, height = 0) {
     key |= (bitX << BigInt(3 * i)) | (bitY << BigInt(3 * i + 1)) | (bitZ << BigInt(3 * i + 2));
   }
   return '0x' + key.toString(16).padStart(16, '0').toUpperCase();
-}
-
-/**
- * Deterministic Natural Key mock generator from canonical parameters
- */
-export function generateNaturalKey(cls, centroid, height, version = 1) {
-  const locator = encodeMorton3D(centroid.lon, centroid.lat, centroid.h || height);
-  // Deterministic digest based on coords and class
-  const seed = `${cls}:${centroid.lat.toFixed(6)}:${centroid.lon.toFixed(6)}:${height}:${version}`;
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-    hash |= 0;
-  }
-  const hexHash = Math.abs(hash).toString(16).padStart(8, '0').toUpperCase();
-  const digest = `NK-SHA256-${hexHash}-B32-${cls}V${version}`;
-  return {
-    digest,
-    locator,
-    version,
-    precision: { xy: '1 cm', z: '1 cm' },
-    datum: 'EPSG:4979 (WGS84 3D)'
-  };
-}
-
-/**
- * Evaluates Identity Continuity Test (ICT) between old and candidate geometries
- * docs/features.md Section 3.8
- */
-export function evaluateICT(iou3d, centroidShiftMeters, sigmaNorm = 0.5) {
-  const w1 = 0.7;
-  const w2 = 0.3;
-  const shiftTerm = Math.max(0, 1 - (centroidShiftMeters / sigmaNorm));
-  const score = (w1 * iou3d) + (w2 * shiftTerm);
-
-  let result = 'AMBIGUOUS';
-  if (score >= 0.85) result = 'CONTINUE';
-  else if (score < 0.30) result = 'NEW';
-  else if (score >= 0.30 && score < 0.60) result = 'SPLIT';
-  else if (score >= 0.60 && score < 0.85) result = 'MERGE';
-
-  return {
-    score: parseFloat(score.toFixed(3)),
-    result,
-    iou3d: parseFloat(iou3d.toFixed(3)),
-    centroidShiftMeters: parseFloat(centroidShiftMeters.toFixed(2)),
-    requiresExaminerReview: result === 'AMBIGUOUS' || (score >= 0.55 && score <= 0.70)
-  };
 }

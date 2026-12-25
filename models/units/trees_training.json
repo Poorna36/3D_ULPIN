@@ -1,0 +1,37 @@
+{
+ "storeys": {
+  "train": 9281,
+  "validation": 1471,
+  "test": 2872
+ },
+ "same_flat": {
+  "rows": 2511780,
+  "features": 16,
+  "validation_average_precision": 0.9743,
+  "validation_brier": 0.0782
+ },
+ "common_area": {
+  "rows": 1091984,
+  "features": 32,
+  "validation_average_precision": 0.8426,
+  "validation_brier": 0.0351
+ },
+ "edge_features": [
+  "wall_thickness",
+  "shared_length",
+  "doors",
+  "shared_neighbours",
+  "use_a",
+  "use_b",
+  "area_a",
+  "area_b",
+  "neighbours_a",
+  "neighbours_b",
+  "doors_a",
+  "doors_b",
+  "kitchens",
+  "bathrooms",
+  "stairs",
+  "rooms"
+ ]
+}

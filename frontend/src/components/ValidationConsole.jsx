@@ -87,7 +87,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
         return <span className="badge badge-invalid">FAIL</span>;
       case 'UNVERIFIABLE':
       default:
-        return <span className="badge badge-draft" style={{ background: '#64748b' }}>UNVERIFIABLE</span>;
+        return <span className="badge badge-draft" style={{ background: '#737373' }}>UNVERIFIABLE</span>;
     }
   };
 
@@ -97,10 +97,10 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
         <div className="modal-header">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="badge badge-primary">PHASE 7 & 11 CONFORMANCE</span>
+              <span className="badge badge-draft">{building.data_label === 'REAL' ? 'REAL RECORD' : 'DEMONSTRATION RECORD'}</span>
               <span className="mono" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{building.canonical_rid || building.building_id}</span>
             </div>
-            <h2 style={{ margin: '6px 0 0 0', fontSize: '18px' }}>Multi-Tier Cadastral Validation Console (T0–T5)</h2>
+            <h2 style={{ margin: '6px 0 0 0', fontSize: '18px' }}>Validation console (T0–T4)</h2>
           </div>
           <button className="btn-icon" onClick={onClose} title="Close">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -111,19 +111,19 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
         </div>
 
         {/* Evidence Sufficiency Banner — Zero Silent PASS Upgrades doctrine */}
-        <div className="card" style={{ margin: '14px 0', borderLeft: '3px solid #f59e0b', background: '#090a0f' }}>
+        <div className="card" style={{ margin: '14px 0', borderLeft: '3px solid #f59e0b', background: '#0b0b0b' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
             <div>
               <div style={{ fontWeight: 600, fontSize: '12px', color: '#f59e0b', textTransform: 'uppercase' }}>
-                Evidence Sufficiency Ladder (Section 4.2)
+                What the evidence can support
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px' }}>
-                Zero Silent PASS Upgrades: Absent terrestrial or interior evidence strictly produces <strong>UNVERIFIABLE</strong>.
+                A check without evidence is <strong>UNVERIFIABLE</strong>, never a pass. Nothing here is a finding about a real building or its owners.
               </div>
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
               {evidence.available?.map(e => (
-                <span key={e} className="badge badge-valid" style={{ fontSize: '10px' }}>{e}</span>
+                <span key={e} className="badge badge-draft" style={{ fontSize: '10px' }}>{e}</span>
               ))}
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
               key={t.tier}
               className={`btn ${activeTier === t.tier ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => { setActiveTier(t.tier); setSelectedFinding(null); }}
-              style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px' }}
+              style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', flexShrink: 0, whiteSpace: 'nowrap' }}
             >
               <span>{t.tier}</span>
               <span style={{ fontWeight: 400, opacity: 0.8 }}>{t.name.split(' ')[0]}</span>
@@ -232,7 +232,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
 
           {/* Selected Explain Object Inspector */}
           {selectedFinding && (
-            <div className="card anim-fade-in" style={{ marginTop: '16px', background: '#090a0f', border: '1px solid var(--accent)' }}>
+            <div className="card anim-fade-in" style={{ marginTop: '16px', background: '#0b0b0b', border: '1px solid var(--accent)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
                   <span className="badge badge-primary">EXPLAIN OBJECT (Section 7.5)</span>
@@ -252,7 +252,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
                   <div className="mono" style={{ fontWeight: 600 }}>{selectedFinding.rule?.rule_id}</div>
                   <div style={{ fontSize: '11px', marginTop: '2px' }}>{selectedFinding.rule?.description}</div>
                   {selectedFinding.rule?.policy_reference && (
-                    <div style={{ marginTop: '4px', color: '#38bdf8', fontSize: '11px' }}>
+                    <div style={{ marginTop: '4px', color: '#e5e5e5', fontSize: '11px' }}>
                       <strong>Policy Ref:</strong> {selectedFinding.rule.policy_reference}
                     </div>
                   )}

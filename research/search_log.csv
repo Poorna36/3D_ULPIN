@@ -1,0 +1,56 @@
+date,source,query,total_hits,screened,new_titles
+2026-12-24,OpenAlex,3D cadastre,8916,15,15
+2026-12-24,OpenAlex,3D cadastre validation,3528,15,9
+2026-12-24,OpenAlex,3D cadastre uncertainty tolerance,245,15,14
+2026-12-24,OpenAlex,cadastral boundary positional uncertainty overlap,597,15,14
+2026-12-24,OpenAlex,volumetric parcel overlap tolerance survey accuracy,258,15,12
+2026-12-24,OpenAlex,3D property unit identifier,1178807,15,13
+2026-12-24,OpenAlex,building identifier geometry matching,205811,15,15
+2026-12-24,OpenAlex,persistent identifier building footprint change,100176,15,15
+2026-12-24,OpenAlex,robust geometric hash polygon noise,2164,15,15
+2026-12-24,OpenAlex,apartment registration 3D land administration,1608,15,15
+2026-12-24,OpenAlex,condominium cadastre BIM IFC,162,15,12
+2026-12-24,OpenAlex,undivided share apartment cadastre,47,15,14
+2026-12-24,OpenAlex,LADM 3D spatial unit,919,15,14
+2026-12-24,OpenAlex,LADM country profile,750,15,13
+2026-12-24,OpenAlex,India land records 3D cadastre,670,15,14
+2026-12-24,OpenAlex,India urban property survey drone LiDAR land records,1737,15,15
+2026-12-24,OpenAlex,unauthorised construction detection building plan point cloud,2242,15,15
+2026-12-24,OpenAlex,as-built as-planned building deviation point cloud,110138,15,15
+2026-12-24,OpenAlex,building setback compliance automated check,5071,15,15
+2026-12-24,OpenAlex,automated building permit checking 3D,36271,15,14
+2026-12-24,OpenAlex,number of floors building estimation,220249,15,15
+2026-12-24,OpenAlex,building height estimation satellite accuracy,70709,15,15
+2026-12-24,OpenAlex,storey height variation floor count uncertainty,2562,15,15
+2026-12-24,OpenAlex,conformal prediction spatial,232015,15,15
+2026-12-24,OpenAlex,selective prediction abstain regression,7162,15,15
+2026-12-24,OpenAlex,measurement uncertainty conformity assessment decision rule,40839,15,15
+2026-12-24,OpenAlex,floor plan graph neural network,44228,15,15
+2026-12-24,OpenAlex,floor plan apartment unit segmentation,3292,15,15
+2026-12-24,OpenAlex,room adjacency graph clustering dwelling,3575,15,14
+2026-12-24,OpenAlex,correlation clustering integer programming partition,48604,15,15
+2026-12-24,OpenAlex,legal physical deviation apartment probability,5186,15,14
+2026-12-24,OpenAlex,scan versus approved plan apartment verification uncertainty,1392,15,12
+2026-12-24,OpenAlex,indoor cadastre change detection point cloud,460,15,14
+2026-12-24,OpenAlex,minimum detectable change building height,263145,15,15
+2026-12-24,OpenAlex,minimum detectable deformation survey significance power,25691,15,15
+2026-12-24,OpenAlex,detectable violation measurement uncertainty planning compliance,44482,15,15
+2026-12-24,OpenAlex,statistical power detecting extra storey,6694,15,15
+2026-12-24,OpenAlex,guard band cadastral boundary,385,15,15
+2026-12-24,OpenAlex,probability of encroachment boundary uncertainty,10055,15,15
+2026-12-24,OpenAlex,inconclusive result cadastral verification,193,15,14
+2026-12-24,OpenAlex,evidence sufficiency land administration,50172,15,14
+2026-12-24,OpenAlex,3D cadastre probabilistic,459,15,11
+2026-12-24,OpenAlex,reliability internal external geodetic network minimal detectable bias,1104,15,15
+2026-12-24,OpenAlex,sibling units building deviation,33377,15,14
+2026-12-24,OpenAlex,unit identifier geometry hash versioned property,16549,15,14
+2026-12-24,OpenAlex,minimal detectable bias cadastre,721,15,14
+2026-12-24,OpenAlex,Baarda reliability theory testing procedure geodetic networks,312,15,12
+2026-12-24,OpenAlex,minimal detectable displacement building compliance,27127,15,15
+2026-12-24,OpenAlex,significance test boundary deviation cadastral survey,1683,15,13
+2026-12-24,OpenAlex,secure sketch location noisy coordinates,2256,15,15
+2026-12-24,OpenAlex,privacy preserving noisy location hash reproducible,3216,15,14
+2026-12-24,OpenAlex,rooms to dwelling units grouping floor plan,4610,15,15
+2026-12-24,OpenAlex,dwelling delineation building interior BIM apartments automatic,44,15,15
+2026-12-24,OpenAlex,UAV photogrammetry building height accuracy RMSE cadastral,322,15,13
+2026-12-24,OpenAlex,tamper evident land registry log Merkle,129,15,15

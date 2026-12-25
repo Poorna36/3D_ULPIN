@@ -1,0 +1,2965 @@
+{
+ "experiment": "E03_defects",
+ "question": "Which violations are found at which survey accuracy, and how often is a rule wrong?",
+ "data": "simulated surveys",
+ "repeats": 400,
+ "summary": {
+  "M1": {
+   "0.02": {
+    "worst_false_alarm": 0.06,
+    "worst_share_of_violations_passed": 0.0,
+    "mean_share_of_violations_passed": 0.0
+   },
+   "0.05": {
+    "worst_false_alarm": 0.0525,
+    "worst_share_of_violations_passed": 0.0125,
+    "mean_share_of_violations_passed": 0.0006
+   },
+   "0.1": {
+    "worst_false_alarm": 0.0375,
+    "worst_share_of_violations_passed": 0.0275,
+    "mean_share_of_violations_passed": 0.002
+   },
+   "0.5": {
+    "worst_false_alarm": 0.0525,
+    "worst_share_of_violations_passed": 0.0425,
+    "mean_share_of_violations_passed": 0.0088
+   }
+  },
+  "fixed limits": {
+   "0.02": {
+    "worst_false_alarm": 0.54,
+    "worst_share_of_violations_passed": 0.045,
+    "mean_share_of_violations_passed": 0.0029
+   },
+   "0.05": {
+    "worst_false_alarm": 0.64,
+    "worst_share_of_violations_passed": 0.2475,
+    "mean_share_of_violations_passed": 0.0304
+   },
+   "0.1": {
+    "worst_false_alarm": 0.985,
+    "worst_share_of_violations_passed": 0.3975,
+    "mean_share_of_violations_passed": 0.0531
+   },
+   "0.5": {
+    "worst_false_alarm": 1.0,
+    "worst_share_of_violations_passed": 0.48,
+    "mean_share_of_violations_passed": 0.1466
+   }
+  },
+  "two sigma": {
+   "0.02": {
+    "worst_false_alarm": 0.0,
+    "worst_share_of_violations_passed": 0.615,
+    "mean_share_of_violations_passed": 0.0308
+   },
+   "0.05": {
+    "worst_false_alarm": 0.07,
+    "worst_share_of_violations_passed": 0.885,
+    "mean_share_of_violations_passed": 0.1273
+   },
+   "0.1": {
+    "worst_false_alarm": 0.0775,
+    "worst_share_of_violations_passed": 0.955,
+    "mean_share_of_violations_passed": 0.3072
+   },
+   "0.5": {
+    "worst_false_alarm": 0.025,
+    "worst_share_of_violations_passed": 0.9725,
+    "mean_share_of_violations_passed": 0.696
+   }
+  }
+ },
+ "curves": {
+  "two flats overlap": {
+   "M1": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.99,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.01
+     },
+     "0.0": {
+      "PASS": 0.04,
+      "FAIL": 0.06,
+      "UNVERIFIABLE": 0.9
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.5275,
+      "UNVERIFIABLE": 0.4725
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.9675,
+      "UNVERIFIABLE": 0.0325
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.41,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.5875
+     },
+     "0.0": {
+      "PASS": 0.0475,
+      "FAIL": 0.0525,
+      "UNVERIFIABLE": 0.9
+     },
+     "0.05": {
+      "PASS": 0.0125,
+      "FAIL": 0.18,
+      "UNVERIFIABLE": 0.8075
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.4125,
+      "UNVERIFIABLE": 0.5875
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.675,
+      "UNVERIFIABLE": 0.325
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.9025,
+      "UNVERIFIABLE": 0.0975
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.6925,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.3075
+     },
+     "-0.1": {
+      "PASS": 0.2075,
+      "FAIL": 0.0075,
+      "UNVERIFIABLE": 0.785
+     },
+     "0.0": {
+      "PASS": 0.045,
+      "FAIL": 0.0375,
+      "UNVERIFIABLE": 0.9175
+     },
+     "0.05": {
+      "PASS": 0.0275,
+      "FAIL": 0.09,
+      "UNVERIFIABLE": 0.8825
+     },
+     "0.1": {
+      "PASS": 0.0075,
+      "FAIL": 0.165,
+      "UNVERIFIABLE": 0.8275
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.25,
+      "UNVERIFIABLE": 0.75
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.4225,
+      "UNVERIFIABLE": 0.5775
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.7225,
+      "UNVERIFIABLE": 0.2775
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.9825,
+      "UNVERIFIABLE": 0.0175
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.1175,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.86
+     },
+     "-0.1": {
+      "PASS": 0.055,
+      "FAIL": 0.0325,
+      "UNVERIFIABLE": 0.9125
+     },
+     "0.0": {
+      "PASS": 0.04,
+      "FAIL": 0.0425,
+      "UNVERIFIABLE": 0.9175
+     },
+     "0.05": {
+      "PASS": 0.0425,
+      "FAIL": 0.0625,
+      "UNVERIFIABLE": 0.895
+     },
+     "0.1": {
+      "PASS": 0.0225,
+      "FAIL": 0.07,
+      "UNVERIFIABLE": 0.9075
+     },
+     "0.15": {
+      "PASS": 0.03,
+      "FAIL": 0.0825,
+      "UNVERIFIABLE": 0.8875
+     },
+     "0.2": {
+      "PASS": 0.0225,
+      "FAIL": 0.08,
+      "UNVERIFIABLE": 0.8975
+     },
+     "0.3": {
+      "PASS": 0.01,
+      "FAIL": 0.1,
+      "UNVERIFIABLE": 0.89
+     },
+     "0.5": {
+      "PASS": 0.0075,
+      "FAIL": 0.1675,
+      "UNVERIFIABLE": 0.825
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 0.405,
+      "UNVERIFIABLE": 0.595
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 0.8975,
+      "UNVERIFIABLE": 0.1025
+     }
+    }
+   },
+   "fixed limits": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.4725,
+      "FAIL": 0.5275,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.0375,
+      "FAIL": 0.9625,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.9075,
+      "FAIL": 0.0925,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.4975,
+      "FAIL": 0.5025,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.2475,
+      "FAIL": 0.7525,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.09,
+      "FAIL": 0.91,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.01,
+      "FAIL": 0.99,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0025,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.975,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.765,
+      "FAIL": 0.235,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.53,
+      "FAIL": 0.47,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.3975,
+      "FAIL": 0.6025,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.245,
+      "FAIL": 0.755,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.1575,
+      "FAIL": 0.8425,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.1075,
+      "FAIL": 0.8925,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.015,
+      "FAIL": 0.985,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.66,
+      "FAIL": 0.34,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.5825,
+      "FAIL": 0.4175,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.52,
+      "FAIL": 0.48,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.48,
+      "FAIL": 0.52,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.4475,
+      "FAIL": 0.5525,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.3975,
+      "FAIL": 0.6025,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.435,
+      "FAIL": 0.565,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.2925,
+      "FAIL": 0.7075,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.2725,
+      "FAIL": 0.7275,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.085,
+      "FAIL": 0.915,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0025,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0
+     }
+    }
+   },
+   "two sigma": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.97,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.03
+     },
+     "0.05": {
+      "PASS": 0.615,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.385
+     },
+     "0.1": {
+      "PASS": 0.06,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.94
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.04,
+      "UNVERIFIABLE": 0.96
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.965,
+      "UNVERIFIABLE": 0.035
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.9975,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.0": {
+      "PASS": 0.9725,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0275
+     },
+     "0.05": {
+      "PASS": 0.885,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.1125
+     },
+     "0.1": {
+      "PASS": 0.7,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.29
+     },
+     "0.15": {
+      "PASS": 0.4625,
+      "FAIL": 0.0675,
+      "UNVERIFIABLE": 0.47
+     },
+     "0.2": {
+      "PASS": 0.2025,
+      "FAIL": 0.22,
+      "UNVERIFIABLE": 0.5775
+     },
+     "0.3": {
+      "PASS": 0.0125,
+      "FAIL": 0.785,
+      "UNVERIFIABLE": 0.2025
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.995,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.005
+     },
+     "0.0": {
+      "PASS": 0.985,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.015
+     },
+     "0.05": {
+      "PASS": 0.955,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.045
+     },
+     "0.1": {
+      "PASS": 0.8975,
+      "FAIL": 0.0175,
+      "UNVERIFIABLE": 0.085
+     },
+     "0.15": {
+      "PASS": 0.8625,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.115
+     },
+     "0.2": {
+      "PASS": 0.71,
+      "FAIL": 0.055,
+      "UNVERIFIABLE": 0.235
+     },
+     "0.3": {
+      "PASS": 0.3975,
+      "FAIL": 0.1875,
+      "UNVERIFIABLE": 0.415
+     },
+     "0.5": {
+      "PASS": 0.055,
+      "FAIL": 0.695,
+      "UNVERIFIABLE": 0.25
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.995,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.005
+     },
+     "-0.1": {
+      "PASS": 0.99,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.01
+     },
+     "0.0": {
+      "PASS": 0.985,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.015
+     },
+     "0.05": {
+      "PASS": 0.9725,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.025
+     },
+     "0.1": {
+      "PASS": 0.9675,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0325
+     },
+     "0.15": {
+      "PASS": 0.955,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.04
+     },
+     "0.2": {
+      "PASS": 0.965,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.035
+     },
+     "0.3": {
+      "PASS": 0.955,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.045
+     },
+     "0.5": {
+      "PASS": 0.8925,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.085
+     },
+     "1.0": {
+      "PASS": 0.7075,
+      "FAIL": 0.0625,
+      "UNVERIFIABLE": 0.23
+     },
+     "2.0": {
+      "PASS": 0.17,
+      "FAIL": 0.4525,
+      "UNVERIFIABLE": 0.3775
+     }
+    }
+   }
+  },
+  "too close to the boundary": {
+   "M1": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.0725,
+      "FAIL": 0.0175,
+      "UNVERIFIABLE": 0.91
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.5975,
+      "UNVERIFIABLE": 0.4025
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.63,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.37
+     },
+     "0.0": {
+      "PASS": 0.0625,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.9275
+     },
+     "0.05": {
+      "PASS": 0.0075,
+      "FAIL": 0.1225,
+      "UNVERIFIABLE": 0.87
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.425,
+      "UNVERIFIABLE": 0.575
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.8,
+      "UNVERIFIABLE": 0.2
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.9725,
+      "UNVERIFIABLE": 0.0275
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.9175,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0825
+     },
+     "-0.1": {
+      "PASS": 0.2725,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.725
+     },
+     "0.0": {
+      "PASS": 0.045,
+      "FAIL": 0.0075,
+      "UNVERIFIABLE": 0.9475
+     },
+     "0.05": {
+      "PASS": 0.02,
+      "FAIL": 0.05,
+      "UNVERIFIABLE": 0.93
+     },
+     "0.1": {
+      "PASS": 0.0075,
+      "FAIL": 0.12,
+      "UNVERIFIABLE": 0.8725
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.235,
+      "UNVERIFIABLE": 0.765
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.4275,
+      "UNVERIFIABLE": 0.5725
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.795,
+      "UNVERIFIABLE": 0.205
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.1475,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.85
+     },
+     "-0.1": {
+      "PASS": 0.07,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.925
+     },
+     "0.0": {
+      "PASS": 0.05,
+      "FAIL": 0.015,
+      "UNVERIFIABLE": 0.935
+     },
+     "0.05": {
+      "PASS": 0.0325,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.9575
+     },
+     "0.1": {
+      "PASS": 0.04,
+      "FAIL": 0.0325,
+      "UNVERIFIABLE": 0.9275
+     },
+     "0.15": {
+      "PASS": 0.02,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.9575
+     },
+     "0.2": {
+      "PASS": 0.0325,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.9425
+     },
+     "0.3": {
+      "PASS": 0.0125,
+      "FAIL": 0.085,
+      "UNVERIFIABLE": 0.9025
+     },
+     "0.5": {
+      "PASS": 0.0075,
+      "FAIL": 0.105,
+      "UNVERIFIABLE": 0.8875
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 0.4125,
+      "UNVERIFIABLE": 0.5875
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 0.9725,
+      "UNVERIFIABLE": 0.0275
+     }
+    }
+   },
+   "fixed limits": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.5125,
+      "FAIL": 0.4875,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.0075,
+      "FAIL": 0.9925,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.9875,
+      "FAIL": 0.0125,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.475,
+      "FAIL": 0.525,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.1575,
+      "FAIL": 0.8425,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.02,
+      "FAIL": 0.98,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.8725,
+      "FAIL": 0.1275,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.455,
+      "FAIL": 0.545,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.295,
+      "FAIL": 0.705,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.16,
+      "FAIL": 0.84,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.05,
+      "FAIL": 0.95,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0175,
+      "FAIL": 0.9825,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0025,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.72,
+      "FAIL": 0.28,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.56,
+      "FAIL": 0.44,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.5325,
+      "FAIL": 0.4675,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.4725,
+      "FAIL": 0.5275,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.415,
+      "FAIL": 0.585,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.4125,
+      "FAIL": 0.5875,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.3825,
+      "FAIL": 0.6175,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.2675,
+      "FAIL": 0.7325,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.155,
+      "FAIL": 0.845,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.015,
+      "FAIL": 0.985,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    }
+   },
+   "two sigma": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.9725,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0275
+     },
+     "0.05": {
+      "PASS": 0.3075,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.6925
+     },
+     "0.1": {
+      "PASS": 0.0025,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.9975
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.9975
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.97,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.03
+     },
+     "0.05": {
+      "PASS": 0.8175,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.1825
+     },
+     "0.1": {
+      "PASS": 0.475,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.525
+     },
+     "0.15": {
+      "PASS": 0.155,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.82
+     },
+     "0.2": {
+      "PASS": 0.0125,
+      "FAIL": 0.1725,
+      "UNVERIFIABLE": 0.815
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.8625,
+      "UNVERIFIABLE": 0.1375
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.9975,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.0": {
+      "PASS": 0.9825,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0175
+     },
+     "0.05": {
+      "PASS": 0.935,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.0625
+     },
+     "0.1": {
+      "PASS": 0.8375,
+      "FAIL": 0.0075,
+      "UNVERIFIABLE": 0.155
+     },
+     "0.15": {
+      "PASS": 0.6825,
+      "FAIL": 0.065,
+      "UNVERIFIABLE": 0.2525
+     },
+     "0.2": {
+      "PASS": 0.485,
+      "FAIL": 0.175,
+      "UNVERIFIABLE": 0.34
+     },
+     "0.3": {
+      "PASS": 0.135,
+      "FAIL": 0.4925,
+      "UNVERIFIABLE": 0.3725
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.985,
+      "UNVERIFIABLE": 0.015
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.995,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.005
+     },
+     "-0.1": {
+      "PASS": 0.9925,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.005
+     },
+     "0.0": {
+      "PASS": 0.975,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.025
+     },
+     "0.05": {
+      "PASS": 0.9675,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0325
+     },
+     "0.1": {
+      "PASS": 0.94,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.055
+     },
+     "0.15": {
+      "PASS": 0.9675,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.0275
+     },
+     "0.2": {
+      "PASS": 0.96,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.0375
+     },
+     "0.3": {
+      "PASS": 0.8675,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.1225
+     },
+     "0.5": {
+      "PASS": 0.86,
+      "FAIL": 0.0275,
+      "UNVERIFIABLE": 0.1125
+     },
+     "1.0": {
+      "PASS": 0.4975,
+      "FAIL": 0.145,
+      "UNVERIFIABLE": 0.3575
+     },
+     "2.0": {
+      "PASS": 0.0175,
+      "FAIL": 0.8375,
+      "UNVERIFIABLE": 0.145
+     }
+    }
+   }
+  },
+  "wall outside the plan": {
+   "M1": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.9975,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.0": {
+      "PASS": 0.0475,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.95
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.5225,
+      "UNVERIFIABLE": 0.4775
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.995,
+      "UNVERIFIABLE": 0.005
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 0.0875,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.9125
+     },
+     "-0.1": {
+      "PASS": 0.07,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.93
+     },
+     "0.0": {
+      "PASS": 0.0025,
+      "FAIL": 0.0075,
+      "UNVERIFIABLE": 0.99
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.085,
+      "UNVERIFIABLE": 0.915
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.345,
+      "UNVERIFIABLE": 0.655
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.7225,
+      "UNVERIFIABLE": 0.2775
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.9425,
+      "UNVERIFIABLE": 0.0575
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "-0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.995
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.0325,
+      "UNVERIFIABLE": 0.9675
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.065,
+      "UNVERIFIABLE": 0.935
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.17,
+      "UNVERIFIABLE": 0.83
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.3625,
+      "UNVERIFIABLE": 0.6375
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.73,
+      "UNVERIFIABLE": 0.27
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.99,
+      "UNVERIFIABLE": 0.01
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.975
+     },
+     "-0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.975
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.9775
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.9775
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.975
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.0275,
+      "UNVERIFIABLE": 0.9725
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.0475,
+      "UNVERIFIABLE": 0.9525
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.0575,
+      "UNVERIFIABLE": 0.9425
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.105,
+      "UNVERIFIABLE": 0.895
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 0.345,
+      "UNVERIFIABLE": 0.655
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 0.97,
+      "UNVERIFIABLE": 0.03
+     }
+    }
+   },
+   "fixed limits": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.46,
+      "FAIL": 0.54,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.0025,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 0.9125,
+      "FAIL": 0.0875,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.865,
+      "FAIL": 0.135,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.4775,
+      "FAIL": 0.5225,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.17,
+      "FAIL": 0.83,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0175,
+      "FAIL": 0.9825,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.41,
+      "FAIL": 0.59,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.3475,
+      "FAIL": 0.6525,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.19,
+      "FAIL": 0.81,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.1425,
+      "FAIL": 0.8575,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.065,
+      "FAIL": 0.935,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0125,
+      "FAIL": 0.9875,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0125,
+      "FAIL": 0.9875,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.0325,
+      "FAIL": 0.9675,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.0275,
+      "FAIL": 0.9725,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.025,
+      "FAIL": 0.975,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.03,
+      "FAIL": 0.97,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0275,
+      "FAIL": 0.9725,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0275,
+      "FAIL": 0.9725,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.03,
+      "FAIL": 0.97,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.025,
+      "FAIL": 0.975,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.015,
+      "FAIL": 0.985,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0025,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    }
+   },
+   "two sigma": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 0.92,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.08
+     },
+     "-0.1": {
+      "PASS": 0.9,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.1
+     },
+     "0.0": {
+      "PASS": 0.0025,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.9975
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.995
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.495,
+      "UNVERIFIABLE": 0.505
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.9925,
+      "UNVERIFIABLE": 0.0075
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 0.9125,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0875
+     },
+     "-0.1": {
+      "PASS": 0.865,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.135
+     },
+     "0.0": {
+      "PASS": 0.4775,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.52
+     },
+     "0.05": {
+      "PASS": 0.17,
+      "FAIL": 0.015,
+      "UNVERIFIABLE": 0.815
+     },
+     "0.1": {
+      "PASS": 0.0175,
+      "FAIL": 0.16,
+      "UNVERIFIABLE": 0.8225
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.4875,
+      "UNVERIFIABLE": 0.5125
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.8475,
+      "UNVERIFIABLE": 0.1525
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.8925,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.1075
+     },
+     "-0.1": {
+      "PASS": 0.855,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.145
+     },
+     "0.0": {
+      "PASS": 0.7575,
+      "FAIL": 0.03,
+      "UNVERIFIABLE": 0.2125
+     },
+     "0.05": {
+      "PASS": 0.62,
+      "FAIL": 0.0675,
+      "UNVERIFIABLE": 0.3125
+     },
+     "0.1": {
+      "PASS": 0.4725,
+      "FAIL": 0.15,
+      "UNVERIFIABLE": 0.3775
+     },
+     "0.15": {
+      "PASS": 0.2725,
+      "FAIL": 0.315,
+      "UNVERIFIABLE": 0.4125
+     },
+     "0.2": {
+      "PASS": 0.135,
+      "FAIL": 0.485,
+      "UNVERIFIABLE": 0.38
+     },
+     "0.3": {
+      "PASS": 0.015,
+      "FAIL": 0.8425,
+      "UNVERIFIABLE": 0.1425
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0025
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.9,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.095
+     },
+     "-0.1": {
+      "PASS": 0.8475,
+      "FAIL": 0.0075,
+      "UNVERIFIABLE": 0.145
+     },
+     "0.0": {
+      "PASS": 0.87,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.12
+     },
+     "0.05": {
+      "PASS": 0.8575,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.1375
+     },
+     "0.1": {
+      "PASS": 0.86,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.135
+     },
+     "0.15": {
+      "PASS": 0.8825,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.1075
+     },
+     "0.2": {
+      "PASS": 0.84,
+      "FAIL": 0.0125,
+      "UNVERIFIABLE": 0.1475
+     },
+     "0.3": {
+      "PASS": 0.815,
+      "FAIL": 0.02,
+      "UNVERIFIABLE": 0.165
+     },
+     "0.5": {
+      "PASS": 0.7175,
+      "FAIL": 0.0425,
+      "UNVERIFIABLE": 0.24
+     },
+     "1.0": {
+      "PASS": 0.41,
+      "FAIL": 0.21,
+      "UNVERIFIABLE": 0.38
+     },
+     "2.0": {
+      "PASS": 0.0125,
+      "FAIL": 0.895,
+      "UNVERIFIABLE": 0.0925
+     }
+    }
+   }
+  },
+  "storey too high": {
+   "M1": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 0.0775,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.9225
+     },
+     "-0.1": {
+      "PASS": 0.9675,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0325
+     },
+     "0.0": {
+      "PASS": 0.04,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.96
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.19,
+      "UNVERIFIABLE": 0.81
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.8225,
+      "UNVERIFIABLE": 0.1775
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "-0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.9975
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.975
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.1,
+      "UNVERIFIABLE": 0.9
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.3075,
+      "UNVERIFIABLE": 0.6925
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.5875,
+      "UNVERIFIABLE": 0.4125
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.9525,
+      "UNVERIFIABLE": 0.0475
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.005,
+      "UNVERIFIABLE": 0.995
+     },
+     "-0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.0025,
+      "UNVERIFIABLE": 0.9975
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 0.0125,
+      "UNVERIFIABLE": 0.9875
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.02,
+      "UNVERIFIABLE": 0.98
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.0275,
+      "UNVERIFIABLE": 0.9725
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.04,
+      "UNVERIFIABLE": 0.96
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.1175,
+      "UNVERIFIABLE": 0.8825
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.305,
+      "UNVERIFIABLE": 0.695
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.8475,
+      "UNVERIFIABLE": 0.1525
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.0325,
+      "UNVERIFIABLE": 0.9675
+     },
+     "-0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.0525,
+      "UNVERIFIABLE": 0.9475
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 0.05,
+      "UNVERIFIABLE": 0.95
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.0425,
+      "UNVERIFIABLE": 0.9575
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.05,
+      "UNVERIFIABLE": 0.95
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.0425,
+      "UNVERIFIABLE": 0.9575
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.03,
+      "UNVERIFIABLE": 0.97
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.0425,
+      "UNVERIFIABLE": 0.9575
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.0575,
+      "UNVERIFIABLE": 0.9425
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 0.175,
+      "UNVERIFIABLE": 0.825
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 0.9325,
+      "UNVERIFIABLE": 0.0675
+     }
+    }
+   },
+   "fixed limits": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 0.53,
+      "FAIL": 0.47,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 1.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.4775,
+      "FAIL": 0.5225,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.045,
+      "FAIL": 0.955,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 0.36,
+      "FAIL": 0.64,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.655,
+      "FAIL": 0.345,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.36,
+      "FAIL": 0.64,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.195,
+      "FAIL": 0.805,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.055,
+      "FAIL": 0.945,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0075,
+      "FAIL": 0.9925,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.015,
+      "FAIL": 0.985,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.0425,
+      "FAIL": 0.9575,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.035,
+      "FAIL": 0.965,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.005,
+      "FAIL": 0.995,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0025,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0125,
+      "FAIL": 0.9875,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "-0.1": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    }
+   },
+   "two sigma": {
+    "0.02": {
+     "-0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "-0.1": {
+      "PASS": 0.39,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 0.61
+     },
+     "0.0": {
+      "PASS": 0.0,
+      "FAIL": 0.0,
+      "UNVERIFIABLE": 1.0
+     },
+     "0.05": {
+      "PASS": 0.0,
+      "FAIL": 0.04,
+      "UNVERIFIABLE": 0.96
+     },
+     "0.1": {
+      "PASS": 0.0,
+      "FAIL": 0.54,
+      "UNVERIFIABLE": 0.46
+     },
+     "0.15": {
+      "PASS": 0.0,
+      "FAIL": 0.9525,
+      "UNVERIFIABLE": 0.0475
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.05": {
+     "-0.3": {
+      "PASS": 0.3,
+      "FAIL": 0.07,
+      "UNVERIFIABLE": 0.63
+     },
+     "-0.1": {
+      "PASS": 0.59,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.4
+     },
+     "0.0": {
+      "PASS": 0.2925,
+      "FAIL": 0.0675,
+      "UNVERIFIABLE": 0.64
+     },
+     "0.05": {
+      "PASS": 0.1275,
+      "FAIL": 0.2475,
+      "UNVERIFIABLE": 0.625
+     },
+     "0.1": {
+      "PASS": 0.0325,
+      "FAIL": 0.4975,
+      "UNVERIFIABLE": 0.47
+     },
+     "0.15": {
+      "PASS": 0.005,
+      "FAIL": 0.7975,
+      "UNVERIFIABLE": 0.1975
+     },
+     "0.2": {
+      "PASS": 0.0,
+      "FAIL": 0.92,
+      "UNVERIFIABLE": 0.08
+     },
+     "0.3": {
+      "PASS": 0.0,
+      "FAIL": 0.9975,
+      "UNVERIFIABLE": 0.0025
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.1": {
+     "-0.3": {
+      "PASS": 0.575,
+      "FAIL": 0.03,
+      "UNVERIFIABLE": 0.395
+     },
+     "-0.1": {
+      "PASS": 0.63,
+      "FAIL": 0.0325,
+      "UNVERIFIABLE": 0.3375
+     },
+     "0.0": {
+      "PASS": 0.525,
+      "FAIL": 0.0775,
+      "UNVERIFIABLE": 0.3975
+     },
+     "0.05": {
+      "PASS": 0.455,
+      "FAIL": 0.1175,
+      "UNVERIFIABLE": 0.4275
+     },
+     "0.1": {
+      "PASS": 0.35,
+      "FAIL": 0.1325,
+      "UNVERIFIABLE": 0.5175
+     },
+     "0.15": {
+      "PASS": 0.31,
+      "FAIL": 0.2125,
+      "UNVERIFIABLE": 0.4775
+     },
+     "0.2": {
+      "PASS": 0.1825,
+      "FAIL": 0.3075,
+      "UNVERIFIABLE": 0.51
+     },
+     "0.3": {
+      "PASS": 0.065,
+      "FAIL": 0.5775,
+      "UNVERIFIABLE": 0.3575
+     },
+     "0.5": {
+      "PASS": 0.0,
+      "FAIL": 0.95,
+      "UNVERIFIABLE": 0.05
+     },
+     "1.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     },
+     "2.0": {
+      "PASS": 0.0,
+      "FAIL": 1.0,
+      "UNVERIFIABLE": 0.0
+     }
+    },
+    "0.5": {
+     "-0.3": {
+      "PASS": 0.625,
+      "FAIL": 0.015,
+      "UNVERIFIABLE": 0.36
+     },
+     "-0.1": {
+      "PASS": 0.655,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.32
+     },
+     "0.0": {
+      "PASS": 0.6325,
+      "FAIL": 0.0225,
+      "UNVERIFIABLE": 0.345
+     },
+     "0.05": {
+      "PASS": 0.6475,
+      "FAIL": 0.03,
+      "UNVERIFIABLE": 0.3225
+     },
+     "0.1": {
+      "PASS": 0.6275,
+      "FAIL": 0.03,
+      "UNVERIFIABLE": 0.3425
+     },
+     "0.15": {
+      "PASS": 0.6125,
+      "FAIL": 0.0275,
+      "UNVERIFIABLE": 0.36
+     },
+     "0.2": {
+      "PASS": 0.6825,
+      "FAIL": 0.01,
+      "UNVERIFIABLE": 0.3075
+     },
+     "0.3": {
+      "PASS": 0.61,
+      "FAIL": 0.02,
+      "UNVERIFIABLE": 0.37
+     },
+     "0.5": {
+      "PASS": 0.5625,
+      "FAIL": 0.025,
+      "UNVERIFIABLE": 0.4125
+     },
+     "1.0": {
+      "PASS": 0.4375,
+      "FAIL": 0.07,
+      "UNVERIFIABLE": 0.4925
+     },
+     "2.0": {
+      "PASS": 0.035,
+      "FAIL": 0.76,
+      "UNVERIFIABLE": 0.205
+     }
+    }
+   }
+  }
+ },
+ "one_extra_storey": {
+  "0.05": {
+   "one storey too many": {
+    "FAIL": 1.0
+   },
+   "as planned": {
+    "UNVERIFIABLE": 1.0
+   }
+  },
+  "0.2": {
+   "one storey too many": {
+    "FAIL": 1.0
+   },
+   "as planned": {
+    "UNVERIFIABLE": 0.985,
+    "FAIL": 0.015
+   }
+  },
+  "0.5": {
+   "one storey too many": {
+    "FAIL": 0.9975,
+    "UNVERIFIABLE": 0.0025
+   },
+   "as planned": {
+    "UNVERIFIABLE": 0.96,
+    "FAIL": 0.04
+   }
+  },
+  "1.0": {
+   "one storey too many": {
+    "FAIL": 0.5225,
+    "UNVERIFIABLE": 0.4775
+   },
+   "as planned": {
+    "UNVERIFIABLE": 0.9925,
+    "FAIL": 0.0075
+   }
+  }
+ },
+ "planted_in_exact_model": {
+  "OVERLAP": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "UNDERCOUNT": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "HEIGHT_ERROR": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "SPLIT_ORPHAN": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "MISSING_COMMON": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "OPEN_SURFACE": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "INVERTED_FACES": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "SELF_CROSSING": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  },
+  "DUPLICATE": {
+   "found": 12,
+   "of": 12,
+   "ci95": [
+    0.758,
+    1.0
+   ]
+  }
+ },
+ "findings_on_clean_model": 0,
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

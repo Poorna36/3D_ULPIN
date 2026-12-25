@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "name": "MZ-1_Boundary",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "MZ-1",
+        "name": "Worli / Lower Parel / Fort / Nariman Point",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "data_provenance": "PROXY",
+        "source": "MCGM Open GIS / Overture Maps Boundary",
+        "crs": "EPSG:4326",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.812,
+              18.995
+            ],
+            [
+              72.835,
+              18.995
+            ],
+            [
+              72.842,
+              18.94
+            ],
+            [
+              72.834,
+              18.922
+            ],
+            [
+              72.821,
+              18.922
+            ],
+            [
+              72.811,
+              18.955
+            ],
+            [
+              72.812,
+              18.995
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

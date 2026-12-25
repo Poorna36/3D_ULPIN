@@ -1,0 +1,224 @@
+[
+  {
+    "finding": "A1",
+    "requirement": "Invalid geometry must not receive an ID",
+    "passed": false,
+    "observed": "one point sent to /allocate: HTTP 201, ID MH2700010001A1-B0000-U00001-7"
+  },
+  {
+    "finding": "A2",
+    "requirement": "Validation must not pass a check that did not run",
+    "passed": false,
+    "observed": "flat overlapping its neighbour by half: overall PASS, tiers missing from the answer ['T2', 'T3'], passed with no evidence ['T4']"
+  },
+  {
+    "finding": "A3",
+    "requirement": "Reported status, sign-off and confidence must come from records",
+    "passed": false,
+    "observed": "object that was never validated shown as {'PASS'}, unsigned record signed by SYS_ADMIN, confidence 0.99"
+  },
+  {
+    "finding": "A4",
+    "requirement": "Missing floors must be reported, and a height offset is not ten violations",
+    "passed": false,
+    "observed": "3 floors missing: 0 reported. The whole building 0.6 m too high: 10 findings"
+  },
+  {
+    "finding": "A5",
+    "requirement": "Extra floors must be reported by the level detector",
+    "passed": false,
+    "observed": "12 floors seen, 10 planned: 0 extra floors reported"
+  },
+  {
+    "finding": "A6",
+    "requirement": "Two flats without labels must not be merged silently",
+    "passed": false,
+    "observed": "8 rooms without labels, walls or doors: 1 flat(s), highest confidence claimed 0.95"
+  },
+  {
+    "finding": "A7",
+    "requirement": "Examiner decisions must change the ranking model",
+    "passed": false,
+    "observed": "score before and after 50 rejections: -0.029058, -0.029058"
+  },
+  {
+    "finding": "A8",
+    "requirement": "The natural key must depend on shape and place, not on triangulation",
+    "passed": false,
+    "observed": "same solid with another diagonal, same key: False. Key uses location: False"
+  },
+  {
+    "finding": "A9",
+    "requirement": "The spatial address must cover the whole object or say it does not",
+    "passed": false,
+    "observed": "100 cells returned, 2688 needed, flagged incomplete: False"
+  },
+  {
+    "finding": "A10",
+    "requirement": "The interior point must lie inside the object",
+    "passed": false,
+    "observed": "L-shaped flat: point (4.07, 4.07) inside: False"
+  },
+  {
+    "finding": "A11",
+    "requirement": "The documented error detection of the check character must be true",
+    "passed": false,
+    "observed": "72 of 45,360 swapped pairs missed; text claims 100%: True"
+  },
+  {
+    "finding": "A12",
+    "requirement": "Injected defects must have the size they claim",
+    "passed": false,
+    "observed": "a 0.10 m error moves the top by 2.25 m; no generator for ['SPLIT_ORPHAN']"
+  },
+  {
+    "finding": "A13",
+    "requirement": "Published numbers must have a benchmark behind them",
+    "passed": false,
+    "observed": "claims without a benchmark: ['10^7', '42 ms']; page generated from result files, numbers checked by CI: False"
+  },
+  {
+    "finding": "A14",
+    "requirement": "Exports must contain geometry, and imports must not invent it",
+    "passed": false,
+    "observed": "CityJSON has geometry: False; a room without a shape gets 100 m2: True"
+  },
+  {
+    "finding": "A15",
+    "requirement": "Coordinate systems must match the places they are used for",
+    "passed": false,
+    "observed": "Bengaluru in zone 44N: True; only northern legacy zones listed: True"
+  },
+  {
+    "finding": "A16",
+    "requirement": "Statutes must be current, and unproven bases must be ASSUMED",
+    "passed": false,
+    "observed": "Karnataka flats: Karnataka Apartment Ownership Act 1972; tunnel basis ENACTED; airspace basis STATUTORY_RESTRICTION"
+  },
+  {
+    "finding": "A17",
+    "requirement": "Real buildings must not carry unsourced findings",
+    "passed": false,
+    "observed": "real buildings with findings: ['Vishweshwariah Towers', 'Lodha World One']; IDs marked verified: 188; examiner IDs: 2"
+  },
+  {
+    "finding": "A18",
+    "requirement": "Hand-drawn data must not be labelled REAL",
+    "passed": false,
+    "observed": "hand-drawn files labelled REAL: 7"
+  },
+  {
+    "finding": "A19",
+    "requirement": "The site must not invent answers when the server gives none",
+    "passed": false,
+    "observed": "answers made up in the browser: 3, for example ['EXAMINER-MH-CAD-401', 'EXAMINER-MH-SENIOR-108']"
+  },
+  {
+    "finding": "A20",
+    "requirement": "A key shown as SHA-256 must be one",
+    "passed": false,
+    "observed": "files that show a short checksum as NK-SHA256: ['frontend/src/components/DetailPanel.jsx', 'frontend/src/mock/api.js', 'frontend/src/mock/bengaluru_buildings.js', 'frontend/src/mock/mumbai_buildings.js', 'frontend/src/utils/grammar.js']"
+  },
+  {
+    "finding": "A21",
+    "requirement": "Tests must not depend on a database left on one computer",
+    "passed": false,
+    "observed": "the tests create their own registry: False"
+  },
+  {
+    "finding": "A22",
+    "requirement": "Overlaps must be exact at map coordinates",
+    "passed": false,
+    "observed": "true overlap 1.200 m3, reported 5.576; two flats that only touch: 5.248"
+  },
+  {
+    "finding": "A23",
+    "requirement": "A missing area must not count as the approved area",
+    "passed": false,
+    "observed": "flat approved with 130 m2 and never measured: PASS, 0% deviation"
+  },
+  {
+    "finding": "A24",
+    "requirement": "A worse sensor must not make it easier to pass",
+    "passed": false,
+    "observed": "documents that describe a pass within two standard errors: ['docs/pipeline.md', 'docs/validation.md']"
+  },
+  {
+    "finding": "A25",
+    "requirement": "Rooms from an IFC file must keep their shape",
+    "passed": false,
+    "observed": "L-shaped room of 63 m2 with 6 corners read as 20 m2 with 4 corners, labelled REAL"
+  },
+  {
+    "finding": "A26",
+    "requirement": "Drawing units must be read",
+    "passed": false,
+    "observed": "room of 25 m2 drawn in millimetres read as 2.5e+07 m2"
+  },
+  {
+    "finding": "A27",
+    "requirement": "A storey must not cover its courtyard",
+    "passed": false,
+    "observed": "rooms of 72 m2 and 3 m height: storey of 288 m3, 216 expected"
+  },
+  {
+    "finding": "A28",
+    "requirement": "An unclear case must not get an ID",
+    "passed": false,
+    "observed": "flat moved by a quarter of its width: got the ID MH2700010001AA-B0000-U00002-H without an examiner"
+  },
+  {
+    "finding": "A29",
+    "requirement": "The hash of a version must cover every field",
+    "passed": false,
+    "observed": "approved area and signature changed in the database: chain still valid: True"
+  },
+  {
+    "finding": "A30",
+    "requirement": "A map search must not return objects without a place",
+    "passed": false,
+    "observed": "object without coordinates found on the world map: True"
+  },
+  {
+    "finding": "A31",
+    "requirement": "Point spacing must be the distance to the next point",
+    "passed": false,
+    "observed": "points every 0.5 m: spacing reported as 21.6391 m"
+  },
+  {
+    "finding": "A32",
+    "requirement": "Every object must be registered under its real parent",
+    "passed": false,
+    "observed": "parcel registered: False; parking bays lie in the basement (T) and were registered under {'B'}"
+  },
+  {
+    "finding": "A33",
+    "requirement": "Missing evidence must not be recorded as evidence",
+    "passed": false,
+    "observed": "registered without evidence, recorded as ['E1']"
+  },
+  {
+    "finding": "A34",
+    "requirement": "An unknown place must not get the law of Mumbai",
+    "passed": false,
+    "observed": "flat in France: Maharashtra Apartment Ownership Act 1970"
+  },
+  {
+    "finding": "A35",
+    "requirement": "Coordinates outside the grid must be an error",
+    "passed": false,
+    "observed": "5 m west of the grid gives cell 0, the same as its corner"
+  },
+  {
+    "finding": "A36",
+    "requirement": "The site must not call buildings verified, nor state rights",
+    "passed": false,
+    "observed": "\"Verified\" for every building in 2 lists; invented fields in the records: ['rrr_rights', 'share_value', 'sla_survey_plan', 'tenure']"
+  },
+  {
+    "finding": "A37",
+    "requirement": "A signature must not be pretended",
+    "passed": false,
+    "observed": "pages that report a signature without calling the server: ['backend/console/ui.js']"
+  }
+]

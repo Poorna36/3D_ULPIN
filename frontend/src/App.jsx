@@ -15,6 +15,7 @@ const OpenAPISandboxModal = lazy(() => import('./components/OpenAPISandboxModal.
 const CadastreExportModal = lazy(() => import('./components/CadastreExportModal.jsx'));
 const PhotogrammetryPage = lazy(() => import('./components/PhotogrammetryPage.jsx'));
 import { QUALITY_PRESETS, detectQuality, resolveQuality, saveQualityChoice } from './utils/graphicsQuality.js';
+import { graphicsFor, resolveCompute, saveCompute } from './utils/computeMode.js';
 import { getJobOverlays, listJobs, surveyLayerFor } from './photogrammetry/api.js';
 import { getBuildings, getParcels, getAllPilotDataAsync, ALL_FALLBACK_PARCELS } from './mock/api.js';
 
@@ -30,16 +31,16 @@ function IonNotice() {
   return (
     <div role="status" style={{
       position: 'fixed', right: 24, bottom: 76, zIndex: 95, maxWidth: 340, padding: '10px 12px',
-      borderRadius: 10, background: 'rgba(9, 11, 17, 0.95)', border: '1px solid #334155',
-      color: '#cbd5e1', fontSize: 12, lineHeight: 1.45, boxShadow: '0 8px 24px rgba(0,0,0,.5)',
+      borderRadius: 10, background: 'rgba(12, 12, 12, 0.95)', border: '1px solid #404040',
+      color: '#d4d4d4', fontSize: 12, lineHeight: 1.45, boxShadow: '0 8px 24px rgba(0,0,0,.5)',
     }}>
-      <strong style={{ color: '#f8fafc' }}>No Cesium ion token</strong>: flat terrain and ArcGIS imagery;
+      <strong style={{ color: '#fafafa' }}>No Cesium ion token</strong>: flat terrain and ArcGIS imagery;
       3D buildings and the Google mesh are off. Set <code>VITE_CESIUM_ION_TOKEN</code> in
       {' '}<code>frontend/.env.local</code> to enable them.
       <button type="button" onClick={() => {
         try { sessionStorage.setItem('tesseract.ionNotice', 'hidden'); } catch { /* private mode */ }
         setHidden(true);
-      }} style={{ marginLeft: 8, background: 'none', border: 0, color: '#38bdf8', cursor: 'pointer', font: 'inherit' }}>
+      }} style={{ marginLeft: 8, background: 'none', border: 0, color: '#e5e5e5', cursor: 'pointer', font: 'inherit' }}>
         Dismiss
       </button>
     </div>
@@ -66,22 +67,22 @@ const CITY_INFO = {
   bengaluru: {
     label: 'Bengaluru', country: 'India',
     desc: 'Primary engineering pilot — mixed-use high-rise urban context',
-    color: '#00d4ff',
+    color: '#ffffff',
   },
   mumbai: {
     label: 'Mumbai', country: 'India',
     desc: 'Indian validation — vertical density & complex parcel relationships',
-    color: '#10d97e',
+    color: '#e5e5e5',
   },
   netherlands: {
     label: 'Rotterdam', country: 'Netherlands',
     desc: 'Geospatial benchmark — BAG/AHN4 LiDAR, mixed-use cityscape',
-    color: '#f59e0b',
+    color: '#d4d4d4',
   },
   singapore: {
     label: 'Singapore', country: 'Singapore',
     desc: 'International strata benchmark — 3D space parcels, volumetric titles',
-    color: '#a855f7',
+    color: '#c2c2c2',
   },
 };
 
@@ -104,6 +105,7 @@ export default function App() {
   const [selectedBuilding, setSelected]   = useState(null);
   const [layers, setLayers]               = useState(DEFAULT_LAYERS);
   const [quality, setQuality]             = useState(INITIAL_QUALITY);
+  const [compute, setCompute]             = useState(() => resolveCompute());
   // Drone surveys shown on the globe (orthophoto drape + 3D mesh), one per job.
   const [surveyLayers, setSurveyLayers]   = useState([]);
   const addSurveyLayer = useCallback((survey) => {
@@ -133,19 +135,18 @@ export default function App() {
     setLayers(prev => ({ ...prev, google3d: QUALITY_PRESETS[id].google3d,
                          tileset3d: QUALITY_PRESETS[id].osmDefault }));
   }, []);
+  // Performance mode: travels with every survey job and sets the matching graphics.
+  const handleComputeChange = useCallback((choice) => {
+    saveCompute(choice);
+    setCompute({ choice, source: 'saved' });
+    handleQualityChange(graphicsFor(choice, detectQuality().id));
+  }, [handleQualityChange]);
   const [explodedFloor, setExplodedFloor] = useState(null);
   const [showPhotogrammetryPage, setShowPhotogrammetryPage] = useState(false);
   const [cityBanner, setCityBanner]       = useState(null);
   const [showLanding, setShowLanding]     = useState(true);
   const [landingExiting, setLandingExiting] = useState(false);
 
-  // Prefetch CesiumViewer chunk while landing page is visible without creating a WebGL context
-  useEffect(() => {
-    const id = typeof requestIdleCallback !== 'undefined'
-      ? requestIdleCallback(() => import('./components/CesiumViewer.jsx'))
-      : setTimeout(() => import('./components/CesiumViewer.jsx'), 1500);
-    return () => (typeof cancelIdleCallback !== 'undefined' ? cancelIdleCallback(id) : clearTimeout(id));
-  }, []);
   // Interior walkthrough state
   const [interiorActive, setInteriorActive] = useState(false);
   const [currentFloorIdx, setCurrentFloorIdx] = useState(0);
@@ -187,24 +188,6 @@ export default function App() {
     setSelected(null);
     setFlyTimestamp(Date.now());
   }, []);
-
-  // Real-world conflict scenario launcher
-  const handleTriggerConflict = useCallback((scenario) => {
-    if (scenario.city && scenario.city !== city) {
-      handleCitySelect(scenario.city, 'globe');
-    }
-    const targetBld = allBuildings.find(b => b.building_id === scenario.building_id) || null;
-    if (targetBld) {
-      setSelected(targetBld);
-    }
-    if (scenario.coords) {
-      cameraControlsRef.current?.flyToCoords(scenario.coords);
-    }
-    setShowConflicts(false);
-    setTimeout(() => {
-      setShowValidation(true);
-    }, 2200);
-  }, [city, allBuildings, handleCitySelect]);
 
   const handleEnterApp = useCallback((targetCity) => {
     if (targetCity && typeof targetCity === 'string') {
@@ -322,13 +305,18 @@ export default function App() {
   }, [city, handleCitySelect]);
 
   // Interior walkthrough handlers
-  const handleEnterInterior = useCallback(() => {
-    if (!selectedBuilding) return;
+  // `bld` is passed when the button also selects the building in the same
+  // click, before selectedBuilding has updated. Buttons wired straight to this
+  // handler pass a click event instead, which is ignored.
+  const handleEnterInterior = useCallback((bld) => {
+    const target = bld?.building_id ? bld : selectedBuilding;
+    if (!target) return;
+    if (target !== selectedBuilding) setSelected(target);
     setInteriorActive(true);
     setCurrentFloorIdx(0);
     // buildFullFloorList synthesizes ALL floors from floor_count, not just named key floors
-    const floorList = buildFullFloorList(selectedBuilding);
-    flyToFloorFnRef.current?.(selectedBuilding, 0, floorList);
+    const floorList = buildFullFloorList(target);
+    flyToFloorFnRef.current?.(target, 0, floorList);
   }, [selectedBuilding]);
 
   const handleExitInterior = useCallback(() => {
@@ -383,6 +371,8 @@ export default function App() {
           onOpenPhotogrammetry={() => setShowPhotogrammetryPage(true)}
           quality={quality}
           onQualityChange={handleQualityChange}
+          compute={compute}
+          onComputeChange={handleComputeChange}
           allBuildings={allBuildings}
           onSelectBuilding={handleBuildingSelectFromSearch}
         />
@@ -402,9 +392,12 @@ export default function App() {
 
       {/* 3. Full-Bleed 3D Cesium Engine (Earth Globe) */}
       <div style={{ width: '100%', height: '100%' }}>
-        {(!showLanding || landingExiting) && (
-          <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#020912' }} />}>
+        {/* Mounted behind the (opaque) landing page too, so it can load the
+            pilot cities' 3D tiles before you open one. */}
+        {(
+          <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#0a0a0a' }} />}>
             <CesiumViewer
+              prewarm={showLanding && !landingExiting}
               city={city}
               flyTimestamp={flyTimestamp}
               buildings={buildings}
@@ -463,7 +456,6 @@ export default function App() {
       {showConflicts && (
         <ConflictWorkflowModal
           onClose={() => setShowConflicts(false)}
-          onTriggerScenario={handleTriggerConflict}
         />
       )}
 
@@ -475,10 +467,7 @@ export default function App() {
       )}
 
       {showSandbox && (
-        <OpenAPISandboxModal
-          building={selectedBuilding || (buildings && buildings[0]) || (allBuildings && allBuildings[0])}
-          onClose={() => setShowSandbox(false)}
-        />
+        <OpenAPISandboxModal onClose={() => setShowSandbox(false)} />
       )}
 
       {showExport && (selectedBuilding || (buildings && buildings[0]) || (allBuildings && allBuildings[0])) && (
@@ -532,9 +521,9 @@ export default function App() {
 
       <style>{`
         .photogrammetry-fab {
-          background: rgba(56, 189, 248, 0.12);
-          border-color: rgba(56, 189, 248, 0.4);
-          color: #38bdf8;
+          background: rgba(229, 229, 229, 0.12);
+          border-color: rgba(229, 229, 229, 0.4);
+          color: #e5e5e5;
           padding: 8px 18px;
           font-size: 13px; font-weight: 500;
           border-radius: var(--r-pill);
@@ -544,8 +533,8 @@ export default function App() {
           display: flex; align-items: center; gap: 8px;
         }
         .photogrammetry-fab:hover {
-          background: rgba(56, 189, 248, 0.2);
-          border-color: #38bdf8;
+          background: rgba(229, 229, 229, 0.2);
+          border-color: #e5e5e5;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
         }
 
@@ -556,7 +545,7 @@ export default function App() {
           left: 50%; transform: translateX(-50%);
           z-index: 200;
           display: flex; align-items: center; gap: 10px;
-          background: rgba(10,22,40,0.92);
+          background: rgba(18,18,18,0.92);
           backdrop-filter: blur(12px);
           border: 1px solid var(--border-strong);
           border-radius: var(--r-pill);
@@ -567,7 +556,7 @@ export default function App() {
         }
         .city-loading-spinner {
           width: 14px; height: 14px;
-          border: 2px solid rgba(0,212,255,0.25);
+          border: 2px solid rgba(255,255,255,0.25);
           border-top-color: var(--cyan);
           border-radius: 50%;
           animation: spin 0.7s linear infinite;
@@ -580,7 +569,7 @@ export default function App() {
           position: fixed;
           bottom: 80px; left: 50%; transform: translateX(-50%);
           z-index: 150;
-          background: rgba(5,10,20,0.92);
+          background: rgba(12, 12, 12,0.92);
           backdrop-filter: blur(20px);
           border: 1px solid var(--border-strong);
           border-radius: var(--r-lg);

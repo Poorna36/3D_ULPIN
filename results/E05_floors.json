@@ -1,0 +1,112 @@
+{
+ "experiment": "E05_floors",
+ "question": "How sure can a floor count from height and footprint be?",
+ "data": "New York City building footprints and PLUTO, lots with one building",
+ "buildings": {
+  "train": 405265,
+  "calibration": 58419,
+  "test": 117143,
+  "all": 580827,
+  "at_most_3_floors": 0.8963
+ },
+ "typical_storey_m": 3.86,
+ "promised_coverage": 0.95,
+ "widest_answer": 2,
+ "calibration": {
+  "groups_up_to": [
+   5,
+   10,
+   null
+  ],
+  "limits": [
+   0.882718,
+   1.0,
+   1.0
+  ],
+  "seen": [
+   56512,
+   1397,
+   510
+  ],
+  "heights": [
+   1.8,
+   202.8
+  ],
+  "miss": 0.05,
+  "source": "New York, 58419 buildings",
+  "stretch": 1.0
+ },
+ "results": {
+  "all": {
+   "buildings": 117143,
+   "exact": {
+    "height / 3 m": 0.3474,
+    "height / 3.86 m": 0.7618,
+    "M4, most likely count": 0.7865
+   },
+   "range_holds_truth": 0.958,
+   "ci95": [
+    0.9555,
+    0.9601
+   ],
+   "one_count_only": 0.4321,
+   "answers": 0.9533,
+   "right_when_answering": 0.9571
+  },
+  "up to 5 floors": {
+   "buildings": 113511,
+   "exact": {
+    "height / 3 m": 0.3464,
+    "height / 3.86 m": 0.7744,
+    "M4, most likely count": 0.7913
+   },
+   "range_holds_truth": 0.9594,
+   "ci95": [
+    0.9569,
+    0.9618
+   ],
+   "one_count_only": 0.4449,
+   "answers": 0.9805,
+   "right_when_answering": 0.9593
+  },
+  "6 to 10 floors": {
+   "buildings": 2889,
+   "exact": {
+    "height / 3 m": 0.224,
+    "height / 3.86 m": 0.242,
+    "M4, most likely count": 0.5632
+   },
+   "range_holds_truth": 0.8972,
+   "ci95": [
+    0.8859,
+    0.9104
+   ],
+   "one_count_only": 0.0419,
+   "answers": 0.1284,
+   "right_when_answering": 0.3181
+  },
+  "more than 10 floors": {
+   "buildings": 743,
+   "exact": {
+    "height / 3 m": 0.9771,
+    "height / 3.86 m": 0.8627,
+    "M4, most likely count": 0.9246
+   },
+   "range_holds_truth": 0.9865,
+   "ci95": [
+    0.9788,
+    0.9933
+   ],
+   "one_count_only": 0.0027,
+   "answers": 0.0054,
+   "right_when_answering": 0.0
+  }
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

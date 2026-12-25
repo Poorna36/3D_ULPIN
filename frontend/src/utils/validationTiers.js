@@ -19,7 +19,8 @@ export function tierStatus(checks) {
   if (!checks.length) return 'UNVERIFIABLE';
   if (checks.some(c => c.status === 'FAIL')) return 'FAIL';
   if (checks.some(c => c.status === 'WARN')) return 'WARN';
-  if (checks.every(c => c.status === 'SKIP')) return 'UNVERIFIABLE';
+  // A tier passes only when every one of its checks ran and passed.
+  if (checks.some(c => c.status === 'SKIP')) return 'UNVERIFIABLE';
   return 'PASS';
 }
 

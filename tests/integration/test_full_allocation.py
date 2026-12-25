@@ -1,15 +1,16 @@
 """
 Integration Test for Vertical Parcel Delineation (H3) & End-to-End Batch Allocation
-Conforms to docs/features.md, docs/aiml.md § 6.3, and Phase 7.8.
 """
 import os
 import tempfile
-import pytest
-from backend.core.grammar import verify_check_symbol, compute_nk
-from backend.core.registry import RegistryStore
-from backend.identity.allocator import ULPIN3DAllocator
-from backend.simulation.building_gen import generate_mz1_hero_tower
-from ml.h3_delineation import H3Delineator, RoomAdjacencyGraph
+from ulpin3d.identity.grammar import verify_check_symbol
+from ulpin3d.identity.registry import RegistryStore
+from ulpin3d.identity.allocator import ULPIN3DAllocator
+from ulpin3d.simulation.building_gen import generate_mz1_hero_tower
+from shapely.geometry import Polygon
+
+from ulpin3d.delineation.rooms import build_graph
+from ulpin3d.delineation.units import H3Delineator
 
 
 def test_room_adjacency_and_delineation():
@@ -25,10 +26,10 @@ def test_room_adjacency_and_delineation():
         {"room_id": "CORRIDOR", "room_type": "COMMON", "polygon": [(0, 5), (12, 5), (12, 7), (0, 7)], "area_sqm": 24.0, "assigned_unit": None}
     ]
 
-    graph = RoomAdjacencyGraph(rooms)
-    assert len(graph.nodes) == 4
+    graph = build_graph([Polygon(r["polygon"]) for r in rooms], ["UNKNOWN"] * 4)
+    assert graph.n == 4
     # Check shared wall detected between Living and Bed
-    assert ("R1_LIVING", "R1_BED") in graph.adj_edges
+    assert [0, 1] in graph.pairs.tolist()
 
     level_data = {
         "level_no": 1,

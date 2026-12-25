@@ -1,56 +1,56 @@
 [
   {
-    "file_path": "data/zones.geojson",
+    "file_path": "data/proxy/zones.geojson",
     "source_id": "pilot_zones",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "CC-BY-4.0",
-    "url_or_ref": "Internal / Municipal Spatial Portals",
-    "notes": "Unified boundaries for MZ-1, MZ-2, BZ-1, BZ-2"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "Pilot zone outlines MZ-1, MZ-2, BZ-1, BZ-2"
   },
   {
-    "file_path": "data/real/mz1_boundary.geojson",
+    "file_path": "data/proxy/mz1_boundary.geojson",
     "source_id": "mz1_boundary",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "CC-BY-4.0",
-    "url_or_ref": "OneMCGM GIS / Overture Maps",
-    "notes": "South Mumbai / Worli / Fort boundary"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "South Mumbai / Worli / Fort"
   },
   {
-    "file_path": "data/real/mz2_boundary.geojson",
+    "file_path": "data/proxy/mz2_boundary.geojson",
     "source_id": "mz2_boundary",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "CC-BY-4.0",
-    "url_or_ref": "OneMCGM GIS / Overture Maps",
-    "notes": "Dharavi / Mahim / BKC boundary"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "Dharavi / Mahim / BKC"
   },
   {
-    "file_path": "data/real/bz1_boundary.geojson",
+    "file_path": "data/proxy/bz1_boundary.geojson",
     "source_id": "bz1_boundary",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "CC-BY-4.0",
-    "url_or_ref": "UPOR / BMRCL Open Portal",
-    "notes": "Bengaluru CBD / MG Road boundary"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "Bengaluru CBD / MG Road"
   },
   {
-    "file_path": "data/real/bz2_boundary.geojson",
+    "file_path": "data/proxy/bz2_boundary.geojson",
     "source_id": "bz2_boundary",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "CC-BY-4.0",
-    "url_or_ref": "UPOR / Overture Maps",
-    "notes": "Whitefield / EPIP Zone boundary"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "Whitefield / EPIP Zone"
   },
   {
-    "file_path": "data/real/mz1_hero_tower.json",
+    "file_path": "data/proxy/mz1_hero_tower.json",
     "source_id": "mz1_hero_tower_meta",
     "data_provenance": "UNVERIFIED",
     "crs": "EPSG:4326",
@@ -60,7 +60,7 @@
     "notes": "Worli Horizon Heights counts, not verified against the RERA portal"
   },
   {
-    "file_path": "data/real/mz2_hero_tower.json",
+    "file_path": "data/proxy/mz2_hero_tower.json",
     "source_id": "mz2_hero_tower_meta",
     "data_provenance": "UNVERIFIED",
     "crs": "EPSG:4326",
@@ -70,7 +70,7 @@
     "notes": "BKC Finance Centre counts, not verified against the RERA portal"
   },
   {
-    "file_path": "data/real/bz1_hero_tower.json",
+    "file_path": "data/proxy/bz1_hero_tower.json",
     "source_id": "bz1_hero_tower_meta",
     "data_provenance": "UNVERIFIED",
     "crs": "EPSG:4326",
@@ -80,7 +80,7 @@
     "notes": "MG Residency counts, not verified against the RERA portal"
   },
   {
-    "file_path": "data/real/bz2_hero_tower.json",
+    "file_path": "data/proxy/bz2_hero_tower.json",
     "source_id": "bz2_hero_tower_meta",
     "data_provenance": "UNVERIFIED",
     "crs": "EPSG:4326",
@@ -90,69 +90,69 @@
     "notes": "Whitefield Pinnacle counts, not verified against the RERA portal"
   },
   {
-    "file_path": "data/real/mz1_overture_footprints.geojson",
-    "source_id": "mz1_overture_footprints",
+    "file_path": "data/synthetic/mz1_placeholder_footprints.geojson",
+    "source_id": "mz1_placeholder_footprints",
     "data_provenance": "SYNTHETIC",
     "crs": "EPSG:4326",
     "datum": "WGS84",
     "license": "n/a (generated)",
-    "url_or_ref": "backend/ingestion/seed_phase0.py",
+    "url_or_ref": "src/ulpin3d/evidence/seed_phase0.py",
     "notes": "Synthetic placeholder rectangles in MZ-1"
   },
   {
-    "file_path": "data/real/mz2_overture_footprints.geojson",
-    "source_id": "mz2_overture_footprints",
+    "file_path": "data/synthetic/mz2_placeholder_footprints.geojson",
+    "source_id": "mz2_placeholder_footprints",
     "data_provenance": "SYNTHETIC",
     "crs": "EPSG:4326",
     "datum": "WGS84",
     "license": "n/a (generated)",
-    "url_or_ref": "backend/ingestion/seed_phase0.py",
+    "url_or_ref": "src/ulpin3d/evidence/seed_phase0.py",
     "notes": "Synthetic placeholder rectangles in MZ-2"
   },
   {
-    "file_path": "data/real/bz1_overture_footprints.geojson",
-    "source_id": "bz1_overture_footprints",
+    "file_path": "data/synthetic/bz1_placeholder_footprints.geojson",
+    "source_id": "bz1_placeholder_footprints",
     "data_provenance": "SYNTHETIC",
     "crs": "EPSG:4326",
     "datum": "WGS84",
     "license": "n/a (generated)",
-    "url_or_ref": "backend/ingestion/seed_phase0.py",
+    "url_or_ref": "src/ulpin3d/evidence/seed_phase0.py",
     "notes": "Synthetic placeholder rectangles in BZ-1"
   },
   {
-    "file_path": "data/real/bz2_overture_footprints.geojson",
-    "source_id": "bz2_overture_footprints",
+    "file_path": "data/synthetic/bz2_placeholder_footprints.geojson",
+    "source_id": "bz2_placeholder_footprints",
     "data_provenance": "SYNTHETIC",
     "crs": "EPSG:4326",
     "datum": "WGS84",
     "license": "n/a (generated)",
-    "url_or_ref": "backend/ingestion/seed_phase0.py",
+    "url_or_ref": "src/ulpin3d/evidence/seed_phase0.py",
     "notes": "Synthetic placeholder rectangles in BZ-2"
   },
   {
-    "file_path": "data/real/mmrc_alignment.geojson",
+    "file_path": "data/proxy/mmrc_alignment.geojson",
     "source_id": "mmrc_aqua_line",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "Government Open Data Notice",
-    "url_or_ref": "MMRC Aqua Line 3 alignment disclosure",
-    "notes": "Real underground transit corridor alignment"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "Aqua Line 3, 7 points for the whole line"
   },
   {
-    "file_path": "data/real/bmrcl_alignment.geojson",
+    "file_path": "data/proxy/bmrcl_alignment.geojson",
     "source_id": "bmrcl_alignments",
-    "data_provenance": "REAL",
+    "data_provenance": "PROXY",
     "crs": "EPSG:4326",
     "datum": "WGS84",
-    "license": "BMRCL Open Route Disclosures",
-    "url_or_ref": "BMRCL Phase 1 & 2 alignments",
-    "notes": "Real elevated / underground transit corridor alignment"
+    "license": "n/a (own work)",
+    "url_or_ref": "Drawn by hand by the project team; not an official boundary or alignment",
+    "notes": "Purple and Green Line, 5 and 4 points"
   },
   {
-    "file_path": "data/foreign/rotterdam_ahn/benchmark_meta.json",
+    "file_path": "data/metadata/rotterdam_ahn.json",
     "source_id": "rotterdam_ahn_meta",
-    "data_provenance": "REAL-FOREIGN",
+    "data_provenance": "METADATA_ONLY",
     "crs": "EPSG:28992",
     "datum": "Amersfoort / RD New",
     "license": "CC0 1.0 Universal",
@@ -160,9 +160,9 @@
     "notes": "Rotterdam AHN point cloud benchmark"
   },
   {
-    "file_path": "data/foreign/singapore_sla/benchmark_meta.json",
+    "file_path": "data/metadata/singapore_sla.json",
     "source_id": "singapore_sla_meta",
-    "data_provenance": "REAL-FOREIGN",
+    "data_provenance": "METADATA_ONLY",
     "crs": "EPSG:3414",
     "datum": "SVY21",
     "license": "Singapore Open Data License v1.0",
@@ -170,7 +170,7 @@
     "notes": "Singapore SLA 3D strata parcel benchmark"
   },
   {
-    "file_path": "data/real/pilot_footprints_overture.geojson",
+    "file_path": "data/reference/pilot_footprints_overture.geojson",
     "source_id": "pilot_footprints_overture",
     "data_provenance": "REAL",
     "crs": "EPSG:4326",

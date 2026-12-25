@@ -1,27 +1,19 @@
 """
 Comprehensive Unit & Integration Tests for Phase 12 Architectural Weight Improvements
-Conforms to docs/implementation_plan.md Phase 12 (12A, 12B, 12C, 12D, 12E).
 """
 import pytest
 from fastapi.testclient import TestClient
 import trimesh
-import numpy as np
 
-from backend.api.main import app, get_registry_store
-from backend.core.grammar import (
-    get_statutory_anchor,
-    Jurisdiction,
-    StatutoryAnchor,
-    JURISDICTION_STATUTORY_MAP
-)
-from backend.core.registry import RegistryStore
-from backend.expected_model.rera_validator import compute_rera_compliance
+from ulpin3d.api.main import app
+from ulpin3d.rights.statutes import get_statutory_anchor
+from ulpin3d.identity.registry import RegistryStore
 
 
 import os
 import tempfile
-import backend.api.main as api_main
-from backend.rights.rrr_model import RRRStore
+import ulpin3d.api.main as api_main
+from ulpin3d.rights.rrr_model import RRRStore
 
 
 @pytest.fixture
@@ -55,27 +47,31 @@ def test_12a_statutory_anchor_mapping():
 
     # KA Class U
     anchor_ka_u = get_statutory_anchor(cls="U", jurisdiction="IN_KA")
-    assert "Karnataka Apartment Ownership Act" in anchor_ka_u.act_name
+    assert "Act 45 of 2026" in anchor_ka_u.act_name       # the Act of 1972 was repealed on 5 December 2026
     assert anchor_ka_u.statutory_basis == "ENACTED"
+    assert anchor_ka_u.source.startswith("https://")
 
     # Metro E
     anchor_e = get_statutory_anchor(cls="E", jurisdiction="IN_MH")
     assert "Metro Railways" in anchor_e.act_name
-    assert anchor_e.statutory_basis == "ENACTED"
+    assert anchor_e.statutory_basis == "ASSUMED"
 
     # Subterranean T
     anchor_t = get_statutory_anchor(cls="T", jurisdiction="IN_MH")
-    assert "RFCTLARR" in anchor_t.citation
-    assert anchor_t.statutory_basis == "ENACTED"
+    assert "Metro Railways" in anchor_t.act_name
+    assert anchor_t.statutory_basis == "ASSUMED"          # no Act was found that gives a tunnel its own title
 
     # Airspace A
     anchor_a = get_statutory_anchor(cls="A", jurisdiction="IN_MH")
-    assert "Aircraft Act 1934" in anchor_a.citation
-    assert anchor_a.statutory_basis == "STATUTORY_RESTRICTION"
+    assert "Vayuyan" in anchor_a.act_name                 # replaced the Aircraft Act 1934 on 1 January 2025
+    assert anchor_a.statutory_basis == "ASSUMED"
 
     # Sandbox
     anchor_sandbox = get_statutory_anchor(cls="U", jurisdiction="SANDBOX")
-    assert anchor_sandbox.statutory_basis == "SANDBOX_BYPASS"
+    assert anchor_sandbox.statutory_basis == "SANDBOX"
+
+    # An unknown place must not inherit the law of another one
+    assert get_statutory_anchor(cls="U", jurisdiction="FR").statutory_basis == "ASSUMED"
 
 
 def test_12a_resolve_endpoint_statutory_anchor(client):
@@ -137,7 +133,7 @@ def test_12b_legacy_identifier_crosswalk(client):
     assert legacy_ids[0]["legacy_value"] == "Plot 412/1A"
 
     # Resolve crosswalk via query params
-    res_crosswalk = client.get(f"/resolve/ANY_PLACEHOLDER?legacy_system=CTS&legacy_value=Plot+412%2F1A")
+    res_crosswalk = client.get("/resolve/ANY_PLACEHOLDER?legacy_system=CTS&legacy_value=Plot+412%2F1A")
     assert res_crosswalk.status_code == 200
     assert res_crosswalk.json()["rid"] == assigned_rid
 
@@ -146,8 +142,7 @@ def test_12c_cover_geojson_3d(client):
     """12C.4: Test GET /cover with format=geojson_3d returns valid 3D properties."""
     # Allocate two volumes: Unit (U) and Elevated Corridor (E)
     box_u = trimesh.creation.box(extents=(5.0, 5.0, 3.0))
-    # Translate to known lat/lon region (e.g. around 72.82, 18.92)
-    box_u.apply_translation([72.825, 18.925, 10.0])
+    box_u.apply_translation([0.0, 0.0, 10.0])
 
     client.post("/allocate", json={
         "parent_ulpin": "27000000000001",
@@ -158,11 +153,12 @@ def test_12c_cover_geojson_3d(client):
             "vertices": box_u.vertices.tolist(),
             "faces": box_u.faces.tolist()
         },
+        "geo_anchor": [72.825, 18.925, 0.0],
         "jurisdiction": "IN_MH"
     })
 
     box_e = trimesh.creation.box(extents=(4.0, 4.0, 4.0))
-    box_e.apply_translation([72.826, 18.926, 25.0])
+    box_e.apply_translation([0.0, 0.0, 25.0])
     client.post("/allocate", json={
         "parent_ulpin": "27000000000001",
         "building_seq": "B0003",
@@ -172,6 +168,7 @@ def test_12c_cover_geojson_3d(client):
             "vertices": box_e.vertices.tolist(),
             "faces": box_e.faces.tolist()
         },
+        "geo_anchor": [72.826, 18.926, 0.0],
         "jurisdiction": "IN_MH"
     })
 
@@ -197,37 +194,18 @@ def test_12c_cover_geojson_3d(client):
     assert "E" in classes_found
 
 
-def test_12d_rera_carpet_area_deviation(client):
-    """12D.5: Allocate a unit with sanctioned area and test deviation metric in /validate."""
-    # Create box with width 10m, depth 8.7m, height 3m -> footprint is 87 m²
-    # Sanctioned is 84.5 m² -> deviation is 2.5 m² (2.96%), which triggers TOLERANCE_WARNING (2% to 5%)
-    box = trimesh.creation.box(extents=(10.0, 8.7, 3.0))
-    alloc_resp = client.post("/allocate", json={
-        "parent_ulpin": "27555555555555",
-        "building_seq": "B0004",
-        "cls": "U",
-        "geometry": {
-            "type": "Solid",
-            "vertices": box.vertices.tolist(),
-            "faces": box.faces.tolist()
-        },
-        "jurisdiction": "IN_MH",
-        "sanctioned_carpet_area_sqm": 84.5
-    })
-    assert alloc_resp.status_code == 201
-    rid = alloc_resp.json()["rid"]
-
-    val_resp = client.get(f"/validate/{rid}")
-    assert val_resp.status_code == 200
-    val_data = val_resp.json()
-
-    assert val_data["rera_compliance"] is not None
-    rera = val_data["rera_compliance"]
-    assert rera["sanctioned_carpet_area_sqm"] == 84.5
-    assert rera["as_built_carpet_area_sqm"] == pytest.approx(87.0, abs=0.5)
-    assert 2.0 < rera["deviation_percentage"] <= 5.0
-    assert rera["rera_compliance_status"] == "TOLERANCE_WARNING"
-    assert "MahaRERA" in rera["statutory_citation"]
+@pytest.mark.parametrize("depth, change, status", [(8.7, 2.5, "PASS"), (8.9, 4.5, "FAIL")])
+def test_12d_rera_carpet_area_deviation(client, depth, change, status):
+    """The contract limit is 3%. 87.0 m² instead of 84.5 is 2.96%, 89.0 m² is 5.3%."""
+    box = trimesh.creation.box(extents=(10.0, depth, 3.0))
+    rid = client.post("/allocate", json={
+        "parent_ulpin": "27555555555555", "building_seq": "B0004", "cls": "U", "jurisdiction": "IN_MH",
+        "geometry": {"type": "Solid", "vertices": box.vertices.tolist(), "faces": box.faces.tolist()},
+        "sanctioned_carpet_area_sqm": 84.5}).json()["rid"]
+    findings = client.get(f"/validate/{rid}?tiers=T4").json()["tier_results"][0]["findings"]
+    area = next(f for f in findings if f["predicate"] == "T4_CARPET_AREA")
+    assert area["status"] == status
+    assert area["magnitude"] == pytest.approx(change, abs=0.01) and area["limit"] == pytest.approx(0.03 * 84.5)
 
 
 def test_12e_sandbox_arasaka_fictional_model(client):
@@ -255,13 +233,8 @@ def test_12e_sandbox_arasaka_fictional_model(client):
     assert resolve_resp.status_code == 200
     res_data = resolve_resp.json()
     assert res_data["jurisdiction"] == "SANDBOX"
-    assert res_data["statutory_anchor"]["statutory_basis"] == "SANDBOX_BYPASS"
+    assert res_data["statutory_anchor"]["statutory_basis"] == "SANDBOX"
 
-    # 2. Validate check (T0/T1 pass, RERA exempt)
-    val_resp = client.get(f"/validate/{rid}")
-    assert val_resp.status_code == 200
-    val_data = val_resp.json()
-    assert val_data["overall_status"] == "PASS"
-    assert val_data["rera_compliance"] is not None
-    assert val_data["rera_compliance"]["rera_compliance_status"] == "EXEMPT_SANDBOX"
-    assert "Synthetic Sandbox Exemption" in val_data["rera_compliance"]["statutory_citation"]
+    # 2. No Indian law is applied to an invented model
+    t4 = client.get(f"/validate/{rid}?tiers=T4").json()["tier_results"][0]
+    assert [(f["predicate"], f["status"]) for f in t4["findings"]] == [("T4_LEGAL_BASIS", "PASS")]

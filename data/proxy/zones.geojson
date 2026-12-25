@@ -1,0 +1,213 @@
+{
+  "type": "FeatureCollection",
+  "name": "3D_ULPIN_Pilot_Zones",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "MZ-1",
+        "name": "Worli / Lower Parel / Fort / Nariman Point",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "ps_classes": [
+          "B",
+          "L",
+          "U",
+          "C",
+          "P",
+          "A",
+          "T",
+          "E"
+        ],
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.812,
+              18.995
+            ],
+            [
+              72.835,
+              18.995
+            ],
+            [
+              72.842,
+              18.94
+            ],
+            [
+              72.834,
+              18.922
+            ],
+            [
+              72.821,
+              18.922
+            ],
+            [
+              72.811,
+              18.955
+            ],
+            [
+              72.812,
+              18.995
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "MZ-2",
+        "name": "Dharavi / Mahim / BKC",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "ps_classes": [
+          "B",
+          "L",
+          "U",
+          "T"
+        ],
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.845,
+              19.075
+            ],
+            [
+              72.878,
+              19.075
+            ],
+            [
+              72.878,
+              19.05
+            ],
+            [
+              72.852,
+              19.04
+            ],
+            [
+              72.841,
+              19.052
+            ],
+            [
+              72.845,
+              19.075
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "BZ-1",
+        "name": "Bengaluru CBD / MG Road / Shivajinagar / Cantonment",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "ps_classes": [
+          "T",
+          "E",
+          "I",
+          "S",
+          "B",
+          "L",
+          "U"
+        ],
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.585,
+              13.002
+            ],
+            [
+              77.625,
+              13.002
+            ],
+            [
+              77.625,
+              12.965
+            ],
+            [
+              77.585,
+              12.965
+            ],
+            [
+              77.585,
+              13.002
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "BZ-2",
+        "name": "Whitefield / EPIP Zone / Bellandur",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "ps_classes": [
+          "B",
+          "L",
+          "U",
+          "P",
+          "E",
+          "I"
+        ],
+        "data_provenance": "PROXY",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.71,
+              12.998
+            ],
+            [
+              77.755,
+              12.998
+            ],
+            [
+              77.755,
+              12.96
+            ],
+            [
+              77.71,
+              12.96
+            ],
+            [
+              77.71,
+              12.998
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

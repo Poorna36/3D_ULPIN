@@ -4,8 +4,8 @@
 
 The following files are immutable:
 
-- `ps.md`
-- `solution.md`
+- `docs/problem/ps.md`
+- `docs/problem/solution.md`
 - every historical `solution-*.md`
 - every historical `ps-*.md`
 

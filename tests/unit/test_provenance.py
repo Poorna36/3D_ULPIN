@@ -1,6 +1,5 @@
 """
 Unit tests for Data Provenance Ledger and Readers.
-Conforms to docs/implementation_plan.md Phase 1.7.
 
 Tests:
   - 100% provenance tag coverage ('REAL', 'PROXY', 'SYNTHETIC', 'REAL-FOREIGN', 'REAL-OWN')
@@ -9,20 +8,18 @@ Tests:
   - assert_no_conflation passes on clean data and raises AssertionError on conflation
   - GISReader, LidarReader, IFCReader provenance integration
 """
-import os
 import json
-import tempfile
 import pytest
 import numpy as np
 
-from backend.ingestion.provenance import (
+from ulpin3d.evidence.provenance import (
     ProvenanceRecord,
     LedgerStore,
     VALID_PROVENANCE_TAGS,
 )
-from backend.ingestion.gis_reader import GISReader
-from backend.ingestion.lidar_reader import LidarReader, PointCloudData
-from backend.ingestion.ifc_reader import IFCReader
+from ulpin3d.evidence.gis_reader import GISReader
+from ulpin3d.evidence.lidar_reader import LidarReader, PointCloudData
+from ulpin3d.evidence.ifc_reader import IFCReader
 
 
 @pytest.fixture
@@ -240,7 +237,7 @@ def test_gis_reader_provenance(tmp_path, ledger):
 
 def test_lidar_reader_provenance(tmp_path, ledger):
     """Test LidarReader with simulated synthetic LAS file attaches ProvenanceRecord."""
-    reader = LidarReader(ledger=ledger)
+    LidarReader(ledger=ledger)
     # Read nonexistent or synthetic file with fallback
     pts = np.array([[0.0, 0.0, 10.0], [1.0, 1.0, 10.5], [2.0, 2.0, 11.0]])
     pcd = PointCloudData(
@@ -260,18 +257,9 @@ def test_ifc_reader_provenance(tmp_path, ledger):
     reader = IFCReader(ledger=ledger)
     # Test JSON fallback format
     json_path = tmp_path / "model.json"
-    dummy_model = {
-        "version": "1.0",
-        "levels": [
-            {
-                "level_id": "L1",
-                "name": "Ground Floor",
-                "z_bottom": 0.0,
-                "z_top": 3.0,
-                "rooms": []
-            }
-        ]
-    }
+    dummy_model = {"Name": "House", "Site": {"Building": {"Spaces": [
+        {"Name": "Hall", "Description": "Common lobby", "Elevation": 0.0, "Height": 3.0,
+         "Polygon": [[0, 0], [4, 0], [4, 5], [0, 5]]}]}}}
     json_path.write_text(json.dumps(dummy_model), encoding="utf-8")
 
     plan, prov = reader.read(
@@ -280,6 +268,8 @@ def test_ifc_reader_provenance(tmp_path, ledger):
         data_provenance="PROXY",
         license="PROPRIETARY",
     )
+    room = plan["levels"][0]["rooms"][0]
+    assert (room["area_sqm"], room["room_type"], plan["source_provenance"]) == (20.0, "COMMON", "PROXY")
     assert prov.source_id == "test_ifc_json_1"
     assert prov.data_provenance == "PROXY"
     assert ledger.get("test_ifc_json_1") is not None
@@ -290,7 +280,7 @@ def test_vector_without_crs_is_assumed_wgs84_and_reprojected(tmp_path):
     import pytest
     gpd = pytest.importorskip("geopandas")
     from shapely.geometry import Point
-    from backend.ingestion.gis_reader import GISReader
+    from ulpin3d.evidence.gis_reader import GISReader
 
     path = tmp_path / "nocrs.shp"
     gpd.GeoDataFrame({"name": ["a"]}, geometry=[Point(77.5946, 12.9716)], crs=None).to_file(path)

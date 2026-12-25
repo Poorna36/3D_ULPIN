@@ -3701,3 +3701,418 @@ browser against the restarted API (default = high).
 
 ### Status
 Complete.
+
+## Entry 0109 — 2026-12-10 IST
+
+### Request
+Real 3D floors you can walk through in first person, so it feels like being inside the building,
+keeping the current translucent look and colours.
+
+### Changes
+- New First Person mode (default when you enter a building; also in the mode switchers next to
+  Floor Plan and Whole Building 3D). Three.js scene, loaded on demand.
+- utils/walkLayout.js turns each floor's room plan into walls with door openings (doors face the
+  corridor; a flood fill adds a second door to any room you could not reach), furniture by room
+  type, stair treads, lift doors and collision boxes. Pure data, tested in Node.
+- Look: same palette as the dissection view and the globe. Rooms are translucent walls in their
+  plan colours, translucent slabs show the floors above and below, blue glass curtain wall with
+  mullions, translucent blue city around.
+- Controls: click for mouse-look (or drag), WASD/arrows to walk with wall sliding, Shift to run,
+  E/Q at the lift or stairs to ride up or down, PgUp/PgDn for any floor. Minimap, current room,
+  floor ULPIN. Arrow keys no longer change floor while walking; the Esc that releases the mouse
+  does not close the building.
+- Fix: "Walk Inside 3D" in the building list needed two clicks (it entered before the selection
+  had updated).
+
+### Verification
+Lint, build and 15 frontend tests pass (4 new: spawn is free, every room has a door, every room
+is reachable on every floor of five building types, walls stop you). Checked in the browser:
+walking, collisions, lift ride, mode switching, Esc; 60 fps on Karle Town Centre (42 floors).
+
+### Status
+Complete.
+
+## Entry 0110 — 2026-12-10 IST
+
+### Request
+Stairs could not be used and you could not get out of them. Make Whole Building 3D the default,
+then First Person, then Floor Plan, in that order.
+
+### Cause
+Some floor plans overlap a neighbouring room onto the staircase (e.g. Apt D over Staircase A), so
+that room's wall cut across the flight. The flight also only rose half a storey to a dead end, and
+its doorway sat mid-flight under a 2.2 m lintel.
+
+### Changes
+- Staircases are open along one long side (step on at the bottom, off anywhere) and climb a full
+  storey; walking to the top takes you to the floor above, arriving beside the bottom of the same
+  staircase. Q/E still ride down/up. Walls and furniture of overlapping rooms are cut where they
+  cross a staircase. The prompt names the nearest of lift and stairs.
+- Entering a building opens Whole Building 3D; mode buttons read Whole Building 3D, First Person,
+  Floor Plan in both switchers.
+
+### Verification
+New test walks every flight on every floor of five building types from the bottom tread to the top
+(fails with the old walls). 16 frontend tests, lint and build pass. In the browser: default view,
+order, climbing floor 1 -> 2, and stepping off a flight sideways.
+
+### Status
+Complete.
+
+## Entry 0111 — 2026-12-10 IST
+
+### Request
+Travel the whole floor by hand and fix every part you cannot reach; where a flat says 3BHK (or
+similar), actually build the rooms.
+
+### Found
+- The generated plans overlap rooms: hotel Room x05/x10 over Housekeeping (its wall ran through
+  the room's door, so both rooms were sealed), flats over the lift core and staircase.
+- North flats on residential floors ended 0.5 m short of the core, leaving a slot nobody fits
+  through, so Apt xB had no usable entrance.
+- Walking straight into a door jamb stopped you dead (a zero sideways slide counted as a move).
+- A wardrobe boxed in the floor beside the bed.
+
+### Changes
+- walkLayout: overlapping rooms are trimmed apart (stairs and lift cores keep their space, then the
+  cut that loses least); walls of other rooms never cross a staircase.
+- Flats are split by their name: living/dining and kitchen by the front door, then a row of
+  bedrooms (Master Bedroom, Bedroom 2, ...) and bathrooms behind, each with its own door and
+  furniture (beds, bedside tables, wardrobes, WC, basin, shower, counter, fridge, sofa). 3BHK = 3
+  bedrooms, Penthouse = 3; a narrow flat drops its second bathroom before a bedroom. Hotel rooms
+  get an ensuite. The HUD shows e.g. "Apt 2A — 3BHK · Master Bedroom", names hang in each room and
+  the flat's name over its front door.
+- Movement: walking into a jamb slides you into the doorway; walker 0.5 m wide.
+- floorLayouts: a 1 m lobby corridor in front of the north flats (flats 0.5 m shallower); hotel
+  rooms 5.6 m wide so they clear the service rooms.
+
+### Verification
+- New tests over every distinct floor plan of every building in the app plus extra floor types
+  (8 plans): no standable area out of reach; a frame-by-frame walk with the app's movement code
+  gets into all 123 rooms and flat rooms; flats have the bedrooms their names promise, plus
+  kitchen, living and bathroom, all reachable; hotel rooms have an ensuite; jamb sliding.
+  21 frontend tests, lint and build pass.
+- In the browser, steering with real key presses: Karle Town Centre floor 2 reached 39/39
+  places, The Leela Palace Hotel floor 1 reached 23/23.
+
+### Status
+Complete.
+
+## Entry 0112 — 2026-12-10 IST
+
+### Request
+Change the whole site from black and blue to black and light white.
+
+### Changes
+- One colour map applied across the app (not the drone studio, which already has its own
+  gray/white theme with the pink/blue status chips the user chose): blue/cyan accents -> white
+  and light grays; indigo/violet -> grays of different lightness; blue-tinted slate and navy
+  backgrounds -> neutral black/grays. Covers CSS variables, inline styles, the Cesium globe
+  (selected building floors, outlines, parcels, city pins), and the Three.js dissection and
+  first-person scenes (glass, mullions, grid, lights).
+- Decorative category colours (floor types, room types, cadastral class legend, strata zones)
+  are grays too. Kept on purpose: green/amber/red for Verified/Review/Fail and validation
+  status, and red for fire exits / fire equipment.
+- Light buttons (primary actions, "Walk Inside 3D", CTA) use black text.
+- Scene lights dimmed now they are white, not blue; floor zone tint fainter.
+- .input-search (API sandbox, search fields) was never defined, so those fields showed the
+  browser's white default: now dark with light text; color-scheme: dark for native controls.
+
+### Verification
+Screenshots of landing, globe, city, selected building, Whole Building 3D, First Person, Floor
+Plan, Disputes, Strata, OpenAPI and Export. Lint, build and 21 frontend tests pass.
+
+### Status
+Complete.
+
+## Entry 0113 — 2026-12-11 IST
+
+### Request
+Layers panel (and site): more professional, less colourful, no emojis. Load the cities while the
+landing page is open so opening a city has no rendering problems.
+
+### Changes
+- Layers panel: line icons instead of symbol characters; neutral tags, city codes, stats and
+  evidence values; shorter labels (class details moved to the description) so nothing truncates.
+- Emojis removed site-wide (building, key before every ULPIN) and symbol characters used as icons
+  (floor-type glyphs, status dots on map labels, parcel hexagon); floor up/down use chevron icons.
+  Arrows, close and check marks kept.
+- City preload: the globe is now mounted behind the opaque landing page and visits each pilot
+  city from the exact viewpoint a city flight ends at, waiting until terrain and every visible
+  tileset has loaded (after loading has started, held 0.6 s; 30 s cap per city), then returns to
+  orbit. It stops as soon as you leave the landing page. Only on High and Ultra (Q.prewarm).
+- The old timer-based pre-warm never worked: the globe only mounted after the landing page, so it
+  ran in front of the user (camera jumping between cities for ~9 s after entering) and gave each
+  city 2.2 s whether loaded or not. Removed.
+- While preloading, the start-up "fly to orbit" is skipped; it had been dragging the camera back
+  to space from the first city.
+
+### Measured (headless Chromium with a normal on-disk profile, 1600x900, High)
+- Before: Bengaluru 16.2 s from click to fully loaded, ~620 tile downloads; Mumbai 16.1 s.
+- After a full preload: Bengaluru 10.7 s (211 downloads, 525 from cache), Mumbai 15.2 s (77
+  downloads, 595 from cache). The flight itself is ~5 s. 1.5 s after landing, Bengaluru is
+  almost entirely sharp, against large blurry patches before.
+- The preload takes ~90 s for all four cities. Leaving the landing page earlier keeps whatever
+  was loaded so far.
+
+### Status
+Complete.
+
+## Entry 0115 — 2026-12-24 IST
+
+(Entry 0114 is on the `research` branch.)
+
+### Request
+Step 2 of the approved plan: make the project safe to show. Remove claims about real buildings that
+have no source, and correct the data labels.
+
+### Found while working (more than the audit had listed)
+- All 47 Indian records, not only two, carried made-up T0-T4 passes, "verified" rights and legacy IDs, and
+  sign-offs by examiners attributed to BBMP and MCGM.
+- When the server was offline, slow or refused a request, `mock/api.js` invented an answer: a random ID, a
+  "MATCH", a two-version history signed by made-up examiners, and a metro clearance warning for any ID.
+- The site's "NK-SHA256" key was a 32-bit checksum. The export window made up volumes and IDs.
+- 16 backend tests only passed on machines that already had a seeded `registry.db`.
+
+### Changes
+- Records keep name, position, size, floors, classes and the 68 real Overture outlines. Rights, approvals,
+  findings, checks and keys are gone. Every record is UNVERIFIED (or SYNTHETIC) and NOT_ASSESSED. Class heights
+  that contradicted the building height were corrected on 3 records.
+- New `utils/registryClient.js`: the site shows the server's answer or the reason there is none.
+- The API sandbox sends a real box; the export window calls a new endpoint,
+  `GET /api/buildings/{id}/export` (CityJSON 2.0 or LADM classes). 68 records export; 25 without an outline
+  are refused with 409.
+- "Disputes" became "Examples": three teaching cases with invented numbers, tied to no real building.
+- A tier passes only when all of its checks ran.
+- Metro lines, zone outlines and parcels: REAL -> PROXY. Portal logs and benchmark notes: METADATA_ONLY.
+- `tests/conftest.py` gives every run its own seeded registry.
+
+### Verified
+- Backend: all tests pass on a clean checkout. The 68 exports match the official CityJSON 2.0 schema and are closed
+  solids with the expected volume. Frontend: 27 tests, lint and build clean.
+- Checked in a browser: building panel, specifications, rights, console, examples, strata, export, sandbox, history.
+
+### Status
+Complete.
+
+## Entry 0116 — 2026-12-24 IST
+
+### Request
+Step 3 of the approved plan: arrange the project like a professional scientific one, without changing how it behaves.
+
+### Changes
+- All Python code is one package, `src/ulpin3d` (identity, evidence, reconstruction, delineation, validation, rights,
+  simulation, api). `backend/api/main.py` only forwards, so an existing start command keeps working.
+- `docs/` is sorted into problem, specification, methods, evaluation, decisions, guides and archive. Development,
+  testing and dependency guides moved there from the root.
+- `docs/problem/` holds the locked `ps.md`, `ps-2.md` and `solution.md`: moved, not edited. `SHA256SUMS` proves it and
+  CI checks it. SHA-256 before and after are identical.
+- `data/` folders say how far data can be trusted: reference, proxy, synthetic, metadata. The placeholder rectangles
+  lost "overture" from their names.
+- Tests: `unit`, `integration`, `conformance`, `photogrammetry`, `regression`.
+- New: `pyproject.toml`, `Makefile`, `CONTRIBUTING.md`, `CHANGELOG.md`, CI, a link check for documents. README rewritten.
+- The empty `source/absoulte_truth(ps).md` was deleted. The v6 research dossier moved to `docs/archive/`.
+- 131 unused imports and 10 unused variables removed (ruff).
+
+### Found
+- `seed_phase0.py` no longer produced the files that are in the repository. Fixed: all 15 files now match.
+- Tests shared one list of demonstration buildings, so the result depended on their order. Each test now restores it.
+
+### Verified
+- 263 backend tests before and after the move, 27 frontend tests, lint and link check clean.
+- `uvicorn backend.api.main:app` and `uvicorn --app-dir src ulpin3d.api.main:app` both load.
+
+### Not decided
+- No LICENSE file: the whole team has to choose one.
+
+### Status
+Complete.
+
+## Entry 0117 — 2026-12-24 IST
+
+### Request
+Step 4 of the approved plan: fix every finding of the audit (A1 to A16), each with a test that fails on the old code.
+
+### Changes
+- **Decision rule** (`validation/decision.py`): every measured check ends in PASS, FAIL or UNVERIFIABLE at 95%, and says
+  which violation the survey could prove at best and how exact a survey would settle an open case.
+- **API**: every tier T0 to T4 reports. New: `POST /observe/{rid}` (survey evidence), `GET /export/{ulpin14}/{building}`
+  (CityJSON 2.0, IFC 4.3, LADM classes). `/allocate` refuses shapes that are not solids (422) and shapes that are
+  already registered (409). `/verify`, `/cover` and `/lineage` return stored or computed values only.
+- **Identity**: natural key version 2 (shape, place, stored grid shift), complete spatial address, interior point that
+  is always inside, continuity test that separates parts, merges and unclear cases.
+- **Registry**: one transaction per registration; the version hash covers every field; survey evidence and check results
+  have their own tables; parents are registered before children, including the parcel.
+- **Law**: `data/reference/statutes.yaml` with source, date and how each provision was checked. Limits chosen by us are
+  separated from legal ones in `data/reference/policy.yaml`.
+- **Site**: the API window can run all checks and add survey evidence with a chosen accuracy.
+
+### Errors found while fixing (A22 to A35)
+- A22: overlaps were calculated in 32 bits. At real map coordinates a true overlap of 1.2 m³ was reported as 0.
+- A23: a missing as-built area was replaced by the approved area, so the deviation was always 0%. The limits of 2, 5 and
+  10% called "statutory" have no source; the model sale agreement says 3% (secondary sources).
+- A24: "pass within two standard errors" passes anything if the sensor is bad enough. Our own first version of the new
+  rule had the opposite fault for two-sided limits: a hopeless sensor "proved" violations. Fixed before it was used.
+- A25 to A27: the IFC reader replaced every room by a square and labelled every file REAL; DXF units were ignored; a
+  storey was the convex hull of its rooms.
+- A28 to A30: a refused registration had already written an ID; the version hash did not cover the position error, the
+  approved area or the signature; objects without a place on the map were returned by every map search.
+- A31 to A35: the LiDAR point spacing was the distance between random points; the parcel was never registered and parking
+  bays had the wrong parent; missing evidence was recorded as E1; unknown places got the law of Mumbai; coordinates
+  outside the grid were clipped silently.
+- T2 had never run in the API. On its first run it found the wrong parents (A32) in our own two demonstration towers.
+
+### Tests changed because they asserted wrong behaviour
+- "100% of swapped characters are found" (72 of 45,360 are not); identical flats in two states must share a key; metro
+  tunnels ENACTED; Karnataka Act of 1972; 5% and 10% area limits; lon/lat searches that match metres.
+
+### Verified
+- 319 backend tests, 27 frontend tests, lint, link check.
+- Both demonstration towers checked completely (144 and 107 objects): no geometric failure. One warning each: the metro
+  tunnel and the viaduct leave the parcel, and the parcels they cross are not named.
+- In the browser: the same 35 cm difference is FAIL with a 2 cm survey and UNVERIFIABLE with a 10 cm survey.
+- Allocation of the Mumbai tower: 7.6 s before, 2.4 s after keeping connections open (profiler running in both cases).
+
+### Status
+Complete. The documents in `docs/` are aligned in step 7.
+
+## Entry 0118 — 2026-12-24 IST
+
+### Request
+Step 5 of the approved plan: methods M1 to M5.
+
+### Changes
+- **M3, rooms to flats** (`delineation/{rooms,scores,grouping,units}.py`): boosted trees trained on real Swiss homes score
+  pairs of rooms; an integer program finds the best grouping without contradictions. Models in `models/units` (ONNX).
+- **M4, floor count as a range** (`reconstruction/floor_count.py`): trained and calibrated on New York; it can abstain.
+- **M5, signed Merkle checkpoints** (`identity/checkpoint.py`, command `python -m ulpin3d.identity.checkpoint`).
+- M1 and M2 were finished in step 4.
+- Experiments E5, E6 and E7 in `experiments/`, with split by site or city block and confidence intervals.
+
+### Results so far
+- E5 (117,143 New York test buildings): the range holds the true count in 95.8% (promised 95%). Up to 5 floors it
+  answers in 98% of cases; above that it nearly always abstains. "Height / 3 m" is exactly right in 35%.
+- E6 (Mumbai and Bengaluru, OpenStreetMap, PROXY): the New York promise of 95% drops to 84%. After adapting with local
+  buildings it holds again, but then almost every answer is "cannot tell".
+- E7, **trial on 400 of the test storeys only, no result file yet**: with labels and doors M3 recovers 83% of flats
+  exactly, the best simple rule 78%, the old H3 0.8%.
+
+### Error found by a test
+- M3 gave 98% confidence to eight rooms drawn without walls, labels or doors. Its confidence was measured only on plans
+  that show walls, so none is claimed for other plans now.
+
+### Open
+- The graph network for the High-end mode is written and was still training; it is not in this commit.
+- E7 on all test storeys. Entry point for the checkpoint command in pyproject.toml. Model cards. Then steps 6 and 7.
+
+### Status
+Partly complete.
+
+## Entry 0119 — 2026-12-25 IST
+
+### Request
+Finish step 5 (methods) and build step 6 (Normal and High-end GPU mode with a switch) of the approved plan.
+
+### Changes
+- **M3**: a graph neural network replaced the boosted trees. It is better, smaller and faster, and needs no graphics card, so
+  **both modes use it**. The plan had reserved it for High-end. The trees stay as the baseline of E7.
+- **GPU modes** (`compute/modes.py`, `docs/guides/gpu_modes.md`): Auto, Normal GPU, High-end GPU. Order: job, `ULPIN_COMPUTE`,
+  automatic. New: `GET /api/compute`, a Performance menu on the site, `--compute` for `run.sh`, `run.ps1`, `run.bat` and `ulpin3d-survey`,
+  a field per survey job, and the mode, device and model in every result.
+- **Photo models** (`compute/fetch.py`, `reconstruction/photo_buildings.py`): FLAIR-HUB Swin-Tiny and Swin-Large of IGN, checked by hash
+  and converted to ONNX. Buildings are found by photo and heights together; what only the heights show stays, marked as disputed.
+- Floor ranges (M4) replaced the bare floor count in the notes of drone buildings.
+- Notebook for running the High-end part on a cloud card.
+
+### Results
+- E7 on 10,066 flats at 300 unseen Swiss sites, recovered exactly: 94.0% with labels and doors, 82.3% with labels only, 91.7% with
+  doors only, 76.1% from shapes alone. Best simple rule: 54.3%, 14.1%, 8.4%, 10.2%. The old H3: below 1%.
+
+### Errors found by tests
+- The scores of M3 depended on the order of the rooms (one feature was not symmetric). Fixed, all models trained again.
+- The exported network differed from PyTorch by up to 0.03: a division by almost zero blew up rounding differences. Fixed; the
+  training script now refuses an export that differs.
+- With a photo model installed, a building the network did not know vanished without a word. Now it stays as "disputed".
+- High-end put Ultra graphics on any screen and froze a browser without a graphics card. Now only capable screens get Ultra.
+
+### Not done from the plan
+- The LiDAR network (FRACTAL RandLA-Net) is left out. Airborne LiDAR already comes with buildings marked, ours comes from photos, and no
+  open airborne LiDAR of Indian cities was found, so it would add 14 MB and a new library without a use.
+
+### Status
+Step 5 complete. Step 6 complete except for the measurements on an NVIDIA card, which this machine cannot make.
+
+## Entry 0120 — 2026-12-25 IST
+
+### Request
+Step 7 of the approved plan: run every experiment, rewrite the documents to match the code, tie every number to a result file, and draft the paper.
+
+### Changes
+- **Experiments E1 to E11** have result files in `results/`. `make reproduce` repeats all of them; `experiments/fetch.py` loads the data and says whether
+  it is the data we used.
+- **Natural key version 3** (one stored offset per corner) replaced version 2 (entry 0117), which kept only 28.4% of the keys at 5 cm on real flats. Version 3
+  keeps 86.5%.
+- **Rooms to flats is connected to the registry**: `POST /units/propose` proposes flats, and `/allocate` refuses what a model proposed until a person approves it by
+  name. The API window on the site has a tab to try it.
+- **Public ID**: a random number with the code of the state that may be shown to anybody, `GET /public/{public_id}`. Planned since the audit, now built.
+- **M3 now uses two models** (graph network and boosted trees, averaged) and training plans with varied walls, sizes and labels.
+- **Documents** rewritten and shorter: specification, methods, evaluation, decisions, guides, plan. The old ones are in `docs/archive/before_audit/`.
+- **Numbers cannot drift**: `docs/claims.yaml` names the result file of each number. CI runs `scripts/check_claims.py` and `scripts/results_page.py --check`.
+- **Paper draft** in `paper/`. Its numbers are generated from the result files.
+- Test tools moved out of the server's requirements; two unused packages and an unused extra removed. One version number for package and server.
+
+### Removed
+- The old console at `/console`. It marked made-up shapes as REAL, showed PASS when nothing had been checked, and pretended to record a signature.
+- A second server application in `api/demo/` that nothing used.
+
+### Errors found
+- **A data leak in M3.** Swiss Dwellings lists 76% of the entrance doors more than once, but only 5% of the inner doors. The graph network was given the number of door outlines
+  and had learned to read the entrances from it. Its 94.0% (labels and doors) and 91.7% (doors only) in entry 0119 were too high, and on every plan that lists a door once it found no flat
+  at all. Trying the finished system on a drawn storey showed it. Doors are now there or not, however often a file lists them; all models were trained again. New results on Swiss homes: 93.0%
+  with labels and doors, 84.8% with labels only, 89.1% with doors only, 77.0% from shapes alone; on invented tower storeys 96.9%, 93.9%, 91.8% and 87.4%.
+- **A network trained in one country did not travel**: without the leak it recovered 92.6% of the Swiss flats, but 75.7% on invented tower storeys, and 47.7% there from shapes alone.
+  Varied training plans fixed that.
+- **A36**: every building in the list and in the search carried a green "Verified", and the record of a real tower in Singapore still held invented lease terms, shares
+  and a survey plan number. Entry 0115 had cleaned only the top level of the records. **A37**: the pretended signature.
+- A repetition in a fresh clone found two faults that our own folder had hidden: a test that imported the removed application, and E9, whose result with 50 decisions
+  could no longer be repeated because that very result had raised the minimum to 200. Experiments now stop when a value cannot be computed.
+- M1 trusts the stated error of a survey. If the real error is twice as large, false alarms rise from 5% to 20.5% (E4). Now stated among the limits.
+- The results page rounded 99.6% to 100%. It no longer does.
+- The example ID in the specification had a wrong check character. A test now checks all IDs in the documents.
+- The audit of the old code was answered by the installed new package and passed 24 checks wrongly. It now refuses modules from outside the examined folder.
+
+### Corrections to earlier entries
+- Entry 0117, A22: the old overlap check did not report 0 for a true overlap of 1.2 m³. Its exact part found nothing, and a rough estimate then answered 5.6 m³. It also
+  reported 5.2 m³ for two flats that only share a wall.
+- Entry 0119: the results of M3 for plans with doors, see above. The large photo model of the High-end mode is not measurably better once heights are used
+  (E8: +0.1 points, 95% interval from -1.7 to +2.2).
+
+### Verified
+- Fresh clone, new environment, commit `5de734c`: `make setup`, `make test` (406 backend tests, 34 site tests) and all eleven experiments. Every number equals the committed one, except times.
+- 180 numbers in the documents and the paper match their result files. Links, lint and build are clean.
+- Audit on the `research` branch: 0 of 37 checks pass on the old code, 37 of 37 on this branch.
+- In a browser: building list, search, column explorer, walk with example units, registration, checks, survey, and the new search for flats.
+
+### Open
+- Not measured: anything on an Indian building with known truth; the High-end mode on an NVIDIA card.
+- Needed from the team: authors, conference, a licence, a lawyer's review. `docs/plan.md` lists the next steps in order.
+
+### Status
+Complete, except for what needs an NVIDIA card or Indian data.
+
+## Entry 0122 — 2026-12-25 IST
+
+(Entry 0121 is on the `research` branch.)
+
+### Request
+Let the new version run beside an older copy on the same computer.
+
+### Changes
+- `run.sh` takes other ports from `API_PORT` and `WEB_PORT` and stops with a message when a port is in use. Before, a new site would have talked to an older server
+  that was still running on port 8000, without a word. `run.ps1` and `run.bat` still use the fixed ports.
+
+### Verified
+- With an older copy on port 8000: the default start is refused; `API_PORT=8031 WEB_PORT=5181 ./run.sh` starts, and the search for flats works in a browser.
+
+### Status
+Complete.

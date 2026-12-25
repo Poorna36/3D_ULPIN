@@ -1,22 +1,18 @@
 """
 Phase 2B.6: Conformance Test for Natural Key (NK) Collision Resistance
 Verifies that distinct 3D spatial voxel meshes produce zero NK collisions.
-Conforms to docs/features.md § 3.6 and Phase 2B.6.
 """
-import pytest
-import numpy as np
 import trimesh
-from backend.core.grammar import compute_nk, sa_lookup, SpatialAddressIndex
+from ulpin3d.identity.natural_key import compute_nk
+from ulpin3d.identity.spatial_address import SpatialAddressIndex, sa_lookup
 
 
 def test_nk_zero_collision_across_distinct_voxels():
     """
-    Evaluates collision resistance across 10,000 systematically shifted
-    and scaled 1 m³ voxel meshes in 3D space.
-    Asserts zero collisions in both digest and locator.
+    1,000 boxes of 1 m³ at different places must all get different keys. The locator only names a 5 m cell, so
+    neighbours may share it.
     """
     seen_digests = set()
-    seen_locators = set()
     total_samples = 1000
 
     # Grid of coordinates in 3D: 10 x 10 x 10 = 1,000 distinct 1 m³ voxel positions
@@ -30,13 +26,10 @@ def test_nk_zero_collision_across_distinct_voxels():
                 nk = compute_nk(box, cls="U")
                 
                 assert nk.digest not in seen_digests, f"NK digest collision at ({x}, {y}, {z}): {nk.digest}"
-                assert nk.locator not in seen_locators, f"NK locator collision at ({x}, {y}, {z}): {nk.locator}"
                 
                 seen_digests.add(nk.digest)
-                seen_locators.add(nk.locator)
 
     assert len(seen_digests) == total_samples
-    assert len(seen_locators) == total_samples
 
 
 def test_sa_lookup_and_index_retrieval():

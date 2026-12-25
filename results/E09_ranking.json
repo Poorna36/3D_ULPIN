@@ -1,0 +1,49 @@
+{
+ "experiment": "E09_ranking",
+ "question": "Does a learned ranking show the real problems sooner than sorting by severity?",
+ "data": "simulated buildings; no real examiner decisions exist",
+ "offices": 60,
+ "buildings_per_office": 20,
+ "findings": 18244,
+ "really_wrong": 0.076,
+ "results": {
+  "severity": {
+   "average_precision": 0.7467,
+   "real_among_first_10": 0.9233
+  },
+  "learned from 50 decisions": {
+   "average_precision": 0.7345,
+   "real_among_first_10": 0.9273,
+   "gain": -0.0123,
+   "ci95": [
+    -0.0197,
+    -0.0052
+   ]
+  },
+  "learned from 200 decisions": {
+   "average_precision": 0.7613,
+   "real_among_first_10": 0.9399,
+   "gain": 0.0146,
+   "ci95": [
+    0.0066,
+    0.0225
+   ]
+  },
+  "learned from 1000 decisions": {
+   "average_precision": 0.7719,
+   "real_among_first_10": 0.9431,
+   "gain": 0.0252,
+   "ci95": [
+    0.0166,
+    0.0349
+   ]
+  }
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

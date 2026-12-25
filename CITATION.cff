@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: "3D ULPIN: identity, evidence and validation for three-dimensional property units"
+type: software
+authors:
+  - name: The 3D ULPIN Team        # to be replaced by the names of all contributors
+version: 2.0.0.dev0
+date-released: "2026-12-25"
+repository-code: https://github.com/piyushshukla11/3D_ULPIN
+abstract: >-
+  A research prototype that gives flats, floors, parking levels and tunnels a proposed 3D identifier and tells what the
+  available evidence can and cannot prove about them. The identifiers are not official ULPINs.
+keywords: [3D cadastre, land administration, measurement uncertainty, floor plans, India]

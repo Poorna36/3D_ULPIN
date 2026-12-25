@@ -1,96 +1,60 @@
-"""
-Integration Test for End-to-End Validation Pipeline (T0-T4 + H4)
-Conforms to docs/validation.md, docs/aiml.md § 6.4, and Phase 8B.7.
-
-Validates that:
-1. Injected defects (OVERLAP, UNDERCOUNT, HEIGHT_ERROR, MISSING_COMMON)
-   trigger >= 1 FAIL or WARN ExplainObject in T0-T4.
-2. H4 Intelligent Topology Validator scores and ranks the injected defect
-   in the top-3 ranked findings.
-3. The Active Learning feedback loop records examiner decisions and adapts tolerances.
-"""
+"""Every kind of planted defect is found by the rule named in its manifest, and a clean building raises none."""
 import pytest
-import trimesh
-from backend.simulation.building_gen import BuildingGenerator, generate_mz1_hero_tower
-from backend.simulation.defect_injector import DefectInjector, DefectType
-from backend.validation.t0_integrity import T0IntegrityValidator
-from backend.validation.t1_geometry import T1GeometryValidator
-from backend.validation.t2_topology import T2TopologyValidator
-from backend.validation.t4_admin import T4AdminValidator
-from ml.h4_topology_validator import H4TopologyValidator
+
+from ulpin3d.simulation.building_gen import generate_mz1_hero_tower
+from ulpin3d.simulation.defect_injector import GENERATORS, DefectType
+from ulpin3d.solids import footprint
+from ulpin3d.evidence.sigma_propagation import EXACT
+from ulpin3d.validation.explain import create_finding
+from ulpin3d.validation.t1_geometry import T1GeometryValidator
+from ulpin3d.validation.t2_topology import T2TopologyValidator
+from ulpin3d.validation.t3_reconciliation import T3ReconciliationValidator
+from ulpin3d.validation.triage import FindingRanker
+
+PLAN = generate_mz1_hero_tower()
 
 
-def test_validation_pipeline_defect_detection_and_h4_ranking():
-    tower = generate_mz1_hero_tower()
+def check(building, plan=PLAN):
+    """All geometric rules on a building model."""
+    found, volumes = [], building.volumes
+    inside = {level.label: [v for v in volumes if v.parent_label == level.label and v.cls in "UCP"]
+              for level in building.get_by_class("L")}
+    shell = building.get_by_class("B")[0]
+    planned = {v.label: v for v in plan.volumes}
+    for v in volumes:
+        found += T1GeometryValidator.validate(v.label, v.mesh)
+    for level in building.get_by_class("L"):
+        found.append(T2TopologyValidator.check_containment(level.mesh, shell.mesh, level.label, shell.label))
+        children = inside[level.label]
+        if children:
+            found.append(T2TopologyValidator.check_unassigned_space(level.mesh, [c.mesh for c in children], level.label))
+        for i, a in enumerate(children):
+            for b in children[i + 1:]:
+                found.append(T2TopologyValidator.check_no_overlap(a.mesh, b.mesh, a.label, b.label))
+            if a.label in planned and a.mesh.is_watertight and planned[a.label].mesh.is_watertight:
+                found.append(T3ReconciliationValidator.check_outline(footprint(planned[a.label].mesh), footprint(a.mesh),
+                                                                     a.label, EXACT))
+    return found
 
-    # 1. Defect: OVERLAP
-    ov_tower, ov_manifest = DefectInjector.inject_overlap(tower, overlap_distance_m=1.0)
-    units = ov_tower.get_by_class("U")
-    t2_finding = T2TopologyValidator.check_no_overlap(
-        mesh_a=units[0].mesh,
-        mesh_b=units[1].mesh,
-        rid_a=units[0].label,
-        rid_b=units[1].label,
-        epsilon_v=0.01
-    )
-    assert t2_finding.status == "FAIL", f"Expected FAIL for overlap, got {t2_finding.status}"
-    assert t2_finding.predicate == "T2_NO_OVERLAP"
 
-    # 2. Defect: HEIGHT_ERROR (Envelope violation / containment)
-    h_tower, h_manifest = DefectInjector.inject_height_error(tower, excess_height_m=2.5)
-    levels = h_tower.get_by_class("L")
-    bld = h_tower.get_by_class("B")[0]
-    t2_h_finding = T2TopologyValidator.check_containment(
-        child_mesh=levels[-1].mesh,
-        parent_mesh=bld.mesh,
-        child_rid=levels[-1].label,
-        parent_rid=bld.label,
-        epsilon_v=0.05
-    )
-    assert t2_h_finding.status in {"WARN", "FAIL"}
+def test_a_clean_building_raises_nothing():
+    assert {f.status for f in check(PLAN)} == {"PASS"}
 
-    # 3. Defect: UNDERCOUNT (Volume conservation violation)
-    uc_tower, uc_manifest = DefectInjector.inject_undercount(tower)
-    remaining_units = uc_tower.get_by_class("U")
-    parent_level = uc_tower.get_by_class("L")[0]
-    t2_vol_finding = T2TopologyValidator.check_volume_conservation(
-        parent_mesh=parent_level.mesh,
-        child_meshes=[u.mesh for u in remaining_units[:2]],  # Missing other units
-        parent_rid=parent_level.label,
-        epsilon_v=0.05
-    )
-    assert t2_vol_finding.status == "FAIL"
 
-    # 4. H4 Ranking: Pass findings to H4 and verify top-3 ranking
-    h4 = H4TopologyValidator(random_state=42)
-    nominal_findings = T0IntegrityValidator.validate(
-        rid="MH2700010001AA-B0001-U0001-K",
-        crs="EPSG:4326",
-        data_provenance="REAL",
-        geometry={"type": "Solid"}
-    )
-    nominal_finding = nominal_findings[0]
+@pytest.mark.parametrize("kind", list(DefectType))
+def test_every_defect_is_found_by_its_rule(kind):
+    damaged, manifest = GENERATORS[kind](PLAN)
+    failed = {f.predicate for f in check(damaged) if f.status == "FAIL"}
+    assert manifest.expected_rule_failure in failed
 
-    all_findings = [nominal_finding, t2_finding, t2_h_finding, t2_vol_finding]
-    ranked = h4.score_findings(all_findings)
 
-    # Injected defect findings must be ranked ahead of nominal PASS
-    top_3_finding_ids = [r.finding.finding_id for r in ranked[:3]]
-    assert t2_finding.finding_id in top_3_finding_ids
-    assert ranked[0].finding.status in {"FAIL", "WARN"}
-
-    # 5. Active learning feedback loop
-    retrained = h4.record_decision(
-        finding_id=t2_finding.finding_id,
-        decision="ACCEPT"
-    )
-    assert not retrained  # Not reached threshold 50 yet
-    assert len(h4.examiner_decisions) == 1
-
-    # Test tolerance adaptation
-    h4.record_decision(
-        finding_id=t2_finding.finding_id,
-        decision="MODIFY_TOLERANCE",
-        modified_tolerance={"epsilon_v_overlap": 0.03}
-    )
-    assert h4.adaptive_tolerances["epsilon_v_overlap"] == 0.03
+def test_ranking_puts_failures_first_and_learns_from_decisions():
+    findings = check(GENERATORS[DefectType.OVERLAP](PLAN)[0])
+    ranker = FindingRanker()
+    assert ranker.rank(findings, 1)[0].finding.predicate == "T2_NO_OVERLAP"
+    # examiners who confirm only small overlaps must change the order
+    small = create_finding("T2", "T2_NO_OVERLAP", "FAIL", "a", magnitude=0.1, limit=0.0, sigma=0.02, probability=0.0)
+    large = create_finding("T2", "T2_NO_OVERLAP", "FAIL", "b", magnitude=5.0, limit=0.0, sigma=0.02, probability=0.0)
+    assert not ranker.learn([(small, True)] * 100)                   # too few decisions
+    assert ranker.learn([(small, True), (large, False)] * 100)
+    assert ranker.rank([large, small])[0].finding is small

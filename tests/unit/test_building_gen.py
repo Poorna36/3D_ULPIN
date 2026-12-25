@@ -1,12 +1,9 @@
 """
 Unit Tests for Parametric Building Generator, Defect Injector, and Sensor Simulator
-Conforms to docs/features.md § 3.5, docs/implementation_plan.md Phase 3.
 """
-import pytest
-import numpy as np
 import trimesh
 
-from backend.simulation.building_gen import (
+from ulpin3d.simulation.building_gen import (
     BuildingGenerator,
     BuildingTypology,
     generate_mz1_hero_tower,
@@ -16,8 +13,8 @@ from backend.simulation.building_gen import (
     generate_commercial_campus,
     generate_arasaka_tower
 )
-from backend.simulation.defect_injector import DefectInjector, DefectType
-from backend.simulation.sensor_sim import SensorSimulator
+from ulpin3d.simulation.defect_injector import DefectInjector, DefectType
+from ulpin3d.simulation.sensor_sim import SensorSimulator
 
 
 def test_building_generator_all_ten_classes():
@@ -85,7 +82,7 @@ def test_defect_injector_manifests():
 def test_sensor_simulator_lidar_raycasting():
     """Sensor simulator must produce realistic noisy point clouds over building surfaces."""
     mesh = trimesh.creation.box(extents=[15.0, 15.0, 10.0])
-    sim = SensorSimulator(flight_altitude_m=100.0, scan_resolution_m=1.0, range_noise_sigma_m=0.05)
+    sim = SensorSimulator(scan_resolution_m=1.0, range_noise_sigma_m=0.05)
 
     pc = sim.render_lidar(mesh)
     assert pc.provenance == "SYNTHETIC"

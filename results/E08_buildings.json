@@ -1,0 +1,101 @@
+{
+ "experiment": "E08_buildings",
+ "question": "How well are buildings found, and what does the large photo model add?",
+ "data": "Netherlands: AHN heights and BAG outlines (CC0), aerial photos of Beeldmateriaal Nederland (CC BY 4.0)",
+ "squares": 16,
+ "cities": 8,
+ "blocks": 594,
+ "not_visible_from_above": 39,
+ "results": {
+  "heights only": {
+   "iou": 0.549,
+   "iou_ci95": [
+    0.4725,
+    0.6335
+   ],
+   "precision": 0.7722,
+   "recall": 0.6551,
+   "blocks_right": 0.6247,
+   "blocks_found": 0.4848,
+   "blocks_proposed": 461
+  },
+  "flair-tiny, photo only": {
+   "iou": 0.7096,
+   "iou_ci95": [
+    0.654,
+    0.7609
+   ],
+   "precision": 0.7993,
+   "recall": 0.8633,
+   "blocks_right": 0.65,
+   "blocks_found": 0.5253,
+   "blocks_proposed": 480
+  },
+  "flair-tiny + heights": {
+   "iou": 0.7877,
+   "iou_ci95": [
+    0.7413,
+    0.8288
+   ],
+   "precision": 0.9119,
+   "recall": 0.8525,
+   "blocks_right": 0.7918,
+   "blocks_found": 0.6532,
+   "blocks_proposed": 490
+  },
+  "flair-large, photo only": {
+   "iou": 0.7327,
+   "iou_ci95": [
+    0.6769,
+    0.7843
+   ],
+   "precision": 0.8259,
+   "recall": 0.8666,
+   "blocks_right": 0.6931,
+   "blocks_found": 0.6044,
+   "blocks_proposed": 518
+  },
+  "flair-large + heights": {
+   "iou": 0.7891,
+   "iou_ci95": [
+    0.7363,
+    0.8374
+   ],
+   "precision": 0.9175,
+   "recall": 0.8493,
+   "blocks_right": 0.8072,
+   "blocks_found": 0.6768,
+   "blocks_proposed": 498
+  }
+ },
+ "large_minus_small": {
+  "iou": 0.0014,
+  "ci95": [
+   -0.0167,
+   0.0223
+  ]
+ },
+ "disputed": {
+  "flair-tiny": {
+   "blocks": 68,
+   "really_buildings": 0.3235
+  },
+  "flair-large": {
+   "blocks": 64,
+   "really_buildings": 0.25
+  }
+ },
+ "device": "cpu",
+ "seconds_per_square": {
+  "heights only": 0.5,
+  "flair-tiny": 14.2,
+  "flair-large": 44.9
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}
