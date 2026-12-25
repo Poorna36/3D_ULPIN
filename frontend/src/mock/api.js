@@ -219,6 +219,8 @@ const id = encodeURIComponent;
 
 /** POST /allocate. `request` follows AllocateRequest in the API schemas and must contain a geometry. */
 export const allocateULPIN = (request) => registry('/allocate', request);
+/** Which rooms of a storey form a flat. The answer is a proposal. */
+export const proposeUnits = (storey) => registry('/units/propose', storey);
 /** POST /verify: compare a geometry with the registered one. */
 export const verifyCandidateGeometry = (rid, geometry) => registry('/verify', { rid, geometry });
 /** Building record in an open format: 'cityjson' or 'ladm'. */

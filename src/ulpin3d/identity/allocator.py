@@ -26,6 +26,13 @@ class AlreadyRegistered(ValueError):
         self.rid = rid
 
 
+class NeedsApproval(ValueError):
+    """A model proposed the shape and no person has taken responsibility for it."""
+
+    def __init__(self) -> None:
+        super().__init__("a model proposed this shape. A person has to approve it, and their name is recorded")
+
+
 class NeedsExaminer(ValueError):
     def __init__(self, result: ICTResult):
         super().__init__(f"an examiner has to decide: {result.details['reason']}")
@@ -76,15 +83,22 @@ class ULPIN3DAllocator:
                  legacy_system: Optional[str] = None, legacy_value: Optional[str] = None,
                  sanctioned_carpet_area_sqm: Optional[float] = None, private_area_sqm: Optional[float] = None,
                  geo_anchor: Optional[Sequence[float]] = None,
-                 sigma: Optional[Dict[str, Any]] = None, height_reference: str = "UNKNOWN") -> AllocationResult:
+                 sigma: Optional[Dict[str, Any]] = None, height_reference: str = "UNKNOWN",
+                 proposed_by: str = "person", approved_by: Optional[str] = None) -> AllocationResult:
         """Register an object, or a new version of `existing_rid` when the continuity test says it is the same object.
 
         `sigma` holds the standard errors of the geometry (see `PositionError`). An invented (SYNTHETIC) shape is exact
         by definition. For anything else a missing error stays missing.
 
+        `proposed_by` says where the shape comes from: "person", "plan" or "model". What a model proposes needs `approved_by`.
+
         Raises ValueError for shapes that are not closed solids, AlreadyRegistered for a shape that is in the registry,
-        and NeedsExaminer when the continuity test is undecided. Nothing is written in these cases.
+        NeedsApproval for a proposal of a model that nobody approved, and NeedsExaminer when the continuity test is undecided.
+        Nothing is written in these cases.
         """
+        approved_by = (approved_by or "").strip() or None
+        if proposed_by == "model" and approved_by is None:
+            raise NeedsApproval()
         if legal_basis_status is None:
             legal_basis_status = get_statutory_anchor(cls, jurisdiction).statutory_basis
         if sigma is None:
@@ -117,10 +131,11 @@ class ULPIN3DAllocator:
             version = self.store.append_binding_version(
                 rid, nk.digest, nk.locator, cover, json.dumps(geometry), plan_version, evidence_class, sigma,
                 sanctioned_carpet_area_sqm=sanctioned_carpet_area_sqm, private_area_sqm=private_area_sqm,
-                nk_parameters=nk.parameters())
+                nk_parameters=nk.parameters(), sign_off=approved_by)
             self.store.append_audit_log(rid, "REVISE" if same_object else "ALLOCATE", f"NODE_{issuer_node_id}", {
                 "ict_decision": ict.decision.value, "reason": ict.details["reason"], "nk_digest": nk.digest,
-                "version_num": version.version_num, "version_hash": version.this_hash, "public_id": public_id})
+                "version_num": version.version_num, "version_hash": version.this_hash, "public_id": public_id,
+                "proposed_by": proposed_by, "approved_by": approved_by})
 
         return AllocationResult(rid, nk.digest, nk.locator, cover, ict.decision.value, version.this_hash,
                                 version.version_num, nk.interior_point, public_id)

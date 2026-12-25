@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { allocateULPIN, verifyCandidateGeometry, getLineage, validateObject, addSurvey } from '../mock/api.js';
 import { OBJECT_CLASSES } from '../utils/grammar.js';
 import { boxSolid } from '../utils/geometry.js';
+import { FlatFinder } from './FlatFinder.jsx';
 import { SurveyForm, Tier } from './SurveyCheck.jsx';
 
 const label = { fontSize: '11px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' };
@@ -85,7 +86,7 @@ export default function OpenAPISandboxModal({ onClose }) {
     verify.run(target, boxSolid(box));
   };
 
-  const tabs = [['allocate', 'Register'], ['verify', 'Verify'], ['checks', 'Check T0–T4'], ['survey', 'Add a survey'], ['lineage', 'History']];
+  const tabs = [['flats', 'Find flats'], ['allocate', 'Register'], ['verify', 'Verify'], ['checks', 'Check T0–T4'], ['survey', 'Add a survey'], ['lineage', 'History']];
 
   return (
     <div className="modal-backdrop anim-fade-in" onClick={onClose}>
@@ -116,6 +117,8 @@ export default function OpenAPISandboxModal({ onClose }) {
             Every answer comes from the registry server. IDs created here are test records, not official ULPINs.
           </p>
 
+          {tab === 'flats' && <FlatFinder ulpin={ulpin} building={building} />}
+
           {tab === 'allocate' && (
             <>
               <form onSubmit={submitAllocate} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -145,6 +148,7 @@ export default function OpenAPISandboxModal({ onClose }) {
                 <div className="card anim-fade-in" style={{ marginTop: '16px', fontSize: '12px' }}>
                   <span className="badge badge-valid">201 CREATED</span>
                   <Row name="ID">{allocate.data.rid}</Row>
+                  <Row name="Public ID, which gives nothing away">{allocate.data.public_id}</Row>
                   <Row name="Natural key">{allocate.data.nk_digest}</Row>
                   <Row name="Locator">{allocate.data.nk_locator}</Row>
                   <Row name="Record hash">{allocate.data.binding_record_hash}</Row>

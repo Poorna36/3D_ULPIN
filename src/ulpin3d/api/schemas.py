@@ -85,6 +85,10 @@ class AllocateRequest(BaseModel):
                     "by a map search and is compared only with objects of its own building.")
 
 
+    proposed_by: Literal["person", "plan", "model"] = Field("person", description="Where the shape comes from")
+    approved_by: Optional[str] = Field(None, max_length=80, description="Who takes responsibility. Needed when a model proposed the shape")
+
+
 class AllocateResponse(BaseModel):
     rid: str
     public_id: str = Field(..., description="The name to show in public. It says nothing about the parcel or the place")
@@ -246,3 +250,36 @@ class ValidateResponse(BaseModel):
     overall_status: ValidationStatus
     tier_results: List[TierResult]
     evidence_sufficiency: EvidenceSufficiency
+
+
+# ------------------------------------------------------------------ rooms to flats
+class RoomModel(BaseModel):
+    room_id: str = Field(..., max_length=80)
+    polygon: List[List[float]] = Field(..., min_length=3, max_length=500, description="Corners in metres, along the inner faces of the walls")
+    label: Optional[str] = Field(None, max_length=80, description="What the plan calls the room, for example Kitchen")
+    assigned_unit: Optional[str] = Field(None, max_length=80, description="Flat of the room, when the plan names it")
+
+
+class StoreyRequest(BaseModel):
+    rooms: List[RoomModel] = Field(..., min_length=1, max_length=500)
+    doors: Optional[List[List[List[float]]]] = Field(None, max_length=2000, description="Outlines of the door openings. Leave out when the plan shows none")
+    level_no: int = 1
+    z_bottom: float = 0.0
+    height: float = Field(3.0, gt=0, le=30)
+
+
+class ProposedUnitModel(BaseModel):
+    unit_id: str
+    kind: Literal["U", "C"] = Field(..., description="U: flat. C: common area")
+    rooms: List[str]
+    outline: List[List[float]]
+    floor_area_m2: float
+    proposed_by: Literal["plan", "model"]
+    confidence: Optional[float] = Field(None, description="How often such a proposal was exactly right. Empty when the plan names the flat, or when this kind of plan was never measured")
+    geometry: GeometryModel
+
+
+class ProposeResponse(BaseModel):
+    units: List[ProposedUnitModel]
+    needs_approval: bool
+    note: str

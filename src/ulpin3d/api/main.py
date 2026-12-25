@@ -5,6 +5,8 @@ The requests are described in docs/specification/api.md.
 import os
 import logging
 
+from shapely.geometry import Polygon
+
 from ulpin3d import __version__
 from ulpin3d.paths import ROOT
 
@@ -27,7 +29,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from ulpin3d.api.schemas import (
-    AllocateRequest, AllocateResponse, PublicResponse,
+    AllocateRequest, AllocateResponse, PublicResponse, StoreyRequest, ProposeResponse, ProposedUnitModel,
     ResolveResponse, CurrentNK, LegacyId, StatutoryAnchorModel,
     VerifyRequest, VerifyResponse, ObserveRequest, ObserveResponse,
     LineageResponse, VersionRecord, LineageEdge,
@@ -36,6 +38,7 @@ from ulpin3d.api.schemas import (
 )
 from ulpin3d.compute.models import PHOTO_MODELS
 from ulpin3d.compute.modes import MODES, detect_hardware, resolve, why_not_high
+from ulpin3d.delineation.units import H3Delineator
 from ulpin3d.evidence.sigma_propagation import PositionError
 from ulpin3d.identity.grammar import is_public_id
 from ulpin3d.identity.registry import RegistryStore
@@ -263,7 +266,7 @@ def health_check():
         "version": __version__,
         "cadastral_registry": "active",
         "endpoints": [
-            "/allocate", "/resolve/{rid}", "/public/{public_id}", "/verify", "/lineage/{rid}",
+            "/units/propose", "/allocate", "/resolve/{rid}", "/public/{public_id}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/observe/{rid}",
             "/export/{ulpin14}/{building_seq}", "/api/compute",
             "/api/drone/surveys", "/api/drone/process",
@@ -360,6 +363,30 @@ if HAS_LEGACY_STORE:
 
 
 # ------------------------------------------------------------------------------ registry
+@app.post("/units/propose", response_model=ProposeResponse, summary="Which rooms of a storey form a flat?")
+def propose_units(req: StoreyRequest):
+    """When the plan names the flat of every private room, the plan decides. Otherwise a model makes a proposal, which a person has to approve."""
+    for r in req.rooms:
+        shape = Polygon(r.polygon)
+        if not shape.is_valid or shape.area < 0.1:
+            raise HTTPException(status_code=422, detail=f"Room '{r.room_id}' is not a simple polygon")
+    if len({r.room_id for r in req.rooms}) != len(req.rooms):
+        raise HTTPException(status_code=422, detail="Two rooms have the same room_id")
+    level = {"level_no": req.level_no, "level_name": str(req.level_no), "z_bottom": req.z_bottom, "height": req.height, "rooms": [
+        {"room_id": r.room_id, "room_type": "UNIT", "label": r.label, "polygon": r.polygon, "area_sqm": Polygon(r.polygon).area,
+         "assigned_unit": r.assigned_unit} for r in req.rooms]}
+    if req.doors is not None:
+        level["doors"] = req.doors
+    units = H3Delineator.delineate_level(level)
+    by_model = any(u.source != "plan" for u in units)
+    return ProposeResponse(needs_approval=by_model, units=[ProposedUnitModel(
+        unit_id=u.unit_id, kind=u.cls, rooms=u.rooms, outline=[[round(v, 3) for v in p] for p in u.polygon], floor_area_m2=u.floor_area_m2,
+        proposed_by="plan" if u.source == "plan" else "model", confidence=u.confidence,
+        geometry=GeometryModel(vertices=u.mesh.vertices.round(4).tolist(), faces=u.mesh.faces.tolist())) for u in units],
+        note="A model proposed these units. It was trained on Swiss homes and never measured on Indian plans. A person has to approve them."
+        if by_model else "The plan itself names these units.")
+
+
 @app.post("/allocate", response_model=AllocateResponse, status_code=status.HTTP_201_CREATED,
           summary="Register an object and give it a permanent ID")
 def allocate_rid(req: AllocateRequest):
@@ -372,7 +399,7 @@ def allocate_rid(req: AllocateRequest):
             evidence_class=req.evidence_refs[0] if req.evidence_refs else "NONE", spans=req.spans,
             jurisdiction=req.jurisdiction or "IN_MH", legacy_system=req.legacy_system, legacy_value=req.legacy_value,
             sanctioned_carpet_area_sqm=req.sanctioned_carpet_area_sqm, private_area_sqm=req.private_area_sqm,
-            geo_anchor=req.geo_anchor, height_reference=req.height_reference,
+            geo_anchor=req.geo_anchor, height_reference=req.height_reference, proposed_by=req.proposed_by, approved_by=req.approved_by,
             sigma=PositionError(**req.position_error.model_dump()).to_dict() if req.position_error else None)
     except AlreadyRegistered as e:
         raise HTTPException(status_code=409, detail=str(e))
