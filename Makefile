@@ -9,8 +9,9 @@ setup:
 
 # The builds of ONNX Runtime replace each other; only one can be installed.
 setup-nvidia: setup
+	$(PY) scripts/nvidia_runtime.py
 	$(PY) -m pip uninstall -q -y onnxruntime onnxruntime-openvino
-	$(PY) -m pip install -q onnxruntime-gpu
+	$(PY) -m pip install -q "$$($(PY) scripts/nvidia_runtime.py)"
 
 setup-intel: setup
 	$(PY) -m pip uninstall -q -y onnxruntime onnxruntime-gpu

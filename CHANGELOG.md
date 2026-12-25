@@ -28,6 +28,7 @@ Details of every change are in `progress.md`.
 - Basements of residential towers held flats, and the 3D views did not say that their rooms are invented.
 - The camera flew so close to a building that neighbours hid it.
 - "Only a violation of 0.41 or more" named no unit.
+- High-end mode would not have started on a cloud computer: the newest ONNX Runtime needs CUDA 13. The set-up now picks the version that fits the driver.
 - The test that looks for leaked tokens had been skipping the server since the folders were renamed.
 - 37 faults found by an audit of our own code, each with a test. Among them: IDs for shapes that do not exist, checks that passed without running,
   overlaps that were wrong at map coordinates, a repealed law, and rooms invented from IFC files.
