@@ -1,6 +1,6 @@
 # Implementation plan
 
-What is built, what is missing, and what has to happen next. Written on 25 December 2026. The order of the next steps follows from what would change a decision, not from
+What is built, what is missing, and what has to happen next. Written on 25 December 2026, last changed on 26 December. The order of the next steps follows from what would change a decision, not from
 what is nice to have.
 
 ## The workflow
@@ -76,9 +76,10 @@ what is nice to have.
 * PostgreSQL with PostGIS as soon as several offices write at once. One office is served by SQLite: a lookup takes 0.03 ms with a million objects (E10).
 * Checkpoints stored with a second authority.
 
-### 7. The paper
+### 7. The conference
 
-See [paper/README.md](../paper/README.md): authors, conference, template, licence, statement on AI tools.
+Paper, talk and live demo are ready to be adapted. Open: which conference, its date and template ([candidates](../research/conferences.md)), the names of the authors, and their statement on AI tools.
+Lists of what is left: [paper/README.md](../paper/README.md) and [talk/README.md](../talk/README.md).
 
 ## Risks
 

@@ -69,6 +69,7 @@ Details: [architecture.md](docs/specification/architecture.md).
 | `tests` | `unit`, `integration`, `conformance`, `photogrammetry`, and `regression` for every fault found |
 | `docs` | [Index of all documents](docs/README.md) |
 | `paper` | Draft of the conference paper |
+| [`talk`](talk/README.md) | Slides, live demo and likely questions |
 | [`research`](research/README.md) | The evidence behind the project: literature, law, datasets, similar projects and an audit of this code |
 
 ## Rules of the project

@@ -44,7 +44,8 @@ def main() -> int:
                 checked += 1
                 if text is None or any(plain(part) not in text for part in q.split(" … ")):
                     wrong.append(f"{key}: {'no text' if text is None else 'not found'}: {q[:90]}")
-    print("\n".join(wrong) or f"{len(cited)} sources are all in the table; {checked} quotes found in their sources")
+    compared = f"{checked} quotes found in their sources" if len(sys.argv) > 1 else "quotes not compared, no folder given"
+    print("\n".join(wrong) or f"{len(cited)} sources are all in the table; {compared}")
     return bool(wrong)
 
 

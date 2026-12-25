@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 export TMPDIR := $(CURDIR)/runs/.tmp
 
-.PHONY: setup setup-nvidia setup-intel test test-backend test-site lint run demo demo-check data models experiments tables reproduce
+.PHONY: slides setup setup-nvidia setup-intel test test-backend test-site lint run demo demo-check data models experiments tables reproduce
 setup:
 	test -x $(PY) || python3 -m venv .venv
 	$(PY) -m pip install -q -e ".[dev]"
@@ -30,6 +30,7 @@ lint:
 	$(PY) scripts/check_docs.py
 	$(PY) scripts/results_page.py --check
 	$(PY) scripts/check_claims.py
+	$(PY) research/tools/check_quotes.py
 	cd frontend && npm run lint
 
 run:
@@ -74,6 +75,11 @@ experiments: data models
 	$(RUN)/E09_ranking/run.py
 	$(RUN)/E10_speed/run.py
 	$(RUN)/E11_modes/run.py --mode $(COMPUTE)
+
+# Slides of the talk. Overwrites changes made in PowerPoint.
+slides:
+	$(PY) -c "import pptx" 2>/dev/null || $(PY) -m pip install -q -e ".[talk]"
+	$(PY) scripts/slides.py
 
 tables:
 	$(PY) scripts/results_page.py

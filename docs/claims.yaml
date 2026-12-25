@@ -24,6 +24,13 @@ documents:
   decisions: docs/decisions/decisions.md
   modes: docs/guides/gpu_modes.md
   plan: docs/plan.md
+  slides: talk/slides.pptx
+  questions: talk/questions.md
+  demo: talk/demo.md
+  review: paper/review.md
+
+# These may quote any result below without being named there.
+free: [slides, questions, demo, review]
 
 results:
   # E1, check character
@@ -236,6 +243,23 @@ constants:
     "5%": false alarms allowed per kind of check
   limits:
     "15%": how far two sources may differ and still agree (tests/integration/test_real_footprints.py)
+  slides:
+    "3.0": version of Swiss Dwellings
+    "2.70": axis of the example
+    "2.80": axis of the example
+    "2.90": example
+    "3.00": example
+    "3.10": axis of the example
+    "90%": detection rate wanted (validation/decision.py)
+    "2.93": sum of the two normal quantiles for 5% false alarms and 90% detection
+    "5.9": error of GlobalBuildingAtlas for Asia, published by its authors
+    "76%": entrance doors listed more than once in Swiss Dwellings (research/notes/10_rooms_to_flats.md)
+    "100%": shares have to sum to this
+  questions:
+    "90%": detection rate wanted (validation/decision.py)
+    "76%": entrance doors listed more than once in Swiss Dwellings (research/notes/10_rooms_to_flats.md)
+  demo:
+    "3.30": height typed in the demo
   readme: {}
   models:
     "82.4%": building overlap of the small photo model, published by IGN

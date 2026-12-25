@@ -14,10 +14,21 @@ Details of every change are in `progress.md`.
 ### GPU modes
 - Auto, Normal and High-end, chosen in the *Performance* menu, with `--compute`, `ULPIN_COMPUTE` or `?compute=`. Rules never depend on the mode.
 
+### Conference
+- **Talk** with notes, backup slides and likely questions; its numbers are checked against the results like those of the paper.
+- **Live demo** (`./run.sh --demo`) with a script that walks the route in a browser, also without internet, and records it.
+- All citations of the paper checked against their sources, an anonymous version, and a list of suitable conferences.
+- Licence: Apache-2.0.
+
 ### Server
 - **Read-only mode** (`ULPIN_READ_ONLY`), on by default when hosted, because there is no login.
 
 ### Fixed
+- The globe stayed black without internet. Now it shows a simple map.
+- Basements of residential towers held flats, and the 3D views did not say that their rooms are invented.
+- The camera flew so close to a building that neighbours hid it.
+- "Only a violation of 0.41 or more" named no unit.
+- The test that looks for leaked tokens had been skipping the server since the folders were renamed.
 - 37 faults found by an audit of our own code, each with a test. Among them: IDs for shapes that do not exist, checks that passed without running,
   overlaps that were wrong at map coordinates, a repealed law, and rooms invented from IFC files.
 

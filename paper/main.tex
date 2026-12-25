@@ -1,5 +1,8 @@
 % Draft. Every measured number is a command from numbers.tex, which scripts/check_claims.py --paper writes from results/.
+% `anonymous.tex` builds the same paper without names, thanks and links, for double-blind review.
 \documentclass[conference]{IEEEtran}
+\newif\ifanonymous
+\ifdefined\forblindreview\anonymoustrue\fi
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,graphicx,array,booktabs,tikz,cite,url}
@@ -12,7 +15,11 @@
 
 \begin{document}
 \title{What Can a Survey Prove? Identifying and Checking Vertical Property Units Under Measurement Error}
+\ifanonymous
+\author{\IEEEauthorblockN{Anonymous authors}\IEEEauthorblockA{Removed for review}}
+\else
 \author{\IEEEauthorblockN{The 3D ULPIN Team}\IEEEauthorblockA{Author names and affiliations to be added}}
+\fi
 \maketitle
 
 \begin{abstract}
@@ -143,7 +150,7 @@ narrow band is small whenever $u$ is large.
 \begin{equation}
 \delta = (z_{0.95} + z_{0.90})\,u \approx 2.93\,u , \label{eq:delta}
 \end{equation}
-the size of a violation that this survey would find with 90\% certainty while accusing at most 5\% of buildings that keep the limit. For an open case we also report the uncertainty with which the same measured value would settle it. The examiner
+the size of a violation that this survey would find with 90\% certainty while accusing at most 5\% of buildings that keep the limit. Both levels are settings, and an authority should choose them by the harm of each mistake. For an open case we also report the uncertainty with which the same measured value would settle it. The examiner
 therefore does not read ``cannot tell'', but ``this survey could only prove 15\,cm; an error of 6\,cm would settle the question''.
 
 \textbf{Shared errors.} The error of a position has two parts: one for each wall or floor, and one that shifts the whole survey. The second cancels between objects of the same survey and
@@ -212,7 +219,7 @@ Buildings & Dutch heights, photos and building register & \blocks{} blocks, \squ
 \subsection{Decision rule}
 We simulate four violations (two flats overlap, wall too close to the boundary, wall outside the plan, storey too high) of different sizes and compare three rules: ours, a fixed limit (the measured value counts as true), and a tolerance of two standard errors.
 Fig.~\ref{fig:rule} shows the result. With fixed limits, a building whose true value lies on the limit is accused in \fixedAccusedTwo{} to \fixedAccusedFifty{} of surveys, because the largest of several measured deviations counts. The two-sigma tolerance accuses rarely, but rewards bad
-surveys: with an error of 50\,cm it passes \sigmaPassedFifty{} of the violations on average. Our rule accuses wrongly in \oursAccusedTen{} to \oursAccusedTwo{} of surveys and passes at most \oursPassedFifty{} of the violations on average.
+surveys: with an error of 50\,cm it passes \sigmaPassedFifty{} of the violations on average. Our rule accuses wrongly in \oursAccusedTen{} to \oursAccusedTwo{} of surveys, where 5\% is intended and two points are within the noise of \ruleRepeats{} surveys, and passes at most \oursPassedFifty{} of the violations on average.
 
 \begin{figure*}[t]
 \centering\includegraphics{decision_rule.pdf}
@@ -250,7 +257,7 @@ does as well there, but falls to \drawnPlainBoth{} on the drawn storeys and to \
 cutting weak links. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth for sure proposals and too high for weak ones. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside the test set.
 
 \begin{table*}[t]
-\caption{Flats recovered exactly, by what the plan shows}
+\caption{Flats recovered exactly, by what the plan shows. Bold: our method, not always the highest number}
 \label{tab:flats}
 \centering\footnotesize
 \begin{tabular}{@{}lcccccccc@{}}
@@ -291,7 +298,7 @@ With one million registered objects on a laptop, looking up an ID takes \msResol
 flight.
 
 \textbf{Limits.} None of our methods was measured on an Indian building with known truth; we found no open data that has both an approved plan and a survey. Swiss plans may differ from Indian ones in walls, shafts and corridors. Simulated surveys have normally distributed errors and one common shift, and they find the same corners; real ones also have gross
-errors and miss or add corners, so the key will survive less often than here. Nearly all limits in the prototype are our own choice, and an authority would have to set them. The legal mapping of object classes needs a lawyer. The high-end mode of the prototype has not been run on the graphics card it is made for.
+errors and miss or add corners, so the key will survive less often than here. Nearly all limits in the prototype are our own choice, and an authority would have to set them. The legal mapping of object classes needs a lawyer. The high-end mode of the prototype has not been run on the graphics card it is made for. No examiner, surveyor or land office has tried the system.
 
 \textbf{Responsibility.} The probability in~\eqref{eq:p} speaks about a rule and a survey, not about guilt, and nobody should act on it without a visit and a hearing. Homes without an approved plan, as in informal settlements, get \unver{} everywhere. That must never be read as illegal. IDs, keys and plans
 reveal where and how people live, so only the public ID should ever be published.
@@ -301,10 +308,12 @@ Vertical property can be identified and checked with open tools today, if the sy
 with an approved plan, a drone survey and an indoor scan, open to all.
 
 \section*{Acknowledgment}
-\emph{To be completed by the authors: data providers, funding, and the use of AI tools as the publisher requires.}
+This work uses open data by Archilyse~AG (Swiss Dwellings, CC~BY~4.0), the City of New York, OpenStreetMap contributors (ODbL), AHN, the Dutch Kadaster (BAG) and Beeldmateriaal Nederland (CC~BY~4.0), and photo models
+by IGN (Etalab~2.0). \ifanonymous\else\emph{To be completed by the authors: funding, and the use of AI tools as the publisher requires.}\fi
 
 \section*{Availability}
-Code, models, experiments and result files: \url{https://github.com/piyushshukla11/3D_ULPIN}. The folder \texttt{research} holds the literature log, the legal sources and an audit of the first version.
+\ifanonymous Code, models, experiments and result files are public. The link is removed for review.\else
+Code, models, experiments and result files: \url{https://github.com/piyushshukla11/3D_ULPIN}. The folder \texttt{research} holds the literature log, the legal sources and an audit of the first version.\fi
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

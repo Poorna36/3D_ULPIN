@@ -14,6 +14,7 @@ teams have built, and what is wrong with our own code. The code in `src/` acts o
 | [`datasets/`](datasets/) | Every dataset and model considered, with licences and small samples |
 | [`repos.md`](repos.md) | Related open-source tools |
 | [`citations_check.md`](citations_check.md) | Every source of the paper, what we say about it, and the passage behind it |
+| [`conferences.md`](conferences.md) | Where the paper could go: deadlines, formats and rules |
 | [`recheck.md`](recheck.md) | What we got wrong and corrected |
 | [`progress.md`](progress.md) | Log of the work on this folder |
 

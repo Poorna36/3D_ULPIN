@@ -4,11 +4,14 @@
 docs/claims.yaml lists the numbers. Two things are checked for each document named there:
   1. every number listed for the document stands in it, written exactly as the result file gives it;
   2. every percentage, decimal or large number in the document is listed, either as a result or as a constant with a reason.
+Documents under `free` may quote any result, so only the second check applies to them. Slides are read with their speaker notes.
 The paper takes its numbers from the same list: `--paper` writes them as LaTeX commands to paper/numbers.tex.
 """
+import html
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 import yaml
@@ -43,22 +46,30 @@ def written(v: float, form: str) -> str:
     return text + ("%" if kind == "percent" else "")
 
 
+def slides(path: Path) -> str:
+    """All text of a presentation, one paragraph per line, with the speaker notes."""
+    with zipfile.ZipFile(path) as z:
+        parts = [z.read(f).decode("utf-8") for f in sorted(z.namelist()) if re.fullmatch(r"ppt/(slides|notesSlides)/[^/]+\.xml", f)]
+    return "\n".join(html.unescape("".join(re.findall(r"<a:t>([^<]*)</a:t>", p))) for part in parts for p in part.split("</a:p>"))
+
+
 def prose(path: Path) -> str:
     """The text of a document without code, link targets and comments."""
-    text = path.read_text(encoding="utf-8")
+    text = slides(path) if path.suffix == ".pptx" else path.read_text(encoding="utf-8")
     for pattern, new in (("−", "-"), (r"```.*?```", " "), (r"<!--.*?-->", " "), (r"`[^`\n]*`", " "), (r"\]\([^)]*\)", "]"), (r"https?://\S+", " ")):
         text = re.sub(pattern, new, text, flags=re.S)
     return text
 
 
 def problems(claims) -> list[str]:
-    found, listed, files = [], {}, {k: ROOT / v for k, v in claims["documents"].items()}
+    found, listed, files, results = [], {}, {k: ROOT / v for k, v in claims["documents"].items()}, set()
     for name, c in claims["results"].items():
         try:
             text = written(value(c["from"]), c["as"])
         except (KeyError, IndexError, TypeError, ValueError, OSError) as error:
             found.append(f"{name}: {type(error).__name__} {error}")
             continue
+        results.add(text.lstrip("-"))
         for doc in c.get("in", []):
             listed.setdefault(doc, set()).add(text)
             if not re.search(rf"(?<![\d.,]){re.escape(text)}(?![\d%]|[.,]\d)", prose(files[doc])):
@@ -68,7 +79,7 @@ def problems(claims) -> list[str]:
         text = prose(path)
         for phrase in claims["phrases"]:
             text = re.sub(phrase, " ", text)
-        known = {t.lstrip("-") for t in listed.get(doc, set())} | general | {str(k) for k in claims["constants"].get(doc, {})}
+        known = {t.lstrip("-") for t in listed.get(doc, set())} | general | {str(k) for k in claims["constants"].get(doc) or {}} | (results if doc in claims["free"] else set())
         found += [f"{claims['documents'][doc]}: {n} is not in docs/claims.yaml" for n in sorted(set(NUMBER.findall(text)) - known)]
     return found
 
