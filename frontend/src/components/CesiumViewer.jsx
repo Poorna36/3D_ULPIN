@@ -18,6 +18,7 @@ import {
   GoogleMaps,
   DistanceDisplayCondition,
   SingleTileImageryProvider, Rectangle, Matrix4, Ellipsoid,
+  TileMapServiceImageryProvider, EllipsoidTerrainProvider, buildModuleUrl,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
@@ -97,6 +98,24 @@ const PILOT_PINS = [
 ];
 
 // ── Preemptive Preloader: Pilot Cities (Bengaluru, Mumbai, Rotterdam, Singapore) ──
+// Without internet Cesium draws no globe at all: it waits for terrain and imagery. After a failure, or when nothing has
+// come for a while, the ground becomes smooth and shows the small world map that CesiumJS brings along. Both give way
+// if the real ones still arrive.
+const PATIENCE_MS = 8000;
+function showGlobeWhenOffline(viewer, baseLayer, terrain) {
+  const once = (missing, act) => {
+    let done = false;
+    return () => { if (!done && !viewer.isDestroyed() && missing()) { done = true; act(); } };
+  };
+  const ownMap = once(() => !baseLayer.ready, () => viewer.imageryLayers.add(ImageryLayer.fromProviderAsync(
+    TileMapServiceImageryProvider.fromUrl(buildModuleUrl('Assets/Textures/NaturalEarthII'))), 0));
+  // Set on the globe itself: the setter of the viewer would stop waiting for the real terrain.
+  const smoothGround = once(() => !viewer.terrainProvider, () => { viewer.scene.globe.terrainProvider = new EllipsoidTerrainProvider(); });
+  baseLayer.errorEvent.addEventListener(ownMap);
+  terrain?.errorEvent.addEventListener(smoothGround);
+  setTimeout(() => { ownMap(); smoothGround(); }, PATIENCE_MS);
+}
+
 // Pre-warms high-res terrain elevation & satellite imagery tiles for the 4 focal zones,
 // while letting the rest of the planet render with coarse/lightweight SSE (3.5).
 function preloadPilotCities(viewer, baseLayer) {
@@ -1048,6 +1067,7 @@ export default function CesiumViewer({
     window.__CESIUM_VIEWER__ = viewer;
 
     // Preemptively pre-warm elevation and satellite tiles for Bengaluru, Mumbai, Rotterdam, Singapore
+    showGlobeWhenOffline(viewer, baseLayer, terrain);
     preloadPilotCities(viewer, baseLayer);
 
     // ── Resolution scaling (preset-driven) ────────────────────────────────────
