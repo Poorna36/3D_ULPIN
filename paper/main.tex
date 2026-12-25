@@ -246,7 +246,7 @@ flats (\drawnFlats{} flats). The drawn storeys played no part in training. An ea
 Table~\ref{tab:flats} shows the result for four kinds of plans, from full information to bare room shapes. On real homes, the method recovers \flatsBoth{} of the flats when the plan shows labels and doors, and still \flatsShapes{} from shapes alone. A network that was trained on the Swiss plans as they are
 does as well there, but falls to \drawnPlainBoth{} on the drawn storeys and to \drawnPlainShapes{} when only shapes are shown. Varying walls, sizes and labels in training lifts this to \drawnNetworkBoth{} and \drawnNetworkShapes{}, and adding the trees to \drawnBoth{} and
 \drawnShapes{}. A test on homes of one country would not have shown the difference. The optimiser is worth \gainLeast{} to \gainMost{} points on real homes over
-cutting weak links. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside the test set.
+cutting weak links. Fig.~\ref{fig:calibration} (right) shows that the stated confidence is close to the truth for sure proposals and too high for weak ones. Only \storeysTwins{} of \storeysTest{} test storeys have a twin outside the test set.
 
 \begin{table*}[t]
 \caption{Flats recovered exactly, by what the plan shows}

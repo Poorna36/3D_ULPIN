@@ -5,7 +5,7 @@ make setup          once
 make reproduce      data, models, all experiments, tables, figures and the check of all numbers
 ```
 
-It loads about 1.1 GB of open data and 0.9 GB of models, needs Docker only for the outside validators in E10, and takes about 40 minutes on a laptop with 8 cores and no
+It loads about 1.1 GB of open data and 0.9 GB of models, needs Docker only for the outside validators in E10, and takes 20 to 40 minutes on a laptop with 8 cores and no
 graphics card, once the data is there. Single steps: `make data`, `make models`, `make experiments`, `make tables`.
 
 ## What each experiment asks
@@ -19,7 +19,7 @@ graphics card, once the data is there. Single steps: `make data`, `make models`,
 | E5 | How sure can a floor count from outside be? | `experiments/E05_floors/run.py` | seconds |
 | E6 | Does that hold in India? | `experiments/E06_india/run.py` | 30 s |
 | E7 | Can flats be found from rooms? | `experiments/E07_units/` | 3 min |
-| E8 | How well are buildings found? | `experiments/E08_buildings/` | 20 min |
+| E8 | How well are buildings found? | `experiments/E08_buildings/` | up to 20 min; 1 min when the photos have been read before |
 | E9 | Does a learned order help examiners? | `experiments/E09_ranking/run.py` | 15 s |
 | E10 | How fast is the registry, and do others accept our files? | `experiments/E10_speed/run.py` | 6 min |
 | E11 | What does a high-end graphics card buy? | `experiments/E11_modes/run.py` | 1 min |
@@ -29,13 +29,13 @@ Each script writes one file to `results/`. The file says which commit made it. `
 
 ## What should be identical
 
-On 25 December 2026 all experiments were repeated in a fresh clone with a new environment. **Every number was the same**, except the times in E7, E8, E10 and E11.
-The first attempt found one experiment that could not be repeated (E9) and one broken test; both are fixed.
+On 25 December 2026 all experiments were repeated in a fresh clone with a new environment. **Every number was the same**, except the times in E7, E8, E10 and E11,
+which depend on the computer and even on its power settings. The first attempt found one experiment that could not be repeated (E9) and one broken test; both are fixed.
 
 * Random numbers have fixed seeds. Training, validation and test parts are chosen by a hash of the site or city block, so they never change.
 * New York and OpenStreetMap change every day. `experiments/fetch.py` tells whether a file is the one we used; otherwise expect small differences in E5 and E6.
 * The models are stored in `models/`. Training them again gives similar, not identical ones: `E05_floors/run.py --train` for M4; for M3 the scripts `train_trees.py`,
-  `train_network.py`, `choose_share.py` and `fit_confidence.py` in `E07_units/`, in this order.
+  `train_network.py` (also with `--plain`), `choose_share.py` and `fit_confidence.py` in `E07_units/`, in this order.
 
 ## High-end mode
 

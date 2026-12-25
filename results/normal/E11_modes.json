@@ -12,25 +12,25 @@
  },
  "results": {
   "flair-tiny": {
-   "seconds_per_tile": 0.91,
-   "hectares_per_minute": 69.1,
+   "seconds_per_tile": 0.34,
+   "hectares_per_minute": 185.1,
    "tiles_per_step": 1,
    "gpu_memory_gb": null
   },
   "flair-large": {
-   "seconds_per_tile": 2.672,
-   "hectares_per_minute": 23.5,
+   "seconds_per_tile": 1.76,
+   "hectares_per_minute": 35.7,
    "tiles_per_step": 1,
    "gpu_memory_gb": null
   },
   "rooms to flats, 64 rooms": {
-   "milliseconds": 31.9,
+   "milliseconds": 10.9,
    "device": "cpu in both modes"
   }
  },
  "environment": {
-  "date": "2026-12-24",
-  "commit": "dd85cac+changes",
+  "date": "2026-12-25",
+  "commit": "5de734c",
   "python": "3.12.15",
   "machine": "x86_64",
   "system": "Linux"

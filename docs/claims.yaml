@@ -191,7 +191,7 @@ results:
   drawnSimpleDoors: {from: [E07_units, invented_storeys, results, doors only, doors and openings, flats_recovered], as: percent 1}
   drawnSimpleShapes: {from: [E07_units, invented_storeys, results, shapes only, thin walls and doors, flats_recovered], as: percent 1}
   plainBoth: {from: [E07_units, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
-  drawnPlainBoth: {from: [E07_units, invented_storeys, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1, in: [flats]}
+  drawnPlainBoth: {from: [E07_units, invented_storeys, results, labels and doors, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1, in: [flats, decisions]}
   plainLabels: {from: [E07_units, results, labels only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   drawnPlainLabels: {from: [E07_units, invented_storeys, results, labels only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   plainDoors: {from: [E07_units, results, doors only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
@@ -252,6 +252,7 @@ constants:
   checks:
     "100%": shares have to sum to this
   flats:
+    "50%": below this the site calls a proposed flat probably wrong (FlatFinder.jsx)
     "76%": entrance doors listed more than once in Swiss Dwellings (counted once; research branch, notes/10_rooms_to_flats.md)
   buildings:
     "2.5": lowest building in metres (building_extraction.py)

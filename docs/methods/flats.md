@@ -16,7 +16,7 @@ Plans show rooms. Property needs flats. When the plan names the flat of each roo
 3. **Optimiser.** Scores contradict each other: A belongs to B, B to C, but A not to C. An integer program (correlation clustering) finds the grouping with
    the best total score that is free of contradictions. A test compares it with all possible groupings on small cases.
 4. **Confidence.** A second small model, fitted on other homes, says how often proposals like this one were exactly right. For plans without wall thickness
-   nothing was measured, so no confidence is given.
+   nothing was measured, so no confidence is given. The confidence is close to the truth above 50% and too high below: treat everything under 50% as probably wrong.
 
 The result is a proposal. An examiner confirms it.
 
@@ -25,8 +25,8 @@ The result is a proposal. An examiner confirms it.
 On 10,066 flats at Swiss sites the models had not seen, 93.0% are recovered exactly when the plan shows labels and doors, and 77.0% from room shapes alone. The best simple rule
 reaches 54.3% and 10.2%. The optimiser adds 10.5 to 12.4 points.
 
-On 1,186 flats of 400 invented tower storeys, drawn in another style than the Swiss plans, 97.8% are recovered with labels and doors and 86.5% from shapes alone. The same network, trained
-on the Swiss plans only as they are, reaches 73.7% there: how the training data is varied decides whether the method travels.
+On 1,220 flats of 400 invented tower storeys, drawn in another style than the Swiss plans, 96.9% are recovered with labels and doors and 87.4% from shapes alone. The same network, trained
+on the Swiss plans only as they are, reaches 75.7% there: how the training data is varied decides whether the method travels.
 
 **Never measured on Indian plans.**
 

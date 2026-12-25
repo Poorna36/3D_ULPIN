@@ -30,7 +30,7 @@ what is nice to have.
 
 | Task | Choice | Because |
 |---|---|---|
-| Rooms to flats | Small graph network and an optimiser | 93.0% of flats against 54.3% for the best simple rule (E7) |
+| Rooms to flats | Two small models, a graph network and boosted trees, and an optimiser | 93.0% of flats against 54.3% for the best simple rule (E7) |
 | Buildings in photos | Published network together with heights | Overlap 0.788 against 0.549 for heights alone (E8) |
 | Floor count from outside | Boosted trees with a promised coverage | A single number was wrong for one building in five (E5) |
 | Order of findings for the examiner | Logistic regression, after 200 decisions | Helps a little in simulation, hurts with fewer (E9) |
@@ -60,6 +60,7 @@ what is nice to have.
 
 ### 4. More Indian plans for M3
 
+* A model can look perfect in one country and fail on plans drawn in another way; E7 shows a case. So measure first.
 * If step 1 shows a drop: label storeys from several builders and cities, keep whole builders out of training, train again with
   `experiments/E07_units/train_network.py`, and report both the Swiss and the Indian score.
 * The same for roofs if the photo model misses buildings.
@@ -72,7 +73,7 @@ what is nice to have.
 ### 6. Before any real record
 
 * Accounts with roles, encryption of personal data, deletion dates for photos, backups, a security review.
-* PostgreSQL with PostGIS as soon as several offices write at once. One office is served by SQLite: a lookup takes 0.08 ms with a million objects (E10).
+* PostgreSQL with PostGIS as soon as several offices write at once. One office is served by SQLite: a lookup takes 0.03 ms with a million objects (E10).
 * Checkpoints stored with a second authority.
 
 ### 7. The paper

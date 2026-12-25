@@ -2,6 +2,8 @@
 
 Draft in the IEEE conference format. No conference has been chosen yet, so the format may have to change.
 
+`draft.pdf` is the last build.
+
 ## Build
 
 Any LaTeX installation works: `latexmk -pdf main.tex`, or `tectonic main.tex`, which needs no installation of TeX.

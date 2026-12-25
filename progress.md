@@ -4041,3 +4041,61 @@ Finish step 5 (methods) and build step 6 (Normal and High-end GPU mode with a sw
 
 ### Status
 Step 5 complete. Step 6 complete except for the measurements on an NVIDIA card, which this machine cannot make.
+
+## Entry 0120 — 2026-12-25 IST
+
+### Request
+Step 7 of the approved plan: run every experiment, rewrite the documents to match the code, tie every number to a result file, and draft the paper.
+
+### Changes
+- **Experiments E1 to E11** have result files in `results/`. `make reproduce` repeats all of them; `experiments/fetch.py` loads the data and says whether
+  it is the data we used.
+- **Natural key version 3** (one stored offset per corner) replaced version 2 (entry 0117), which kept only 28.4% of the keys at 5 cm on real flats. Version 3
+  keeps 86.5%.
+- **Rooms to flats is connected to the registry**: `POST /units/propose` proposes flats, and `/allocate` refuses what a model proposed until a person approves it by
+  name. The API window on the site has a tab to try it.
+- **Public ID**: a random number with the code of the state that may be shown to anybody, `GET /public/{public_id}`. Planned since the audit, now built.
+- **M3 now uses two models** (graph network and boosted trees, averaged) and training plans with varied walls, sizes and labels.
+- **Documents** rewritten and shorter: specification, methods, evaluation, decisions, guides, plan. The old ones are in `docs/archive/before_audit/`.
+- **Numbers cannot drift**: `docs/claims.yaml` names the result file of each number. CI runs `scripts/check_claims.py` and `scripts/results_page.py --check`.
+- **Paper draft** in `paper/`. Its numbers are generated from the result files.
+- Test tools moved out of the server's requirements; two unused packages and an unused extra removed. One version number for package and server.
+
+### Removed
+- The old console at `/console`. It marked made-up shapes as REAL, showed PASS when nothing had been checked, and pretended to record a signature.
+- A second server application in `api/demo/` that nothing used.
+
+### Errors found
+- **A data leak in M3.** Swiss Dwellings lists 76% of the entrance doors more than once, but only 5% of the inner doors. The graph network was given the number of door outlines
+  and had learned to read the entrances from it. Its 94.0% (labels and doors) and 91.7% (doors only) in entry 0119 were too high, and on every plan that lists a door once it found no flat
+  at all. Trying the finished system on a drawn storey showed it. Doors are now there or not, however often a file lists them; all models were trained again. New results on Swiss homes: 93.0%
+  with labels and doors, 84.8% with labels only, 89.1% with doors only, 77.0% from shapes alone; on invented tower storeys 96.9%, 93.9%, 91.8% and 87.4%.
+- **A network trained in one country did not travel**: without the leak it recovered 92.6% of the Swiss flats, but 75.7% on invented tower storeys, and 47.7% there from shapes alone.
+  Varied training plans fixed that.
+- **A36**: every building in the list and in the search carried a green "Verified", and the record of a real tower in Singapore still held invented lease terms, shares
+  and a survey plan number. Entry 0115 had cleaned only the top level of the records. **A37**: the pretended signature.
+- A repetition in a fresh clone found two faults that our own folder had hidden: a test that imported the removed application, and E9, whose result with 50 decisions
+  could no longer be repeated because that very result had raised the minimum to 200. Experiments now stop when a value cannot be computed.
+- M1 trusts the stated error of a survey. If the real error is twice as large, false alarms rise from 5% to 20.5% (E4). Now stated among the limits.
+- The results page rounded 99.6% to 100%. It no longer does.
+- The example ID in the specification had a wrong check character. A test now checks all IDs in the documents.
+- The audit of the old code was answered by the installed new package and passed 24 checks wrongly. It now refuses modules from outside the examined folder.
+
+### Corrections to earlier entries
+- Entry 0117, A22: the old overlap check did not report 0 for a true overlap of 1.2 m³. Its exact part found nothing, and a rough estimate then answered 5.6 m³. It also
+  reported 5.2 m³ for two flats that only share a wall.
+- Entry 0119: the results of M3 for plans with doors, see above. The large photo model of the High-end mode is not measurably better once heights are used
+  (E8: +0.1 points, 95% interval from -1.7 to +2.2).
+
+### Verified
+- Fresh clone, new environment, commit `5de734c`: `make setup`, `make test` (406 backend tests, 34 site tests) and all eleven experiments. Every number equals the committed one, except times.
+- 180 numbers in the documents and the paper match their result files. Links, lint and build are clean.
+- Audit on the `research` branch: 0 of 37 checks pass on the old code, 37 of 37 on this branch.
+- In a browser: building list, search, column explorer, walk with example units, registration, checks, survey, and the new search for flats.
+
+### Open
+- Not measured: anything on an Indian building with known truth; the High-end mode on an NVIDIA card.
+- Needed from the team: authors, conference, a licence, a lawyer's review. `docs/plan.md` lists the next steps in order.
+
+### Status
+Complete, except for what needs an NVIDIA card or Indian data.

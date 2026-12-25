@@ -113,17 +113,17 @@ The optimiser adds 11.8 points (labels and doors), 11.7 points (labels only), 12
 
 ### On plans drawn in another way
 
-**Data label: SYNTHETIC.** 1,186 flats on 400 invented storeys of residential towers with a landing, stairs and two or four flats (`experiments/E07_units/drawn.py`). They were never used for training or for choosing a setting. They show whether the method survives another drawing style, not how well it works in India. The network that saw the Swiss plans only as they are fails on many of them; trained on varied versions of the same plans, with other walls, sizes and labels, it does not.
+**Data label: SYNTHETIC.** 1,220 flats on 400 invented storeys of residential towers with a landing, stairs and two or four flats (`experiments/E07_units/drawn.py`). They were never used for training, and they were drawn after all choices had been made. They show whether the method survives another drawing style, not how well it works in India. The network that saw the Swiss plans only as they are fails on many of them; trained on varied versions of the same plans, with other walls, sizes and labels, it does not.
 
 | Method | Plan shows labels and doors | Plan shows labels only | Plan shows doors only | Plan shows shapes only |
 |---|---|---|---|---|
 | doors and openings | 0% | 0% | 0% | 0% |
-| thin walls and doors | 0% | 39.5% | 0% | 39.5% |
-| trees + optimiser | 91.2% | 85.3% | 84.5% | 76.7% |
-| network, Swiss plans only + optimiser | 73.7% | 73.5% | 46.9% | 43.0% |
-| network + optimiser | 97.1% | 94.3% | 86.5% | 83.0% |
-| both models | 88.7% | 87.5% | 78.6% | 75.5% |
-| **M3: both models + optimiser** | 97.8% | 95.8% | 91.2% | 86.5% |
+| thin walls and doors | 0% | 39.8% | 0% | 39.8% |
+| trees + optimiser | 85.9% | 82.5% | 82.8% | 71.0% |
+| network, Swiss plans only + optimiser | 75.7% | 73.1% | 52.9% | 47.7% |
+| network + optimiser | 96.2% | 93.4% | 86.7% | 83.4% |
+| both models | 84.8% | 82.0% | 78.4% | 68.7% |
+| **M3: both models + optimiser** | 96.9% | 93.9% | 91.8% | 87.4% |
 
 **Not measured:** Indian plans. No open set of Indian floor plans with known flats was found.
 
@@ -162,10 +162,10 @@ Milliseconds, median / 99th percentile, on a laptop with 8 cores.
 
 | Registered objects | Look up an ID | Map search, 100 m | Register a flat | All checks T0 to T4 | Database |
 |---|---|---|---|---|---|
-| 1,000 | 0.06 / 0.07 | 2.06 / 2.35 | 7.54 / 42.61 | 52.32 / 69.19 | 3 MB |
-| 10,000 | 0.06 / 0.08 | 2.22 / 2.44 | 7.5 / 36.65 | 53.12 / 64.59 | 16 MB |
-| 100,000 | 0.07 / 0.09 | 4.58 / 7.09 | 7.57 / 75.01 | 52.12 / 62.34 | 120 MB |
-| 1,000,000 | 0.08 / 0.1 | 7.11 / 7.93 | 7.69 / 34.9 | 55.14 / 63.61 | 1,160 MB |
+| 1,000 | 0.02 / 0.03 | 0.78 / 0.83 | 2.75 / 33.57 | 19.87 / 24.46 | 4 MB |
+| 10,000 | 0.02 / 0.03 | 0.86 / 0.91 | 2.78 / 28.23 | 20.18 / 23.93 | 16 MB |
+| 100,000 | 0.03 / 0.03 | 1.68 / 2.61 | 2.82 / 28.44 | 20.53 / 24.42 | 124 MB |
+| 1,000,000 | 0.03 / 0.05 | 2.59 / 2.77 | 2.76 / 35.3 | 21.64 / 23.88 | 1,201 MB |
 
 **Exports.** 5 buildings with 515 objects. CityJSON: accepted by cjval for 5 of 5 and by val3dity for 5 of 5, 586 of 586 solids valid. IFC: 515 of 515 objects keep their volume and 515 give the same natural key after reading the file back.
 
@@ -175,9 +175,9 @@ Time for one photo tile of 512 x 512 pixels (about one hectare).
 
 | Model | Normal mode, cpu | High-end mode, NVIDIA |
 |---|---|---|
-| flair-tiny | 0.91 s | not yet run |
-| flair-large | 2.672 s | not yet run |
+| flair-tiny | 0.34 s | not yet run |
+| flair-large | 1.76 s | not yet run |
 
-Grouping 64 rooms into flats takes 31.9 ms on the processor in both modes.
+Grouping 64 rooms into flats takes 10.9 ms on the processor in both modes.
 
 Not yet run on an NVIDIA card: model speed and memory, and photogrammetry with the *Ultra* profile. See `docs/guides/gpu_modes.md`.
