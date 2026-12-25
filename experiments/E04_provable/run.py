@@ -1,4 +1,4 @@
-"""E4: what can a survey prove at best, and are the stated probabilities right?
+"""E4: what can a survey prove at best, are the stated probabilities right, and what if a survey is worse than it says?
 
     python experiments/E04_provable/run.py
 """
@@ -39,5 +39,15 @@ for name, rule in (("one-sided", lambda v, s: decide(v, 0.3, s)), ("two-sided", 
                           "ci95": [round(v, 3) for v in wilson(int(kept[bins == k].sum()), int((bins == k).sum()))], "cases": int((bins == k).sum())}
                          for k in range(10) if (bins == k).any()]
     print(name, "claimed against true:", [(c["claimed"], c["true_share"]) for c in calibration[name]])
+
+# The rule trusts the error that comes with the survey. What if the survey is worse than it says?
+understated = {}
+for factor in (1.0, 1.25, 1.5, 2.0, 3.0):
+    s = 0.05
+    at_limit, beyond = rng.normal(0, factor * s, N), smallest_provable(s) + rng.normal(0, factor * s, N)
+    understated[f"{factor:g}"] = {"false_alarms_at_the_limit": round(sum(decide(float(v), 0.0, s).status == "FAIL" for v in at_limit) / N, 4),
+                                  "violations_passed": round(sum(decide(float(v), 0.0, s).status == "PASS" for v in beyond) / N, 4)}
+    print(f"real error {factor:g} times the stated one:", understated[f"{factor:g}"])
 save("E04_provable", {"question": "What can a survey prove at best, and are the stated probabilities right?", "data": "simulation, 20,000 surveys per row",
-                      "false_alarms_allowed": 0.05, "detection_wanted": 0.90, "smallest_provable": provable, "calibration": calibration})
+                      "false_alarms_allowed": 0.05, "detection_wanted": 0.90, "smallest_provable": provable, "calibration": calibration,
+                      "error_understated_by_factor": understated})
