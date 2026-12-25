@@ -14,6 +14,9 @@ Details of every change are in `progress.md`.
 ### GPU modes
 - Auto, Normal and High-end, chosen in the *Performance* menu, with `--compute`, `ULPIN_COMPUTE` or `?compute=`. Rules never depend on the mode.
 
+### Server
+- **Read-only mode** (`ULPIN_READ_ONLY`), on by default when hosted, because there is no login.
+
 ### Fixed
 - 37 faults found by an audit of our own code, each with a test. Among them: IDs for shapes that do not exist, checks that passed without running,
   overlaps that were wrong at map coordinates, a repealed law, and rooms invented from IFC files.

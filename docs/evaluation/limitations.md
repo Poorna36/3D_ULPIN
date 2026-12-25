@@ -44,7 +44,7 @@ No land office, surveyor or lawyer has tried the system yet.
 
 ## Not ready for real records
 
-**The server has no login.** Anyone who can reach it can register objects and record decisions under any name. The log proves what was written, not who wrote it. Before real use it
+**The server has no login.** Anyone who can reach it can read everything and, unless it runs in read-only mode, register objects and record decisions under any name. The log proves what was written, not who wrote it. Before real use it
 needs accounts with roles, encryption of personal data, backups and a security review.
 
 ## Not official
