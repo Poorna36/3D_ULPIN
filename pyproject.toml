@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "ulpin3d"
 description = "Research prototype for identifying and checking three-dimensional property units"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dynamic = ["dependencies", "version"]
 

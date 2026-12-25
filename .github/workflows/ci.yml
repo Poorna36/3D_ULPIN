@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [pro1, backtobasics]
+    branches: [pro1]
   pull_request:
 
 permissions:

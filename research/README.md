@@ -1,7 +1,7 @@
 # Research behind 3D ULPIN
 
 This folder holds the evidence for the project: what was read, what data exists, what the law says, what other
-teams have built, and what is wrong with our own code. The `backtobasics` branch acts on it.
+teams have built, and what is wrong with our own code. The code in `src/` acts on it.
 
 | Start here | |
 |---|---|

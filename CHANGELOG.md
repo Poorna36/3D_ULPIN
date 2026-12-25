@@ -2,7 +2,7 @@
 
 Details of every change are in `progress.md`.
 
-## Unreleased (branch `backtobasics`)
+## 2.0.0 (not yet released)
 
 ### Methods
 - **Decision rule (M1).** Every measured check ends in PASS, FAIL or UNVERIFIABLE and says how large a violation the survey could have proved.

@@ -18,4 +18,4 @@
 | The paper | [paper/](../paper/README.md) |
 | How to work on the code | [guides/development.md](guides/development.md), [guides/testing.md](guides/testing.md), [guides/dependencies.md](guides/dependencies.md) |
 
-Literature, law, similar projects and the audit of the code are on the `research` branch.
+Literature, law, similar projects and the audit of the code are in [research/](../research/README.md).

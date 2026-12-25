@@ -68,8 +68,7 @@ Details: [architecture.md](docs/specification/architecture.md).
 | `tests` | `unit`, `integration`, `conformance`, `photogrammetry`, and `regression` for every fault found |
 | `docs` | [Index of all documents](docs/README.md) |
 | `paper` | Draft of the conference paper |
-
-The `research` branch holds the evidence behind the project: literature, law, datasets, similar projects and an audit of this code.
+| [`research`](research/README.md) | The evidence behind the project: literature, law, datasets, similar projects and an audit of this code |
 
 ## Rules of the project
 
@@ -81,3 +80,8 @@ The `research` branch holds the evidence behind the project: literature, law, da
 
 `ai-rules.md` and `AGENT_CONTRACT.md` bind everyone who changes the repository. `progress.md` is the append-only
 engineering log. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before a change.
+
+## Licence
+
+[Apache-2.0](LICENSE) for our code, models and documentation. The problem statement, the paper, stored papers of others and third-party data
+keep their own terms; [NOTICE](NOTICE) lists them.
