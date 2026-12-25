@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFullFloorList, floorMeta, getFloorRooms, levelOf } from '../src/utils/floorLayouts.js';
+import { buildFullFloorList, floorKind, getFloorRooms } from '../src/utils/floorLayouts.js';
 import {
   PLATE_W, PLATE_D, buildWalkLayout, collides, moveWithCollisions, isOpenRoom, isLiftCore, roomAt,
 } from '../src/utils/walkLayout.js';
@@ -300,7 +300,7 @@ test('pushing into a door jamb slides you into the doorway', () => {
   assert.ok(p[1] > 5.4, `stuck at ${p[0].toFixed(2)}, ${p[1].toFixed(2)}`);
 });
 
-test('nobody lives in a basement, and the lowest basement is not the ground floor', async () => {
+test('nobody lives in a basement, the lowest basement is not the ground floor, and a floor of flats is called residential', async () => {
   const { default: mumbai } = await import('../src/mock/mumbai_buildings.js');
   const { default: rotterdam } = await import('../src/mock/netherlands_buildings.js');
   let basements = 0;
@@ -308,7 +308,8 @@ test('nobody lives in a basement, and the lowest basement is not the ground floo
     const floors = buildFullFloorList(b);
     floors.forEach((f, place) => {
       const kinds = new Set(getFloorRooms(b, f, place, floors.length).map((r) => r.type));
-      const { type } = floorMeta(f.label, place, floors.length, levelOf(b, f, place));
+      const { type } = floorKind(b, f, place, floors.length);
+      if (kinds.has('apt')) assert.equal(type, 'Residential', `${b.name}: ${f.label}`);
       if (f.level_index < 0) { basements++; assert.ok(kinds.has('parking') && !kinds.has('apt'), `${b.name}: ${f.label}`); assert.equal(type, 'Basement'); }
       if (f.level_index === 0) assert.equal(type, 'Ground Floor', `${b.name}: ${f.label}`);
     });

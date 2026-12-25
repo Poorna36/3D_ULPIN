@@ -19,6 +19,10 @@ We found no open dataset with an approved plan **and** a survey of the same Indi
 
 No land office, surveyor or lawyer has tried the system yet.
 
+**The demonstration buildings are not data.** Their heights and floor counts were compiled by the team without noting the source, and the site calls them unverified. For 31 of them
+Overture Maps also gives a height or a floor count, and only 2 agree within 15%. Some of its values clearly describe a low part of the building, others may be right where ours are
+wrong. We did not settle this, and no result in this project uses these records.
+
 ## What the checks cannot do
 
 * **A careful rule leaves many cases open.** With a survey error of 5 cm, a correct building of 12 storeys is not confirmed as a whole in any of our simulations. It is not accused

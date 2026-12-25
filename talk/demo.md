@@ -16,8 +16,8 @@ Needs Linux or macOS. It runs on this computer only, so the server is not reacha
 
 | Step | Do | Say |
 |---|---|---|
-| 1 | *Launch*, then *Bengaluru* | India numbers its land parcels. The flats above them have no number of their own. |
-| 2 | Press `/`, type *Khoday*, click *Prestige Khoday Tower* | The outline is real. The height is unverified, and the page says so. Every storey gets a proposed ID. It is not an official ULPIN. |
+| 1 | *Launch*, then *Singapore* | India numbers its land parcels. The flats above them have no number of their own. We start in Singapore, because there our record of a tower and OpenStreetMap agree. For most of our Indian buildings they do not, or there is no second source. |
+| 2 | Press `/`, type *Marina One*, click *East Tower* | The outline is real. Both sources say 34 floors, and still the page says *unverified*, because nobody measured it for us. Every storey gets a proposed ID. It is not an official ULPIN. |
 | 3 | *Walk Inside* | We have no plan of this tower. **The rooms are invented** to show what a record could look like, as the badge says. |
 | 4 | *First Person*, then `Page Up` nine times, walk with `W` | This is flat 9A. One storey, several owners: that is what the land record cannot show today. |
 | 5 | *Back to City Map*, *OpenAPI*, *Find flats*, *Find the flats* | Now a real plan, from Switzerland. The model has never seen it. It groups 29 rooms into flats and gets 2 of 3 exactly right. It says itself that it is less sure about the third. |

@@ -35,12 +35,12 @@ def route(page):
     yield "0 Start page", expect(page.locator("#landing-launch-btn")).to_be_visible()
 
     page.locator("#landing-launch-btn").click()
-    page.get_by_role("tab", name="Bengaluru").first.click()
+    page.get_by_role("tab", name="Singapore").first.click()
     yield "1 City", expect(page.get_by_text("Back to Earth Orbit")).to_be_visible(), 9
 
     page.keyboard.press("/")
-    page.keyboard.type("Khoday", delay=80)
-    page.get_by_text("Prestige Khoday Tower", exact=True).first.click()
+    page.keyboard.type("Marina One", delay=80)
+    page.get_by_text("Marina One — East Tower (Residences)", exact=True).first.click()
     yield "2 Building", expect(page.get_by_text("Not checked yet").first).to_be_visible(), 5
 
     page.get_by_role("button", name="Walk Inside").first.click()

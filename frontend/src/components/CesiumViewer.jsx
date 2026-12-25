@@ -1935,22 +1935,6 @@ export default function CesiumViewer({
     const b   = selectedBuilding;
     const absH = Math.max(Math.abs(b.height || 40), 20);
 
-    // First priority: If building entity exists in the 3D scene, fly directly to it
-    const targetEntity = viewer.entities.values.find(e =>
-      e.properties?.building_id?.getValue?.() === b.building_id && e.polygon
-    );
-    if (targetEntity) {
-      viewer.flyTo(targetEntity, {
-        duration: 2.2,
-        offset: new HeadingPitchRange(
-          CesiumMath.toRadians(32),
-          CesiumMath.toRadians(-28),
-          Math.max(absH * 1.8, 120)
-        ),
-      });
-      return;
-    }
-
     const carto = Cartographic.fromDegrees(b.lon, b.lat);
     let groundElev = viewer.scene.globe.getHeight(carto);
     if (groundElev === undefined || groundElev === null || isNaN(groundElev) || groundElev < -50) {
@@ -1971,14 +1955,12 @@ export default function CesiumViewer({
     const sphereRadius = Math.max(absH * 0.65, 50);
     const sphere = new BoundingSphere(center, sphereRadius);
 
-    // Orbit offset: oblique side view at heading 32° (northeast-facing),
-    // pitch -28° (slight downward angle to show the top)
-    // range scales with building size — taller = pulled back further
-    const rangeMultiplier = b.is_underground ? 1.2 : 1.6;
-    const range = Math.max(absH * rangeMultiplier, 80);
+    // Far enough back to show the whole height, and steep enough to look over the neighbours in a dense city.
+    const rangeMultiplier = b.is_underground ? 1.2 : 2.3;
+    const range = Math.max(absH * rangeMultiplier, 180);
     const offset = new HeadingPitchRange(
       CesiumMath.toRadians(32),   // heading: camera is SSW of building, looking NNE
-      CesiumMath.toRadians(-28),  // pitch: slight downward gaze to show the roof
+      CesiumMath.toRadians(-42),
       range,
     );
 
