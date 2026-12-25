@@ -4099,3 +4099,20 @@ Step 7 of the approved plan: run every experiment, rewrite the documents to matc
 
 ### Status
 Complete, except for what needs an NVIDIA card or Indian data.
+
+## Entry 0122 — 2026-12-25 IST
+
+(Entry 0121 is on the `research` branch.)
+
+### Request
+Let the new version run beside an older copy on the same computer.
+
+### Changes
+- `run.sh` takes other ports from `API_PORT` and `WEB_PORT` and stops with a message when a port is in use. Before, a new site would have talked to an older server
+  that was still running on port 8000, without a word. `run.ps1` and `run.bat` still use the fixed ports.
+
+### Verified
+- With an older copy on port 8000: the default start is refused; `API_PORT=8031 WEB_PORT=5181 ./run.sh` starts, and the search for flats works in a browser.
+
+### Status
+Complete.

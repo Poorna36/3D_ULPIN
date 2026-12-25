@@ -5,6 +5,7 @@
 #   ./run.sh --odm-gpu  same with the NVIDIA GPU worker
 #   ./run.sh --compute auto|normal|high   which mode to use (default auto); with
 #                       --odm, high starts the NVIDIA worker
+#   API_PORT=8031 WEB_PORT=5181 ./run.sh   other ports, for example beside an older copy
 # First run creates .venv and installs dependencies.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,7 +17,7 @@ while [ $# -gt 0 ]; do
     --odm-gpu) ODM=nodeodm-gpu ;;
     --compute) shift; export ULPIN_COMPUTE="${1:-}" ;;
     --compute=*) export ULPIN_COMPUTE="${1#*=}" ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -44,20 +45,31 @@ if [ -n "$ODM" ]; then
   if [ "$ODM" = nodeodm-gpu ]; then docker compose --profile gpu up -d nodeodm-gpu; else docker compose up -d nodeodm; fi
 fi
 
+# A server that is already running on the port would answer instead of this one.
+API_PORT="${API_PORT:-8000}"
+WEB_PORT="${WEB_PORT:-5173}"
+for port in "$API_PORT" "$WEB_PORT"; do
+  if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+    echo "Port $port is in use, perhaps by another copy. Stop it, or choose others: API_PORT=8031 WEB_PORT=5181 ./run.sh" >&2
+    exit 1
+  fi
+done
+if [ "$API_PORT" != 8000 ]; then export VITE_BACKEND_URL="http://127.0.0.1:$API_PORT"; fi
+
 # Large photo uploads are spooled to TMPDIR; keep them off a RAM-backed /tmp.
 mkdir -p runs/.tmp
 export TMPDIR="${TMPDIR:-$PWD/runs/.tmp}"
 
-.venv/bin/python -m uvicorn --app-dir src ulpin3d.api.main:app --host 127.0.0.1 --port 8000 &
+.venv/bin/python -m uvicorn --app-dir src ulpin3d.api.main:app --host 127.0.0.1 --port "$API_PORT" &
 API_PID=$!
-(cd frontend && npm run dev -- --host 127.0.0.1 --port 5173) &
+(cd frontend && npm run dev -- --host 127.0.0.1 --port "$WEB_PORT" --strictPort) &
 WEB_PID=$!
 trap 'kill $API_PID $WEB_PID 2>/dev/null' EXIT INT TERM
 
 cat <<EOF
 
-  Frontend   http://127.0.0.1:5173/
-  API docs   http://127.0.0.1:8000/docs
+  Frontend   http://127.0.0.1:$WEB_PORT/
+  API docs   http://127.0.0.1:$API_PORT/docs
   Ctrl+C stops both.
 EOF
 wait

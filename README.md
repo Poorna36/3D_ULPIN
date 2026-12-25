@@ -29,6 +29,7 @@ What they do not show: [limitations.md](docs/evaluation/limitations.md).
 ./run.sh                          # Linux, macOS: server on :8000, site on :5173 (the first run installs everything)
 ./run.sh --odm                    # also starts a worker that turns drone photos into 3D (Docker)
 ./run.sh --odm --compute high     # uses an NVIDIA card; run.ps1 and run.bat do the same on Windows
+API_PORT=8031 WEB_PORT=5181 ./run.sh       # other ports, for example beside an older copy
 ```
 
 ```bash
