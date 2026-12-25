@@ -34,3 +34,8 @@ date,mode,query
 2026-12-24,standard,"RERA 2016 section 2(k) ""carpet area"" means the net usable floor area of an apartment excluding external walls definition text"
 2026-12-24,standard,"Maharashtra Apartment Ownership Act 1970 section 6 ""undivided interest in the common areas and facilities"" percentage expressed in the Declaration value of apartment text"
 2026-12-24,standard,"RFCTLARR Act 2013 tunnel underground ""right of user"" subsoil acquisition Mumbai Metro Line 3 underground land title DCPR 2034 legal basis tunnel below private land"
+2026-12-25,extended,grouping rooms into apartments dwelling units multi-unit floor plan graph clustering apartment boundary recognition residential building storey
+2026-12-25,standard,"Pizarro Hitschfeld Sipiran ""Large-scale multi-unit floor plan dataset for architectural plan analysis and recognition"" wall segmentation units"
+2026-12-25,extended,"minimal detectable change survey uncertainty building height violation ""cannot be decided"" OR inconclusive conformity decision rule cadastre as-built permit check probability"
+2026-12-25,extended,"space partition apartment unit identification IFC rooms zones automatic grouping dwelling units graph neural network OR clustering BIM ""apartment units"""
+2026-12-25,standard,Ziaee Suter SFC-A68 space function space access element classification multi-unit apartment buildings unit entrance door graph deep learning results

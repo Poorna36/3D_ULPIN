@@ -60,7 +60,7 @@ def bibtex(e: dict) -> str:
 def main() -> int:
     entries, failed = json.loads((ROOT / "literature.json").read_text()), []
     for e in entries:
-        e["accessed"] = "2026-12-24"
+        e.setdefault("accessed", "2026-12-24")
         if e.get("doi"):
             try:
                 e.update({k: v for k, v in registry(e["doi"]).items() if v})

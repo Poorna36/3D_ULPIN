@@ -11,6 +11,7 @@ Exit code 0 means every check passed.
 import argparse
 import json
 import logging
+import pathlib
 import sys
 import warnings
 
@@ -24,6 +25,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
     warnings.filterwarnings("ignore")
     logging.disable(logging.CRITICAL)
+    out = pathlib.Path(args.json).resolve() if args.json else None       # before the setup changes the folder
     compat.setup(args.root)
     from findings import CHECKS
 
@@ -38,8 +40,8 @@ if __name__ == "__main__":
         rows.append({"finding": code, "requirement": title, "passed": bool(ok), "observed": seen})
         print(f"{'pass' if ok else 'FAIL'}  {code:<4} {title}\n            {seen}")
     print(f"\n{sum(r['passed'] for r in rows)} of {len(rows)} checks pass")
-    if args.json:
-        with open(args.json, "w", encoding="utf-8") as fh:
+    if out:
+        with open(out, "w", encoding="utf-8") as fh:
             json.dump(rows, fh, indent=2)
             fh.write("\n")
     sys.exit(0 if all(r["passed"] for r in rows) else 1)

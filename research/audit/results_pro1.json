@@ -15,13 +15,13 @@
     "finding": "A3",
     "requirement": "Reported status, sign-off and confidence must come from records",
     "passed": false,
-    "observed": "unvalidated object shown as {'PASS'}, unsigned record signed by SYS_ADMIN, confidence 0.99"
+    "observed": "object that was never validated shown as {'PASS'}, unsigned record signed by SYS_ADMIN, confidence 0.99"
   },
   {
     "finding": "A4",
     "requirement": "Missing floors must be reported, and a height offset is not ten violations",
     "passed": false,
-    "observed": "3 floors missing: 0 reported. 0.6 m datum offset: 10 failures"
+    "observed": "3 floors missing: 0 reported. The whole building 0.6 m too high: 10 findings"
   },
   {
     "finding": "A5",
@@ -33,7 +33,7 @@
     "finding": "A6",
     "requirement": "Two flats without labels must not be merged silently",
     "passed": false,
-    "observed": "8 unlabelled rooms: 1 flat(s), highest confidence 0.95"
+    "observed": "8 rooms without labels, walls or doors: 1 flat(s), highest confidence claimed 0.95"
   },
   {
     "finding": "A7",
@@ -75,7 +75,7 @@
     "finding": "A13",
     "requirement": "Published numbers must have a benchmark behind them",
     "passed": false,
-    "observed": "scale claims on the page: ['10^7', '10^6']; generated from results: False"
+    "observed": "claims without a benchmark: ['10^7', '42 ms']; page generated from result files, numbers checked by CI: False"
   },
   {
     "finding": "A14",
@@ -106,5 +106,119 @@
     "requirement": "Hand-drawn data must not be labelled REAL",
     "passed": false,
     "observed": "hand-drawn files labelled REAL: 7"
+  },
+  {
+    "finding": "A19",
+    "requirement": "The site must not invent answers when the server gives none",
+    "passed": false,
+    "observed": "answers made up in the browser: 3, for example ['EXAMINER-MH-CAD-401', 'EXAMINER-MH-SENIOR-108']"
+  },
+  {
+    "finding": "A20",
+    "requirement": "A key shown as SHA-256 must be one",
+    "passed": false,
+    "observed": "files that show a short checksum as NK-SHA256: ['frontend/src/components/DetailPanel.jsx', 'frontend/src/mock/api.js', 'frontend/src/mock/bengaluru_buildings.js', 'frontend/src/mock/mumbai_buildings.js', 'frontend/src/utils/grammar.js']"
+  },
+  {
+    "finding": "A21",
+    "requirement": "Tests must not depend on a database left on one computer",
+    "passed": false,
+    "observed": "the tests create their own registry: False"
+  },
+  {
+    "finding": "A22",
+    "requirement": "Overlaps must be exact at map coordinates",
+    "passed": false,
+    "observed": "true overlap 1.200 m3, reported 5.576; two flats that only touch: 5.248"
+  },
+  {
+    "finding": "A23",
+    "requirement": "A missing area must not count as the approved area",
+    "passed": false,
+    "observed": "flat approved with 130 m2 and never measured: PASS, 0% deviation"
+  },
+  {
+    "finding": "A24",
+    "requirement": "A worse sensor must not make it easier to pass",
+    "passed": false,
+    "observed": "documents that describe a pass within two standard errors: ['docs/pipeline.md', 'docs/validation.md']"
+  },
+  {
+    "finding": "A25",
+    "requirement": "Rooms from an IFC file must keep their shape",
+    "passed": false,
+    "observed": "L-shaped room of 63 m2 with 6 corners read as 20 m2 with 4 corners, labelled REAL"
+  },
+  {
+    "finding": "A26",
+    "requirement": "Drawing units must be read",
+    "passed": false,
+    "observed": "room of 25 m2 drawn in millimetres read as 2.5e+07 m2"
+  },
+  {
+    "finding": "A27",
+    "requirement": "A storey must not cover its courtyard",
+    "passed": false,
+    "observed": "rooms of 72 m2 and 3 m height: storey of 288 m3, 216 expected"
+  },
+  {
+    "finding": "A28",
+    "requirement": "An unclear case must not get an ID",
+    "passed": false,
+    "observed": "flat moved by a quarter of its width: got the ID MH2700010001AA-B0000-U00002-H without an examiner"
+  },
+  {
+    "finding": "A29",
+    "requirement": "The hash of a version must cover every field",
+    "passed": false,
+    "observed": "approved area and signature changed in the database: chain still valid: True"
+  },
+  {
+    "finding": "A30",
+    "requirement": "A map search must not return objects without a place",
+    "passed": false,
+    "observed": "object without coordinates found on the world map: True"
+  },
+  {
+    "finding": "A31",
+    "requirement": "Point spacing must be the distance to the next point",
+    "passed": false,
+    "observed": "points every 0.5 m: spacing reported as 21.6391 m"
+  },
+  {
+    "finding": "A32",
+    "requirement": "Every object must be registered under its real parent",
+    "passed": false,
+    "observed": "parcel registered: False; parking bays lie in the basement (T) and were registered under {'B'}"
+  },
+  {
+    "finding": "A33",
+    "requirement": "Missing evidence must not be recorded as evidence",
+    "passed": false,
+    "observed": "registered without evidence, recorded as ['E1']"
+  },
+  {
+    "finding": "A34",
+    "requirement": "An unknown place must not get the law of Mumbai",
+    "passed": false,
+    "observed": "flat in France: Maharashtra Apartment Ownership Act 1970"
+  },
+  {
+    "finding": "A35",
+    "requirement": "Coordinates outside the grid must be an error",
+    "passed": false,
+    "observed": "5 m west of the grid gives cell 0, the same as its corner"
+  },
+  {
+    "finding": "A36",
+    "requirement": "The site must not call buildings verified, nor state rights",
+    "passed": false,
+    "observed": "\"Verified\" for every building in 2 lists; invented fields in the records: ['rrr_rights', 'share_value', 'sla_survey_plan', 'tenure']"
+  },
+  {
+    "finding": "A37",
+    "requirement": "A signature must not be pretended",
+    "passed": false,
+    "observed": "pages that report a signature without calling the server: ['backend/console/ui.js']"
   }
 ]

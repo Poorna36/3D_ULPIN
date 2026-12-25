@@ -6,9 +6,9 @@ teams have built, and what is wrong with our own code. The `backtobasics` branch
 | Start here | |
 |---|---|
 | [`novelty.md`](novelty.md) | What the paper may and may not claim |
-| [`audit/`](audit/) | 18 findings about our own project, each with a check you can run |
+| [`audit/`](audit/) | 37 findings about our own project, each with a check you can run: 0 pass on the old code, 37 on the new |
 | [`legal/statutes.md`](legal/statutes.md) | Which laws apply, checked at source |
-| [`literature_matrix.csv`](literature_matrix.csv) | 72 references: main finding, how we use it, how much was read |
+| [`literature_matrix.csv`](literature_matrix.csv) | 77 references: main finding, how we use it, how much was read |
 | [`notes/`](notes/) | Reading notes with exact quotes |
 | [`similar_projects.md`](similar_projects.md) | 73 other public projects on the same problem |
 | [`datasets/`](datasets/) | Every dataset and model considered, with licences and small samples |
@@ -22,7 +22,7 @@ teams have built, and what is wrong with our own code. The `backtobasics` branch
 - **Screening:** 780 titles, screened by title, then abstract, then text.
 - **Stopping rule:** stop when two rounds in a row add nothing that changes a claim. The last two rounds (25 queries)
   met it.
-- **Reading level is recorded for every reference.** 6 were read in full, 36 in key sections, the rest as abstracts or
+- **Reading level is recorded for every reference.** 6 were read in full, 39 in key sections, the rest as abstracts or
   less. Entries marked "title and metadata" are listed for follow-up and support no claim.
 
 ## Rebuilding

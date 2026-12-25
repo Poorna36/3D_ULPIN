@@ -3851,3 +3851,23 @@ papers and data in a branch called `research`, and restructure the project in `b
 
 ### Status
 Complete. No project code changed on this branch.
+
+## Entry 0121 — 2026-12-25 IST
+
+(Entries 0115 to 0120 are on the `backtobasics` branch.)
+
+### Request
+Bring the research branch up to date with what building and testing showed.
+
+### Changes
+- **Audit**: 37 findings instead of 18. The checks run on the old and the new layout: 0 of 37 pass on `pro1`, 37 of 37 on `backtobasics`; both outputs are stored.
+- **Literature**: 77 references. New: Gautam et al. 2026, who call the separation of apartments in a floor plan an open problem; Ziaee and Suter 2025; van Engelenburg et al.
+  2025; FLAIR-HUB; RFC 6962. Pizarro et al. 2023, open since the first round, was checked. Five more web searches are logged.
+- **A trap in Swiss Dwellings**: 76% of the entrance doors are listed more than once, but only 5% of the other doors (`notes/10_rooms_to_flats.md`).
+- `recheck.md`: nine statements corrected by measurements. `novelty.md`: three more things not to claim. Dataset register: what was used in the end, and what was not.
+
+### Errors logged
+- The audit first tested the installed new package instead of the old code and passed 24 checks wrongly. It now refuses modules from outside the examined folder.
+
+### Status
+Complete.
