@@ -31,8 +31,8 @@ buildings measurably better. No Indian building with known truth was available t
 \end{IEEEkeywords}
 
 \section{Introduction}
-A flat is property in three dimensions, but land records are flat. India's Unique Land Parcel Identification Number (ULPIN) has 14 digits and is computed from the
-coordinates of a parcel's corners~\cite{dolr_concept}. The Survey of India writes that it ``applies to both horizontal and vertical properties''~\cite{gupta2023}; we found
+A flat is property in three dimensions, but land records are flat. India's Unique Land Parcel Identification Number (ULPIN) has 14 characters and is computed from the
+coordinates of a parcel's corners~\cite{dolr_concept}. Two members of the Survey of India write that it ``applies to both horizontal and vertical properties''~\cite{gupta2023}; we found
 no published method for units inside a building. At the same time the programme NAKSHA has begun to survey towns with drones~\cite{satyarthi2026}, so what stands on a parcel
 can now be measured, and compared with what was approved.
 
@@ -45,7 +45,7 @@ This paper makes four contributions.
 \begin{itemize}
 \item \textbf{One decision rule for all measured checks (M1)}: overlap, storey heights, outline, setback and area. It follows the probability of conformity used in
 metrology~\cite{jcgm106}, may answer \unver{}, and reports the smallest violation the survey could have proved. Geodesy knows this number as the minimal detectable
-bias~\cite{proszynski2015}; we found no earlier work that reports it for property rules.
+bias~\cite{teunissen2024}; we found no earlier work that reports it for property rules.
 \item \textbf{A natural key that a new survey can reproduce (M2).} We apply the code-offset construction of Dodis et al.~\cite{dodis2008} to walls and measure how often the key survives.
 \item \textbf{A method that groups rooms into flats (M3)}, scored on real homes. A recent review names this step as an open problem~\cite{gautam2026}.
 \item \textbf{An open prototype} with every data source, result file and negative result.
@@ -63,11 +63,12 @@ passes when there is nothing to check, which they call a vacuous pass. The first
 that of Subashini et al.~\cite{subashini2026}, who propose the probability that the area of a flat deviates by more than a legal limit, with an inconclusive outcome. They state that their numbers are
 not experimental. We add the smallest provable violation, use one rule for all checks, and measure the result.
 
-\textbf{Plan against reality.} Acar finds unauthorised buildings in a drone survey by comparing roof outlines, widened by a fixed 50\,cm, with the base map~\cite{acar2026}. Koeva et al.\ detect indoor changes
+\textbf{Plan against reality.} Acar finds unauthorised buildings in a drone survey by comparing roofs with the outlines of the base map, widened by a fixed 50\,cm~\cite{acar2026}. Koeva et al.\ detect indoor changes
 between two scans~\cite{koeva2019}. Tasnim et al.\ classify setback violations in street photos with at most 65.4\% accuracy~\cite{tasnim2026}.
 
-\textbf{Keys from geometry.} The Unique Building Identifier combines the grid cell of the centroid with the extents of the outline; two buildings match when their boxes overlap
-enough~\cite{wang2019ubid,ubid_spec}. The public project STRATA hashes unit geometry rounded to 10\,cm~\cite{strata}.
+\textbf{Keys from geometry.} The Unique Building Identifier~\cite{wang2019ubid} combines the grid cell of the centroid with the extents of the outline; two buildings match when their boxes overlap
+enough~\cite{ubid_spec}. Subashini et al.\ add a hash of the verified geometry to an identifier, so that later changes show~\cite{subashini2026}. The public project STRATA hashes unit
+geometry with positions rounded to about 1\,cm and heights to 10\,cm~\cite{strata}. We found no measurement of how often such a key survives a new survey.
 
 \textbf{Flats from rooms.} Networks classify the use of rooms~\cite{paudel2021,ziaee2025}, and data on whole storeys exists~\cite{swissdwellings,msd2024}. Van Engelenburg et al.\ obtain flats by cutting
 the room graph at entrances that the data already marks~\cite{vanengelenburg2025}. A review of 2026 found no study that separates the individual apartments of a plan, and suggests graph partitioning as
@@ -170,7 +171,7 @@ and \networkSize{} parameters sees the whole storey. Boosted trees judge each li
 thinner or thicker and rooms smaller or larger, because plans of other countries look different. We average the log-odds of both models, where the network counts \networkShare{}, a share chosen on held-out Swiss homes and on drawn storeys that are not in the test. Section~\ref{sec:flatresults} shows that varying the plans in training
 decides whether the method works on plans from elsewhere.
 
-Such scores contradict each other: $A$ belongs to $B$ and $B$ to $C$, but $A$ not to $C$. We therefore solve a correlation clustering problem~\cite{bansal2004}. With $x_{ij}=1$ if rooms $i$ and $j$ share a flat and $k_i=1$ if room $i$ is common,
+Such scores contradict each other: $A$ belongs to $B$ and $B$ to $C$, but $A$ not to $C$. We therefore solve a correlation clustering problem with the log odds as weights~\cite{bansal2004}. With $x_{ij}=1$ if rooms $i$ and $j$ share a flat and $k_i=1$ if room $i$ is common,
 \begin{align}
 \max_{x,k\in\{0,1\}} \;& \sum_{(i,j)} x_{ij} \log\frac{p_{ij}}{1-p_{ij}} + \sum_i k_i \log\frac{q_i}{1-q_i} \label{eq:ilp}\\
 \text{s.t. } & x_{ij} + k_i \le 1, \quad x_{ij} + k_j \le 1, \nonumber\\
@@ -227,8 +228,8 @@ cannot show an illegal storey. In 20\,000 simulated surveys, violations of the p
 one, false alarms rise to \understatedTwice{}, so the error of a survey has to come from independent check points.
 
 \subsection{Natural key}
-Each of \keyFlats{} real outlines is turned at random, registered, and measured again with errors of 1 to 10\,cm. We compare our key with corners rounded to 10\,cm (as in~\cite{strata}), with plain 50\,cm cells, with one common shift per axis (our previous version), and with centre and extents in
-3\,m cells, which is our transfer of the idea of~\cite{wang2019ubid} to equality of keys; the original is matched by overlap.
+Each of \keyFlats{} real outlines is turned at random, registered, and measured again with errors of 1 to 10\,cm. We compare our key with corners rounded to 10\,cm (the idea of~\cite{strata}, with coarser and so more forgiving rounding of positions), with plain 50\,cm cells, with one common shift per axis (our previous version), and with centre and extents in
+3\,m cells, which is our transfer of the idea of~\cite{ubid_spec} to equality of keys; the original is matched by overlap.
 
 Fig.~\ref{fig:key} shows both sides of the problem. Our key survives \keyTwo{} of the simulated surveys with an error of 2\,cm and \keyFive{} with 5\,cm; at 10\,cm this falls to \keyTen{}. Rounding survives in \keyRoundTwo{} and \keyRoundFive{}. Up to 5\,cm, centre and extents survive as often as our key, and at 10\,cm more often (\keyBoxTen{}),
 but they notice only \keyBoxSeesHalf{} of walls moved by 50\,cm, against \keySeesHalf{}. When a surveyed flat is searched among \keyRegistered{} registered ones, the right one is found in \keyFoundTwo{} (2\,cm) and \keyFoundFive{} (5\,cm) of cases and nothing is found otherwise; a wrong flat was never returned.

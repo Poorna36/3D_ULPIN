@@ -234,6 +234,8 @@ constants:
   everywhere:
     "95%": certainty for PASS and FAIL, coverage promised by M4, confidence level of the intervals
     "5%": false alarms allowed per kind of check
+  limits:
+    "15%": how far two sources may differ and still agree (tests/integration/test_real_footprints.py)
   readme: {}
   models:
     "82.4%": building overlap of the small photo model, published by IGN
