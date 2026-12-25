@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "name": "BZ-1_Boundary",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "BZ-1",
+        "name": "Bengaluru CBD / MG Road / Shivajinagar / Cantonment",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "data_provenance": "PROXY",
+        "source": "UPOR / BMRCL Open Data Boundary",
+        "crs": "EPSG:4326",
+        "license": "n/a (own work)",
+        "source_notes": "Drawn by hand by the project team; not an official boundary or alignment"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.585,
+              13.002
+            ],
+            [
+              77.625,
+              13.002
+            ],
+            [
+              77.625,
+              12.965
+            ],
+            [
+              77.585,
+              12.965
+            ],
+            [
+              77.585,
+              13.002
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

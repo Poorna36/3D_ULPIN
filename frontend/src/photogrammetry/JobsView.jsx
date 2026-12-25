@@ -70,6 +70,7 @@ function JobDetail({ job, onChanged, onFlyToBuilding }) {
             <h3>{job.name}</h3>
             <p className="ps-dim ps-small">
               {job.city} · {job.country_code} · {job.image_count} photos · {job.profile} profile
+              {job.compute_used?.label && ` · ${job.compute_used.label}`}
               {job.source !== 'upload' && ` · ${job.source}`} · started {fmtTime(job.started_at || job.created_at)}
             </p>
           </div>

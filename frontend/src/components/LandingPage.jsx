@@ -118,9 +118,9 @@ export default function LandingPage({ onEnter, isExiting = false }) {
               marginBottom: 28, maxWidth: 460,
               fontWeight: 400,
             }}>
-              Tesseract creates unique vertical 3D cadastral spatial identities
-              for every floor, unit, and subterranean layer. Bengaluru, Mumbai, Singapore
-              and Rotterdam — mapped in full cadastral 3D.
+              Tesseract proposes a 3D identity for every floor, unit and underground
+              layer, and says what the evidence can prove. With demonstration data for
+              Bengaluru, Mumbai, Singapore and Rotterdam.
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 40 }}>
@@ -163,7 +163,7 @@ export default function LandingPage({ onEnter, isExiting = false }) {
                   ISO 19152
                 </div>
                 <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 2, fontWeight: 500, whiteSpace: 'nowrap' }}>
-                  LADM Standard
+                  LADM Data Model
                 </div>
               </div>
               <div className="landing-divider" style={{ width: 1, height: 36, flexShrink: 0, background: 'rgba(255,255,255,0.10)' }} />

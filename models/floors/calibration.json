@@ -1,0 +1,25 @@
+{
+ "groups_up_to": [
+  5,
+  10,
+  null
+ ],
+ "limits": [
+  0.882718,
+  1.0,
+  1.0
+ ],
+ "seen": [
+  56512,
+  1397,
+  510
+ ],
+ "heights": [
+  1.8,
+  202.8
+ ],
+ "miss": 0.05,
+ "source": "New York, 58419 buildings",
+ "stretch": 1.0,
+ "storey_m": 3.861
+}

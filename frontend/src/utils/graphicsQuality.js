@@ -92,7 +92,12 @@ function shortGpu(name) {
   return n.length > 48 ? `${n.slice(0, 47)}…` : n;
 }
 
+/** Preset for this device, why, and the name of its graphics card. */
 export function detectQuality(gpu = readGpuInfo(), nav = typeof navigator !== 'undefined' ? navigator : {}) {
+  return { ...pickPreset(gpu, nav), gpu: gpu ? shortGpu(gpu.renderer || '') : '' };
+}
+
+function pickPreset(gpu, nav) {
   const r = (gpu?.renderer || '').toLowerCase();
   if (gpu) gpu = { ...gpu, renderer: shortGpu(gpu.renderer || '') };
   const memory = nav.deviceMemory;              // GB, rounded; Chromium only

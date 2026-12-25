@@ -1,17 +1,10 @@
 """
 Conformance Test Suite for Layer 2 Natural Key (NK) and Layer 3 Spatial Address (SA)
-Conforms to docs/features.md § 3.6, § 3.7, and § 3.10.
 """
-import pytest
 import numpy as np
 import trimesh
-from backend.core.grammar import (
-    compute_nk,
-    canonical_polyhedron,
-    morton_encode_3d,
-    morton_decode_3d,
-    compute_sa_cover
-)
+from ulpin3d.identity.natural_key import compute_nk
+from ulpin3d.identity.spatial_address import compute_sa_cover, morton_decode_3d, morton_encode_3d
 
 
 def test_nk_determinism_under_vertex_and_face_permutation():
@@ -55,8 +48,8 @@ def test_morton_3d_encoding_roundtrip():
 def test_spatial_address_cover():
     """compute_sa_cover generates multi-resolution hierarchical cells."""
     prism = trimesh.creation.box(extents=[25.0, 30.0, 15.0])
-    cover = compute_sa_cover(prism, levels=[100.0, 10.0, 1.0])
-    assert len(cover) > 0
+    cover = compute_sa_cover(prism, levels=[100.0, 10.0, 1.0], max_cells=20_000)
+    assert cover.complete
     assert any("SA-100M-" in code for code in cover)
     assert any("SA-10M-" in code for code in cover)
     assert any("SA-1M-" in code for code in cover)

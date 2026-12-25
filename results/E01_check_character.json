@@ -1,0 +1,35 @@
+{
+ "experiment": "E01_check_character",
+ "question": "Which typing errors does the check character catch?",
+ "standard": "ISO 7064 MOD 37,36",
+ "method": "every state of the calculation and every error, counted",
+ "results": {
+  "wrong_character": {
+   "unnoticed": 0,
+   "possible": 45360,
+   "caught": 1.0
+  },
+  "swapped_neighbours": {
+   "unnoticed": 72,
+   "possible": 45360,
+   "caught": 0.998413
+  },
+  "wrong_pair_of_equal_characters": {
+   "unnoticed": 864,
+   "possible": 45360,
+   "caught": 0.980952
+  },
+  "swapped_around_one_character": {
+   "unnoticed": 31032,
+   "possible": 1632960,
+   "caught": 0.980996
+  }
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

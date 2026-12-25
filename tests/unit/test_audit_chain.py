@@ -2,7 +2,7 @@
 import sqlite3
 import threading
 
-from backend.core.registry import RegistryStore
+from ulpin3d.identity.registry import RegistryStore
 
 
 def _store(tmp_path):

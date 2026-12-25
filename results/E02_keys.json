@@ -1,0 +1,318 @@
+{
+ "experiment": "E02_keys",
+ "question": "Does the natural key survive a new survey, and does it notice a real change?",
+ "data": "real flat outlines from Swiss Dwellings v3.0.0 (CC BY 4.0); survey errors are simulated",
+ "flats": 2700,
+ "results": {
+  "triangles, 1 cm (version 1)": {
+   "survives_survey_error_m": {
+    "0.01": {
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014
+     ]
+    },
+    "0.02": {
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014
+     ]
+    },
+    "0.03": {
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014
+     ]
+    },
+    "0.05": {
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014
+     ]
+    },
+    "0.1": {
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014
+     ]
+    }
+   },
+   "notices_moved_wall_m": {
+    "0.1": 1.0,
+    "0.25": 1.0,
+    "0.5": 1.0,
+    "1.0": 1.0,
+    "2.0": 1.0
+   },
+   "differs_from_flat_above": 1.0,
+   "different_flats_with_equal_keys": 0
+  },
+  "corners rounded to 10 cm": {
+   "survives_survey_error_m": {
+    "0.01": {
+     "share": 0.1122,
+     "ci95": [
+      0.1009,
+      0.1247
+     ]
+    },
+    "0.02": {
+     "share": 0.0181,
+     "ci95": [
+      0.0138,
+      0.0239
+     ]
+    },
+    "0.03": {
+     "share": 0.0056,
+     "ci95": [
+      0.0034,
+      0.0091
+     ]
+    },
+    "0.05": {
+     "share": 0.0004,
+     "ci95": [
+      0.0001,
+      0.0021
+     ]
+    },
+    "0.1": {
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014
+     ]
+    }
+   },
+   "notices_moved_wall_m": {
+    "0.1": 0.9841,
+    "0.25": 1.0,
+    "0.5": 1.0,
+    "1.0": 1.0,
+    "2.0": 1.0
+   },
+   "differs_from_flat_above": 1.0,
+   "different_flats_with_equal_keys": 0
+  },
+  "centre and size in 3 m cells": {
+   "survives_survey_error_m": {
+    "0.01": {
+     "share": 0.9778,
+     "ci95": [
+      0.9715,
+      0.9827
+     ]
+    },
+    "0.02": {
+     "share": 0.9519,
+     "ci95": [
+      0.9431,
+      0.9593
+     ]
+    },
+    "0.03": {
+     "share": 0.9185,
+     "ci95": [
+      0.9076,
+      0.9283
+     ]
+    },
+    "0.05": {
+     "share": 0.8719,
+     "ci95": [
+      0.8587,
+      0.8839
+     ]
+    },
+    "0.1": {
+     "share": 0.7659,
+     "ci95": [
+      0.7496,
+      0.7815
+     ]
+    }
+   },
+   "notices_moved_wall_m": {
+    "0.1": 0.0474,
+    "0.25": 0.1237,
+    "0.5": 0.2244,
+    "1.0": 0.4041,
+    "2.0": 0.6319
+   },
+   "differs_from_flat_above": 1.0,
+   "different_flats_with_equal_keys": 0
+  },
+  "50 cm cells": {
+   "survives_survey_error_m": {
+    "0.01": {
+     "share": 0.5278,
+     "ci95": [
+      0.5089,
+      0.5466
+     ]
+    },
+    "0.02": {
+     "share": 0.31,
+     "ci95": [
+      0.2928,
+      0.3277
+     ]
+    },
+    "0.03": {
+     "share": 0.1852,
+     "ci95": [
+      0.171,
+      0.2003
+     ]
+    },
+    "0.05": {
+     "share": 0.0896,
+     "ci95": [
+      0.0794,
+      0.101
+     ]
+    },
+    "0.1": {
+     "share": 0.0137,
+     "ci95": [
+      0.01,
+      0.0188
+     ]
+    }
+   },
+   "notices_moved_wall_m": {
+    "0.1": 0.4933,
+    "0.25": 0.8626,
+    "0.5": 0.9989,
+    "1.0": 1.0,
+    "2.0": 1.0
+   },
+   "differs_from_flat_above": 1.0,
+   "different_flats_with_equal_keys": 0
+  },
+  "50 cm cells, common shift (version 2)": {
+   "survives_survey_error_m": {
+    "0.01": {
+     "share": 0.8263,
+     "ci95": [
+      0.8115,
+      0.8401
+     ]
+    },
+    "0.02": {
+     "share": 0.6967,
+     "ci95": [
+      0.6791,
+      0.7137
+     ]
+    },
+    "0.03": {
+     "share": 0.5452,
+     "ci95": [
+      0.5264,
+      0.5639
+     ]
+    },
+    "0.05": {
+     "share": 0.2841,
+     "ci95": [
+      0.2674,
+      0.3014
+     ]
+    },
+    "0.1": {
+     "share": 0.0567,
+     "ci95": [
+      0.0486,
+      0.066
+     ]
+    }
+   },
+   "notices_moved_wall_m": {
+    "0.1": 0.3596,
+    "0.25": 0.8437,
+    "0.5": 0.9993,
+    "1.0": 1.0,
+    "2.0": 1.0
+   },
+   "differs_from_flat_above": 1.0,
+   "different_flats_with_equal_keys": 0
+  },
+  "M2: 50 cm cells, offset per corner": {
+   "survives_survey_error_m": {
+    "0.01": {
+     "share": 0.9619,
+     "ci95": [
+      0.9539,
+      0.9684
+     ]
+    },
+    "0.02": {
+     "share": 0.9459,
+     "ci95": [
+      0.9367,
+      0.9538
+     ]
+    },
+    "0.03": {
+     "share": 0.9311,
+     "ci95": [
+      0.9209,
+      0.9401
+     ]
+    },
+    "0.05": {
+     "share": 0.8652,
+     "ci95": [
+      0.8518,
+      0.8775
+     ]
+    },
+    "0.1": {
+     "share": 0.4604,
+     "ci95": [
+      0.4416,
+      0.4792
+     ]
+    }
+   },
+   "notices_moved_wall_m": {
+    "0.1": 0.027,
+    "0.25": 0.6763,
+    "0.5": 0.9959,
+    "1.0": 1.0,
+    "2.0": 1.0
+   },
+   "differs_from_flat_above": 1.0,
+   "different_flats_with_equal_keys": 0
+  }
+ },
+ "search_among_registered": {
+  "registered": 1000,
+  "survey_error_m": {
+   "0.02": {
+    "found": 0.939,
+    "nothing_found": 0.061,
+    "wrong_flat": 0
+   },
+   "0.05": {
+    "found": 0.863,
+    "nothing_found": 0.137,
+    "wrong_flat": 0
+   }
+  }
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

@@ -25,6 +25,8 @@ scratch/
 
 # Databases
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 
@@ -51,3 +53,9 @@ docs/perf-compare/
 
 # Photogrammetry job folders (photos, ODM products, results)
 runs/
+
+# Downloaded datasets and models: fetched by script, never committed
+data/external/
+
+# Large models: fetched and converted by `ulpin3d-models`
+models/photo/

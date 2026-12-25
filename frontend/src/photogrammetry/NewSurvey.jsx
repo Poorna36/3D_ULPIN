@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getHardware, getProfiles, getSamplePreflight, getSamples, startSampleJob, uploadJob } from './api.js';
 import PreflightCard from './PreflightCard.jsx';
 import { PILOT_CITIES, fmtBytes, imageMegapixels } from './format.js';
+import { getCompute } from '../mock/api.js';
+import { COMPUTE_MODES, resolveCompute } from '../utils/computeMode.js';
 
 const PHOTO_RE = /\.(jpe?g|tiff?|png|dng)$/i;
 const AUX_FILES = new Set(['gcp_list.txt', 'geo.txt', 'image_groups.txt']);
@@ -91,6 +93,9 @@ export default function NewSurvey({ onCreated, onOffline }) {
   const [busy, setBusy] = useState(false);
   const [uploadPct, setUploadPct] = useState(null);
   const [error, setError] = useState('');
+  // The mode comes from the Performance menu; it can be changed for this survey only.
+  const [compute, setCompute] = useState(() => resolveCompute().choice);
+  const [server, setServer] = useState(null);
   const folderInput = useRef(null);
 
   useEffect(() => {
@@ -100,6 +105,12 @@ export default function NewSurvey({ onCreated, onOffline }) {
     }).catch(e => onOffline?.(e.message));
     getSamples().then(setSamples).catch(() => setSamples([]));
   }, [onOffline]);
+
+  useEffect(() => {
+    let live = true;
+    getCompute(compute).then(d => live && setServer(d)).catch(() => live && setServer(null));
+    return () => { live = false; };
+  }, [compute]);
 
   useEffect(() => {
     if (!sample) return;
@@ -150,13 +161,13 @@ export default function NewSurvey({ onCreated, onOffline }) {
       let job;
       if (mode === 'upload') {
         setUploadPct(0);
-        job = await uploadJob({ files, name: jobName, city, countryCode: country.toUpperCase(), profile,
+        job = await uploadJob({ files, name: jobName, city, countryCode: country.toUpperCase(), profile, compute,
                                 minHeight, minArea }, setUploadPct);
       } else {
         const extraction = {};
         if (minHeight !== '') extraction.min_height_m = Number(minHeight);
         if (minArea !== '') extraction.min_area_m2 = Number(minArea);
-        job = await startSampleJob({ sample, name: jobName, city, country_code: country.toUpperCase(), profile,
+        job = await startSampleJob({ sample, name: jobName, city, country_code: country.toUpperCase(), profile, compute,
                                      extraction: Object.keys(extraction).length ? extraction : undefined });
       }
       onCreated(job);
@@ -288,6 +299,21 @@ export default function NewSurvey({ onCreated, onOffline }) {
           <p className="ps-warn ps-small">
             NodeODM worker is offline ({hardware.worker_error}). Jobs will fail until it runs:
             {' '}<code>docker compose up -d nodeodm</code>
+          </p>
+        )}
+
+        <div className="ps-grid">
+          <label>Performance mode
+            <select className="ps-input" value={compute} onChange={e => setCompute(e.target.value)}>
+              {Object.values(COMPUTE_MODES).map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
+            </select>
+          </label>
+        </div>
+        {server && (
+          <p className={`${server.choice.warning ? 'ps-warn' : 'ps-dim'} ps-small`}>
+            {server.choice.warning || `Runs as ${server.choice.label}.`} {server.choice.reason}
+            {!server.modes.find(m => m.id === server.choice.mode).photo_model_installed
+              && ' The photo model is not installed, so buildings are found by their heights only.'}
           </p>
         )}
 

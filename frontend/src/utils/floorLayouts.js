@@ -233,15 +233,11 @@ export function buildFullFloorList(building) {
       const fIdxPad = String(i).padStart(2, '0');
       const strataUnits = building.bim_enabled ? [
         {
-          unit_id: `MK01-U${fIdxPad}01A`,
-          name: `Strata Suite ${fIdxPad}-A (East Wing)`,
-          ifc_space: `IfcSpace:CommercialUnit:${fIdxPad}-A`,
+          unit_id: `Example ${fIdxPad}-A`,
+          name: `Suite ${fIdxPad}-A (East Wing)`,
           gross_area_sqm: 184.5,
           net_internal_area_sqm: 168.2,
-          share_value: "15/1000",
           ceiling_height: +(floorH * 0.85).toFixed(1),
-          tenure: "99-year Leasehold",
-          boundary_type: "Physical 200mm RC Core + Curtain Glazing",
           rooms: [
             { name: "Primary Commercial Suite", area_sqm: 112.0 },
             { name: "Executive Meeting Room", area_sqm: 36.2 },
@@ -249,15 +245,11 @@ export function buildFullFloorList(building) {
           ]
         },
         {
-          unit_id: `MK01-U${fIdxPad}02B`,
-          name: `Strata Suite ${fIdxPad}-B (West Wing)`,
-          ifc_space: `IfcSpace:CommercialUnit:${fIdxPad}-B`,
+          unit_id: `Example ${fIdxPad}-B`,
+          name: `Suite ${fIdxPad}-B (West Wing)`,
           gross_area_sqm: 198.0,
           net_internal_area_sqm: 181.4,
-          share_value: "16/1000",
           ceiling_height: +(floorH * 0.85).toFixed(1),
-          tenure: "99-year Leasehold",
-          boundary_type: "Physical Drywall + Structural Column Core",
           rooms: [
             { name: "Collaborative Open Office", area_sqm: 126.4 },
             { name: "Conference Room Alpha", area_sqm: 39.0 },
@@ -277,7 +269,7 @@ export function buildFullFloorList(building) {
         unit_count: strataUnits.length,
         strata_units: strataUnits,
         confidence: 'INFERRED',
-        status: 'VALID',
+        status: 'NOT_ASSESSED',
       });
     }
   }

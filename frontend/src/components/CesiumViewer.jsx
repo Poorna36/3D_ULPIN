@@ -1413,7 +1413,7 @@ export default function CesiumViewer({
               if (nearest && nearestDist < 120) { onBuildingClickRef.current(nearest.building_id); return; }
             }
 
-            // Synthesize virtual cadastre entity with authentic 3D ULPIN
+            // Not a registry record: a placeholder for the clicked mesh, with a prototype ID
             const estH = picked?.getProperty?.('cesium#estimatedHeight');
             const levels = picked?.getProperty?.('building:levels');
             const bldgH = estH ? Number(estH) : (levels ? Number(levels) * 3.5 : 24);
@@ -1427,13 +1427,9 @@ export default function CesiumViewer({
               ground_elevation: 0,
               roof_elevation: bldgH,
               source: '3D Cadastre Mesh',
-              data_label: 'DERIVED',
-              validation_status: 'VALID',
+              data_label: 'UNVERIFIED',
+              validation_status: 'NOT_ASSESSED',
               floors: [],
-              validation_checks: [
-                { id: 'geom-valid', label: 'Geometry Valid (LoD2)',   status: 'VALID' },
-                { id: 'z-range',    label: 'Vertical Range Estimate', status: 'REVIEW' },
-              ],
             });
             // Pass virtual building directly so App.jsx can display it without a state lookup
             onBuildingClickRef.current(virtualBuilding.building_id, virtualBuilding);
@@ -1805,7 +1801,7 @@ export default function CesiumViewer({
           viewer.entities.add({
             position: Cartesian3.fromDegrees(centerLon, centerLat, 3),
             label: {
-              text: `${p.parcel_id}\n[${p.source_parcel_id || 'DoLR NAKSHA'}]`,
+              text: `${p.parcel_id}\n[${p.source_parcel_id || 'source not recorded'}]`,
               font: '700 9.5px Inter, monospace',
               fillColor: Color.fromCssColorString('#ebebeb'),
               outlineColor: Color.fromCssColorString('#0a0a0a'),

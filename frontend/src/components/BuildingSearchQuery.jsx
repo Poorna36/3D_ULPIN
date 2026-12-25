@@ -432,8 +432,8 @@ export default function BuildingSearchQuery({
                       <span>{label}</span>
                       <span style={{ color: '#52525b' }}>•</span>
                       <span>{b.city}</span>
-                      <span style={{ marginLeft: 'auto', fontSize: 9.5, color: '#10b981', fontWeight: 500 }}>
-                        Verified
+                      <span style={{ marginLeft: 'auto', fontSize: 9.5, color: '#a1a1aa', fontWeight: 500 }}>
+                        {b.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
                       </span>
                     </div>
 

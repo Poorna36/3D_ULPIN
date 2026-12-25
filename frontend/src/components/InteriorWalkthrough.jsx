@@ -584,7 +584,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
             {building.bim_enabled && (
               <div className="ihud-bim-badge" style={{ marginTop: 4 }}>
                 <span className="ihud-bim-dot" />
-                <span>CORENET X · IFC4 BIM</span>
+                <span>Example layout</span>
               </div>
             )}
             <button className="ihud-exit-btn" onClick={onExit} title="Exit interior mode (Esc)" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -621,7 +621,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
                   <polyline points="2 17 12 22 22 17"/>
                   <polyline points="2 12 12 17 22 12"/>
                 </svg>
-                <span>BIM Strata ({strataUnits.length})</span>
+                <span>Example units ({strataUnits.length})</span>
               </button>
             </div>
           )}
@@ -818,21 +818,14 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
             </>
           )}
 
-          {/* VIEW B: BIM Strata Inspector (CORENET X / SLA 3D Strata Cadastre) */}
+          {/* VIEW B: example units */}
           {activeTab === 'bim' && (
             <div className="ihud-bim-panel">
               <div className="ihud-bim-cadastre-meta">
-                <div className="ihud-bim-meta-row">
-                  <span className="ihud-bim-meta-label">Survey Plan:</span>
-                  <span className="ihud-bim-meta-val">{building.sla_survey_plan || 'CP/SLA/2024'}</span>
-                </div>
-                <div className="ihud-bim-meta-row">
-                  <span className="ihud-bim-meta-label">Standard:</span>
-                  <span className="ihud-bim-meta-val">IFC4 / ISO 19152 LADM</span>
-                </div>
+                Invented to show how units would look. Not surveyed, and no statement about this building or its owners.
               </div>
 
-              {/* Strata Unit Selector */}
+              {/* Unit selector */}
               {strataUnits.length > 0 ? (
                 <>
                   <div className="ihud-bim-unit-tabs">
@@ -847,12 +840,11 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
                     ))}
                   </div>
 
-                  {/* Active Unit Deed Card */}
+                  {/* Selected unit */}
                   {activeUnit && (
                     <div className="ihud-bim-card">
                       <div className="ihud-bim-card-head">
                         <div className="ihud-bim-lot-id">{activeUnit.unit_id}</div>
-                        <div className="ihud-bim-ifc-tag">{activeUnit.ifc_space || 'IfcSpace'}</div>
                       </div>
                       <div className="ihud-bim-unit-name">{activeUnit.name}</div>
 
@@ -866,33 +858,15 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
                           <span className="bim-m-val">{activeUnit.gross_area_sqm} m²</span>
                         </div>
                         <div className="ihud-bim-metric-cell">
-                          <span className="bim-m-label">Share Value</span>
-                          <span className="bim-m-val">{activeUnit.share_value}</span>
-                        </div>
-                        <div className="ihud-bim-metric-cell">
                           <span className="bim-m-label">Ceiling Ht</span>
                           <span className="bim-m-val">{activeUnit.ceiling_height} m</span>
                         </div>
                       </div>
 
-                      {activeUnit.tenure && (
-                        <div className="ihud-bim-row">
-                          <span className="bim-m-label">Tenure:</span>
-                          <span className="bim-m-subval">{activeUnit.tenure}</span>
-                        </div>
-                      )}
-
-                      {activeUnit.boundary_type && (
-                        <div className="ihud-bim-row">
-                          <span className="bim-m-label">Boundary:</span>
-                          <span className="bim-m-subval">{activeUnit.boundary_type}</span>
-                        </div>
-                      )}
-
                       {/* Room Breakdown */}
                       {activeUnit.rooms && activeUnit.rooms.length > 0 && (
                         <div className="ihud-bim-rooms">
-                          <div className="ihud-bim-rooms-title">IFC Internal Room Spaces</div>
+                          <div className="ihud-bim-rooms-title">Rooms</div>
                           <div className="ihud-bim-room-list">
                             {activeUnit.rooms.map((rm, ri) => (
                               <div key={ri} className="ihud-bim-room-item">
@@ -905,20 +879,12 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
                         </div>
                       )}
 
-                      <div className="ihud-bim-compliance">
-                        <span className="ihud-bim-check" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12"/>
-                          </svg>
-                        </span>
-                        <span>ISO 19152 LADM LegalSpaceBuildingUnit Validated</span>
-                      </div>
                     </div>
                   )}
                 </>
               ) : (
                 <div className="ihud-bim-empty">
-                  No discrete strata units recorded for this floor elevation.
+                  No example units for this floor.
                 </div>
               )}
             </div>
@@ -1088,7 +1054,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
         .ihud-floor-type { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; margin-top: 1px; }
         .ihud-floor-elev { font-size: 10px; color: #525252; margin-top: 3px; font-variant-numeric: tabular-nums; }
 
-        /* ── BIM Panel & Cadastre Deed Card ───────────────────────── */
+        /* ── Example units ────────────────────────────────────────── */
         .ihud-bim-panel {
           padding: 10px 14px 12px;
           border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -1105,17 +1071,10 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
           border: 1px solid rgba(255, 255, 255, 0.06);
           border-radius: 6px;
           padding: 6px 8px;
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
+          font-size: 10.5px;
+          line-height: 1.5;
+          color: #a3a3a3;
         }
-        .ihud-bim-meta-row {
-          display: flex;
-          justify-content: space-between;
-          font-size: 10px;
-        }
-        .ihud-bim-meta-label { color: #737373; font-weight: 500; }
-        .ihud-bim-meta-val { color: #a3a3a3; font-weight: 600; font-family: monospace; }
 
         .ihud-bim-unit-tabs {
           display: flex;
@@ -1169,15 +1128,6 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
           letter-spacing: 0.5px;
           font-family: monospace;
         }
-        .ihud-bim-ifc-tag {
-          font-size: 9px;
-          font-weight: 600;
-          padding: 1px 5px;
-          background: rgba(229, 229, 229, 0.12);
-          border: 1px solid rgba(229, 229, 229, 0.3);
-          border-radius: 4px;
-          color: #e5e5e5;
-        }
         .ihud-bim-unit-name {
           font-size: 11px;
           font-weight: 600;
@@ -1211,19 +1161,6 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
         }
         .bim-m-val.highlight {
           color: #e5e5e5;
-        }
-        .ihud-bim-row {
-          display: flex;
-          justify-content: space-between;
-          font-size: 10px;
-          padding: 2px 0;
-          border-top: 1px dashed rgba(255, 255, 255, 0.05);
-        }
-        .bim-m-subval {
-          color: #a3a3a3;
-          font-size: 10px;
-          text-align: right;
-          max-width: 170px;
         }
 
         .ihud-bim-rooms {
@@ -1271,23 +1208,6 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
           font-family: monospace;
         }
 
-        .ihud-bim-compliance {
-          margin-top: 4px;
-          padding: 4px 6px;
-          background: rgba(16, 185, 129, 0.10);
-          border: 1px solid rgba(16, 185, 129, 0.25);
-          border-radius: 5px;
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          font-size: 9px;
-          color: #cacaca;
-          font-weight: 600;
-        }
-        .ihud-bim-check {
-          font-weight: 900;
-          color: #34d399;
-        }
         .ihud-bim-empty {
           font-size: 11px;
           color: #737373;

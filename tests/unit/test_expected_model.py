@@ -1,13 +1,10 @@
 """
 Unit Tests for Expected-Model Pipeline (Phase 5)
-Conforms to docs/pipeline.md § 4.2 and Phase 5.8.
 """
 import os
 import tempfile
-import pytest
-from backend.ingestion.plan_parser import DXFParser, IFCParser
-from backend.expected_model.plan_to_levels import PlanToLevels
-from backend.expected_model.rera_validator import RERAValidator
+from ulpin3d.evidence.plan_parser import DXFParser
+from ulpin3d.evidence.plan_to_levels import PlanToLevels
 
 
 def test_dxf_parsing_and_3d_extrusion():
@@ -58,50 +55,3 @@ def test_dxf_parsing_and_3d_extrusion():
         for v in bld.volumes:
             assert v.mesh.is_watertight, f"Volume {v.label} class {v.cls} is not watertight!"
             assert v.volume > 0.0, f"Volume {v.label} volume <= 0"
-
-
-def test_rera_validator_tolerances():
-    # 1. Strict Pass (<= 5% deviation)
-    res_pass = RERAValidator.validate_plan(
-        expected_units=10,
-        observed_units=10,
-        expected_carpet_sqm=1000.0,
-        observed_carpet_sqm=1030.0  # +3%
-    )
-    assert res_pass.status == "PASS"
-    assert res_pass.unit_count_match is True
-    assert res_pass.area_deviation_pct == 3.0
-
-    # 2. Warning Threshold (5% to 10% deviation, e.g. 6%)
-    res_warn = RERAValidator.validate_plan(
-        expected_units=10,
-        observed_units=10,
-        expected_carpet_sqm=1000.0,
-        observed_carpet_sqm=1060.0  # +6%
-    )
-    assert res_warn.status == "WARN"
-    assert res_warn.unit_count_match is True
-    assert res_warn.area_deviation_pct == 6.0
-    assert any(f.status == "WARN" for f in res_warn.findings)
-
-    # 3. Statutory Failure (> 10% deviation, e.g. 12%)
-    res_fail = RERAValidator.validate_plan(
-        expected_units=10,
-        observed_units=10,
-        expected_carpet_sqm=1000.0,
-        observed_carpet_sqm=1120.0  # +12%
-    )
-    assert res_fail.status == "FAIL"
-    assert res_fail.area_deviation_pct == 12.0
-    assert any(f.status == "FAIL" and f.predicate == "RERA_CARPET_AREA_TOLERANCE" for f in res_fail.findings)
-
-    # 4. Unit Count Mismatch Failure
-    res_count_fail = RERAValidator.validate_plan(
-        expected_units=10,
-        observed_units=9,
-        expected_carpet_sqm=1000.0,
-        observed_carpet_sqm=1000.0
-    )
-    assert res_count_fail.status == "FAIL"
-    assert res_count_fail.unit_count_match is False
-    assert any(f.status == "FAIL" and f.predicate == "RERA_UNIT_COUNT_MATCH" for f in res_count_fail.findings)

@@ -1,0 +1,259 @@
+{
+ "experiment": "E04_provable",
+ "question": "What can a survey prove at best, and are the stated probabilities right?",
+ "data": "simulation, 20,000 surveys per row",
+ "false_alarms_allowed": 0.05,
+ "detection_wanted": 0.9,
+ "smallest_provable": {
+  "0.02": {
+   "survey": "indoor laser scan (assumed)",
+   "smallest_provable_m": 0.06,
+   "found_in_simulation": 0.9043,
+   "false_alarms_at_the_limit": 0.0504,
+   "storeys_of_3_m": 0.02
+  },
+  "0.05": {
+   "survey": "drone photos with ground control (assumed)",
+   "smallest_provable_m": 0.15,
+   "found_in_simulation": 0.9002,
+   "false_alarms_at_the_limit": 0.0494,
+   "storeys_of_3_m": 0.05
+  },
+  "0.1": {
+   "survey": "airborne LiDAR (assumed)",
+   "smallest_provable_m": 0.29,
+   "found_in_simulation": 0.8988,
+   "false_alarms_at_the_limit": 0.0507,
+   "storeys_of_3_m": 0.1
+  },
+  "1.5": {
+   "survey": "good satellite height (assumed)",
+   "smallest_provable_m": 4.39,
+   "found_in_simulation": 0.8967,
+   "false_alarms_at_the_limit": 0.0534,
+   "storeys_of_3_m": 1.46
+  },
+  "5.9": {
+   "survey": "GlobalBuildingAtlas, Asia: published root mean square error",
+   "smallest_provable_m": 17.27,
+   "found_in_simulation": 0.8994,
+   "false_alarms_at_the_limit": 0.0491,
+   "storeys_of_3_m": 5.76
+  }
+ },
+ "calibration": {
+  "one-sided": [
+   {
+    "claimed": 0.017,
+    "true_share": 0.017,
+    "ci95": [
+     0.015,
+     0.019
+    ],
+    "cases": 18178
+   },
+   {
+    "claimed": 0.147,
+    "true_share": 0.142,
+    "ci95": [
+     0.13,
+     0.155
+    ],
+    "cases": 2849
+   },
+   {
+    "claimed": 0.248,
+    "true_share": 0.253,
+    "ci95": [
+     0.235,
+     0.272
+    ],
+    "cases": 2112
+   },
+   {
+    "claimed": 0.35,
+    "true_share": 0.331,
+    "ci95": [
+     0.31,
+     0.353
+    ],
+    "cases": 1818
+   },
+   {
+    "claimed": 0.45,
+    "true_share": 0.457,
+    "ci95": [
+     0.433,
+     0.48
+    ],
+    "cases": 1741
+   },
+   {
+    "claimed": 0.551,
+    "true_share": 0.538,
+    "ci95": [
+     0.514,
+     0.562
+    ],
+    "cases": 1651
+   },
+   {
+    "claimed": 0.651,
+    "true_share": 0.646,
+    "ci95": [
+     0.624,
+     0.667
+    ],
+    "cases": 1821
+   },
+   {
+    "claimed": 0.752,
+    "true_share": 0.751,
+    "ci95": [
+     0.732,
+     0.769
+    ],
+    "cases": 2098
+   },
+   {
+    "claimed": 0.854,
+    "true_share": 0.849,
+    "ci95": [
+     0.835,
+     0.861
+    ],
+    "cases": 2895
+   },
+   {
+    "claimed": 0.993,
+    "true_share": 0.993,
+    "ci95": [
+     0.993,
+     0.994
+    ],
+    "cases": 44837
+   }
+  ],
+  "two-sided": [
+   {
+    "claimed": 0.017,
+    "true_share": 0.017,
+    "ci95": [
+     0.016,
+     0.019
+    ],
+    "cases": 36462
+   },
+   {
+    "claimed": 0.146,
+    "true_share": 0.149,
+    "ci95": [
+     0.14,
+     0.158
+    ],
+    "cases": 5792
+   },
+   {
+    "claimed": 0.248,
+    "true_share": 0.249,
+    "ci95": [
+     0.236,
+     0.262
+    ],
+    "cases": 4284
+   },
+   {
+    "claimed": 0.349,
+    "true_share": 0.354,
+    "ci95": [
+     0.338,
+     0.369
+    ],
+    "cases": 3558
+   },
+   {
+    "claimed": 0.45,
+    "true_share": 0.456,
+    "ci95": [
+     0.439,
+     0.473
+    ],
+    "cases": 3359
+   },
+   {
+    "claimed": 0.55,
+    "true_share": 0.539,
+    "ci95": [
+     0.522,
+     0.556
+    ],
+    "cases": 3331
+   },
+   {
+    "claimed": 0.651,
+    "true_share": 0.643,
+    "ci95": [
+     0.627,
+     0.658
+    ],
+    "cases": 3647
+   },
+   {
+    "claimed": 0.752,
+    "true_share": 0.751,
+    "ci95": [
+     0.738,
+     0.764
+    ],
+    "cases": 4284
+   },
+   {
+    "claimed": 0.854,
+    "true_share": 0.849,
+    "ci95": [
+     0.84,
+     0.858
+    ],
+    "cases": 6116
+   },
+   {
+    "claimed": 0.936,
+    "true_share": 0.936,
+    "ci95": [
+     0.93,
+     0.94
+    ],
+    "cases": 9167
+   }
+  ]
+ },
+ "error_understated_by_factor": {
+  "1": {
+   "false_alarms_at_the_limit": 0.0502,
+   "violations_passed": 0.0
+  },
+  "1.25": {
+   "false_alarms_at_the_limit": 0.0955,
+   "violations_passed": 0.0001
+  },
+  "1.5": {
+   "false_alarms_at_the_limit": 0.1373,
+   "violations_passed": 0.0009
+  },
+  "2": {
+   "false_alarms_at_the_limit": 0.2054,
+   "violations_passed": 0.0108
+  },
+  "3": {
+   "false_alarms_at_the_limit": 0.2898,
+   "violations_passed": 0.0635
+  }
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}

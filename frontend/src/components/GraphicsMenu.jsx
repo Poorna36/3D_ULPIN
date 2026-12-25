@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { QUALITY_ORDER, QUALITY_PRESETS } from '../utils/graphicsQuality.js';
+import { COMPUTE_MODES, describeMachines } from '../utils/computeMode.js';
+import { getCompute } from '../mock/api.js';
 import './GraphicsMenu.css';
 
 /**
- * Graphics quality picker. `quality` = { id, choice, source, detected } from
- * resolveQuality(); onChange(choice) with choice 'auto' or a preset id.
+ * Performance menu: the mode for models and graphics, and below it the graphics
+ * presets for those who want to set them on their own.
+ *
+ * `quality` = { id, choice, source, detected } from resolveQuality(), `compute` =
+ * { choice, source } from resolveCompute(). onChange(choice) sets the graphics
+ * ('auto' or a preset id), onComputeChange(choice) the mode.
  */
-export default function GraphicsMenu({ quality, onChange }) {
+export default function GraphicsMenu({ quality, onChange, compute, onComputeChange }) {
+  const [server, setServer] = useState(null);
+  const [details, setDetails] = useState(false);
   const [open, setOpen] = useState(false);
   const [frameMs, setFrameMs] = useState(null);
   const ref = useRef(null);
@@ -19,6 +27,13 @@ export default function GraphicsMenu({ quality, onChange }) {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    let current = true;
+    getCompute(compute.choice).then(d => { if (current) setServer(d); }, () => { if (current) setServer(null); });
+    return () => { current = false; };
+  }, [open, compute.choice]);
 
   // Cost of a frame while the menu is open. The viewer renders on demand, so
   // frames per second would read low whenever the globe is idle; time per
@@ -43,28 +58,48 @@ export default function GraphicsMenu({ quality, onChange }) {
 
   const current = QUALITY_PRESETS[quality.id];
   const pick = (choice) => { onChange(choice); };
+  const machines = describeMachines(quality.detected, server, compute.choice);
 
   return (
     <div className="gq" ref={ref}>
       <button type="button" className="gq-pill" aria-haspopup="menu" aria-expanded={open}
-              onClick={() => setOpen(o => !o)} title="Graphics quality">
+              onClick={() => setOpen(o => !o)} title="Performance: models and graphics">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" />
         </svg>
-        <span>Graphics: {current.label}{quality.choice === 'auto' ? ' (auto)' : ''}</span>
+        <span>Performance: {COMPUTE_MODES[compute.choice].label}</span>
       </button>
 
       {open && (
         <div className="gq-menu" role="menu">
           <div className="gq-head">
-            <strong>Graphics quality</strong>
+            <strong>Performance</strong>
             {frameMs != null && (
               <span className={`gq-fps${frameMs > 33 ? ' is-low' : ''}`} title="Average time to draw a frame">
                 {frameMs.toFixed(0)} ms / frame
               </span>
             )}
           </div>
+          {Object.values(COMPUTE_MODES).map(m => (
+            <button type="button" key={m.id} role="menuitemradio" aria-checked={compute.choice === m.id}
+                    className={`gq-item${compute.choice === m.id ? ' is-active' : ''}`} onClick={() => onComputeChange(m.id)}>
+              <span className="gq-title">{m.label}</span>
+              <span className="gq-desc">{m.summary}</span>
+            </button>
+          ))}
+          {machines.warning && <p className="gq-warn" role="status">{machines.warning} {server.choice.reason}</p>}
+          {machines.screenWarning && <p className="gq-warn" role="status">{machines.screenWarning}</p>}
+          <dl className="gq-machines">
+            <dt>This screen</dt><dd>{machines.screen} → {current.label} graphics</dd>
+            <dt>Server</dt><dd>{machines.server}</dd>
+          </dl>
+          <p className="gq-note">The mode changes speed and how good proposals are. Checks and IDs are the same in every mode.</p>
+
+          <button type="button" className="gq-more" aria-expanded={details} onClick={() => setDetails(d => !d)}>
+            {details ? 'Hide' : 'Show'} graphics settings
+          </button>
+          {details && <>
           <button type="button" role="menuitemradio" aria-checked={quality.choice === 'auto'}
                   className={`gq-item${quality.choice === 'auto' ? ' is-active' : ''}`} onClick={() => pick('auto')}>
             <span className="gq-title">Auto · {QUALITY_PRESETS[quality.detected.id].label}</span>
@@ -84,6 +119,7 @@ export default function GraphicsMenu({ quality, onChange }) {
           {quality.source === 'url' && (
             <p className="gq-note">Set by <code>?quality={quality.id}</code> in the address bar.</p>
           )}
+          </>}
           <p className="gq-note">Applies immediately. Your choice is remembered on this device.</p>
         </div>
       )}

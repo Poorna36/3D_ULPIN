@@ -22,6 +22,8 @@ export default function WorkbenchCockpit({
   onOpenPhotogrammetry,
   quality,
   onQualityChange,
+  compute,
+  onComputeChange,
   allBuildings = [],
   onSelectBuilding,
 }) {
@@ -156,7 +158,7 @@ export default function WorkbenchCockpit({
                 onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#e5e5e5'; e.currentTarget.style.color = '#ffffff'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#363636'; e.currentTarget.style.color = '#d4d4d8'; }}
               >
-                <span>Disputes</span>
+                <span>Examples</span>
               </button>
 
               <button
@@ -285,7 +287,7 @@ export default function WorkbenchCockpit({
           </svg>
           <span>Layers</span>
         </button>
-        {quality && <GraphicsMenu quality={quality} onChange={onQualityChange} />}
+        {quality && <GraphicsMenu quality={quality} onChange={onQualityChange} compute={compute} onComputeChange={onComputeChange} />}
       </div>
 
       {/* Bottom Right: Zoom & Orientation Controls */}

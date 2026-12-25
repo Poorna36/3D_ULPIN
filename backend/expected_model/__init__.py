@@ -1,3 +1,0 @@
-"""
-Expected Model Package
-"""

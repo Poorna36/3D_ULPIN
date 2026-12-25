@@ -1,28 +1,23 @@
 /**
- * ulpinGenerator.js — 3D ULPIN Generation & Spatial Query Engine
- * 
- * Implements the official 3D ULPIN three-layer identity architecture:
- *   Layer 1: REGISTRY ID (RID)     — ULPIN14-BLD-CLSSEQ-CHK (ISO 7064 MOD 37,36 verified)
- *   Layer 2: NATURAL KEY (NK)      — Deterministic SHA-256 digest + 3D Morton locator
- *   Layer 3: SPATIAL ADDRESS (SA)  — 63-bit Morton Z-order 3D grid cell cover
- * 
- * Guarantees every single structure (preloaded pilot, OSM mesh, photogrammetry)
- * receives an authentic, verifiable 3D-ULPIN identifier and strata breakdown.
+ * Prototype identifiers for buildings shown on the globe.
+ *
+ * Gives every building a well-formed prototype ID (with its check character) and a 3D grid address
+ * computed from its position. These are proposals, not official ULPINs. The natural key is not
+ * computed here: it belongs to a registered solid, so only the registry server can produce it.
  */
 
 import {
   formatRID,
   verifyCheckSymbol,
-  generateNaturalKey,
   encodeMorton3D,
 } from './grammar.js';
 
 // City code mapping for ISO 3166-2 / Cadastral Prefix
 export const CITY_PREFIXES = {
-  bengaluru:   { code: 'IN-KA-BLR', name: 'Bengaluru',   state: 'KA', country: 'IN', authority: 'Survey of India / BBMP' },
-  mumbai:      { code: 'IN-MH-MUM', name: 'Mumbai',      state: 'MH', country: 'IN', authority: 'Survey of India / MCGM' },
-  netherlands: { code: 'NL-ZH-RTD', name: 'Rotterdam',   state: 'ZH', country: 'NL', authority: 'Kadaster BRK / 3D BAG' },
-  singapore:   { code: 'SG-SG-SIN', name: 'Singapore',   state: 'SG', country: 'SG', authority: 'Singapore Land Authority (SLA)' },
+  bengaluru:   { code: 'IN-KA-BLR', name: 'Bengaluru',   state: 'KA', country: 'IN' },
+  mumbai:      { code: 'IN-MH-MUM', name: 'Mumbai',      state: 'MH', country: 'IN' },
+  netherlands: { code: 'NL-ZH-RTD', name: 'Rotterdam',   state: 'ZH', country: 'NL' },
+  singapore:   { code: 'SG-SG-SIN', name: 'Singapore',   state: 'SG', country: 'SG' },
 };
 
 /**
@@ -38,7 +33,6 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
     name: 'Cadastre',
     state: 'IN',
     country: 'IN',
-    authority: 'National Cadastre Authority',
   };
 
   // 1. Parent parcel ULPIN (14 chars)
@@ -72,28 +66,11 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
   const height = Math.max(Math.abs(Number(building.height) || 30), 4);
   const groundElevation = Number(building.ground_elevation) || 0;
 
-  // 6. Layer 2: Natural Key (NK)
-  const centroid = { lon, lat, h: groundElevation };
-  const nk = building.natural_key || generateNaturalKey(cls, centroid, height, 1);
-
-  // 7. Layer 3: Spatial Address (SA - 63-bit Morton code)
-  const mortonCode = nk.locator || encodeMorton3D(lon, lat, groundElevation + height / 2);
+  // 6. 3D grid address of the building's middle point
   const sa = building.spatial_address || {
-    morton_63: mortonCode,
+    morton_63: encodeMorton3D(lon, lat, groundElevation + height / 2),
     lod: building.lod || 'LOD2',
     epsg: 'EPSG:4979',
-  };
-
-  // 8. Binding Record (Cadastral ledger record)
-  const binding = building.binding_record || {
-    version: 1,
-    record_hash: `0x${Math.abs((lat * 1e5 + lon * 1e5) | 0).toString(16).padStart(16, '0').toUpperCase()}`,
-    sign_off: {
-      examiner_id: `EXAMINER-${cityInfo.state}-${String((fallbackIndex * 37) % 800 + 100).padStart(3, '0')}`,
-      timestamp: '2026-03-15',
-    },
-    authority: cityInfo.authority,
-    legal_status: building.validation_status === 'INVALID' ? 'DISPUTED' : 'GAZETTED',
   };
 
   // 9. Floor Strata ULPINs
@@ -107,7 +84,7 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
       rid: floorUlpin,
       cls: 'L',
       level_index: f.level_index ?? fi,
-      validation_status: f.status || 'VALID',
+      validation_status: f.status || 'NOT_ASSESSED',
     };
   });
 
@@ -120,18 +97,18 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
     parent_ulpin: parentUlpin,
     bld_seq: bldSeq,
     cls,
-    natural_key: nk,
+    natural_key: building.natural_key || null,
     spatial_address: sa,
-    binding_record: binding,
+    binding_record: building.binding_record || null,
     floors,
     height,
     floor_count: building.floor_count || Math.max(1, Math.round(height / 3.4)),
-    validation_status: building.validation_status || 'VALID',
+    validation_status: building.validation_status || 'NOT_ASSESSED',
   };
 }
 
 /**
- * Generates an authentic ISO 7064 verified 3D ULPIN for an individual floor/level (Class L)
+ * Prototype ID, with check character, for one floor (class L)
  */
 export function getFloorULPIN(building, floorIndex = 0) {
   if (!building) return 'IN-KA-BLR-0000-B0001-L00001-K';

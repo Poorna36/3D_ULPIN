@@ -1,0 +1,1419 @@
+{
+ "experiment": "E07_units",
+ "question": "Can flats be recovered from the rooms of a plan?",
+ "data": "Swiss Dwellings v3.0.0, CC BY 4.0, test sites only",
+ "storeys": 2872,
+ "flats": 10066,
+ "sites": 300,
+ "all_data": {
+  "storeys": 13624,
+  "flats": 46524,
+  "sites": 1455,
+  "storeys_left_out": {
+   "a room is not a simple polygon": 183,
+   "no flats on this storey": 98
+  }
+ },
+ "test_storeys_seen_before": 3,
+ "wall_thickness_m": {
+  "inside a flat": 0.141,
+  "between flats": 0.276
+ },
+ "network_share": 0.8,
+ "wall_limits_m": {
+  "with doors": 0.06,
+  "without doors": 0.2
+ },
+ "results": {
+  "labels and doors": {
+   "every neighbour": {
+    "flats_recovered": 0.0258,
+    "ci95": [
+     0.0174,
+     0.0373
+    ],
+    "flats_proposed": 3184,
+    "storeys_all_right": 0.07,
+    "rand_index": 0.1728,
+    "ms_per_storey": 0.35
+   },
+   "H3 before this work": {
+    "flats_recovered": 0.0083,
+    "ci95": [
+     0.004,
+     0.0141
+    ],
+    "flats_proposed": 75522,
+    "storeys_all_right": 0.0035,
+    "rand_index": 0.0674,
+    "ms_per_storey": 0.24
+   },
+   "doors and openings": {
+    "flats_recovered": 0.543,
+    "ci95": [
+     0.4769,
+     0.6072
+    ],
+    "flats_proposed": 8253,
+    "storeys_all_right": 0.4711,
+    "rand_index": 0.6468,
+    "ms_per_storey": 0.3
+   },
+   "thin walls and doors": {
+    "flats_recovered": 0.5287,
+    "ci95": [
+     0.4638,
+     0.5949
+    ],
+    "flats_proposed": 8142,
+    "storeys_all_right": 0.46,
+    "rand_index": 0.6378,
+    "ms_per_storey": 0.3
+   },
+   "trees + optimiser": {
+    "flats_recovered": 0.7904,
+    "ci95": [
+     0.7584,
+     0.8262
+    ],
+    "flats_proposed": 10393,
+    "storeys_all_right": 0.6403,
+    "rand_index": 0.8703,
+    "ms_per_storey": 14.96
+   },
+   "network, Swiss plans only + optimiser": {
+    "flats_recovered": 0.9256,
+    "ci95": [
+     0.907,
+     0.9427
+    ],
+    "flats_proposed": 10471,
+    "storeys_all_right": 0.8388,
+    "rand_index": 0.9514,
+    "ms_per_storey": 10.86
+   },
+   "network + optimiser": {
+    "flats_recovered": 0.9265,
+    "ci95": [
+     0.9067,
+     0.9438
+    ],
+    "flats_proposed": 10470,
+    "storeys_all_right": 0.8409,
+    "rand_index": 0.9556,
+    "ms_per_storey": 10.86
+   },
+   "both models": {
+    "flats_recovered": 0.8118,
+    "ci95": [
+     0.7819,
+     0.8412
+    ],
+    "flats_proposed": 9674,
+    "storeys_all_right": 0.7058,
+    "rand_index": 0.8911,
+    "ms_per_storey": 6.54
+   },
+   "M3: both models + optimiser": {
+    "flats_recovered": 0.9302,
+    "ci95": [
+     0.9103,
+     0.947
+    ],
+    "flats_proposed": 10510,
+    "storeys_all_right": 0.8454,
+    "rand_index": 0.9554,
+    "ms_per_storey": 12.51
+   }
+  },
+  "labels only": {
+   "every neighbour": {
+    "flats_recovered": 0.0258,
+    "ci95": [
+     0.0174,
+     0.0373
+    ],
+    "flats_proposed": 3184,
+    "storeys_all_right": 0.07,
+    "rand_index": 0.1728,
+    "ms_per_storey": 0.39
+   },
+   "H3 before this work": {
+    "flats_recovered": 0.0083,
+    "ci95": [
+     0.004,
+     0.0141
+    ],
+    "flats_proposed": 75522,
+    "storeys_all_right": 0.0035,
+    "rand_index": 0.0674,
+    "ms_per_storey": 0.25
+   },
+   "doors and openings": {
+    "flats_recovered": 0.0083,
+    "ci95": [
+     0.004,
+     0.0141
+    ],
+    "flats_proposed": 75522,
+    "storeys_all_right": 0.0035,
+    "rand_index": 0.0674,
+    "ms_per_storey": 0.29
+   },
+   "thin walls and doors": {
+    "flats_recovered": 0.1411,
+    "ci95": [
+     0.1059,
+     0.1808
+    ],
+    "flats_proposed": 16111,
+    "storeys_all_right": 0.0829,
+    "rand_index": 0.4707,
+    "ms_per_storey": 0.3
+   },
+   "trees + optimiser": {
+    "flats_recovered": 0.6455,
+    "ci95": [
+     0.6031,
+     0.6908
+    ],
+    "flats_proposed": 10551,
+    "storeys_all_right": 0.4742,
+    "rand_index": 0.8011,
+    "ms_per_storey": 17.47
+   },
+   "network, Swiss plans only + optimiser": {
+    "flats_recovered": 0.8546,
+    "ci95": [
+     0.8257,
+     0.8818
+    ],
+    "flats_proposed": 10672,
+    "storeys_all_right": 0.7267,
+    "rand_index": 0.9298,
+    "ms_per_storey": 11.31
+   },
+   "network + optimiser": {
+    "flats_recovered": 0.8416,
+    "ci95": [
+     0.8145,
+     0.8679
+    ],
+    "flats_proposed": 10671,
+    "storeys_all_right": 0.7086,
+    "rand_index": 0.9248,
+    "ms_per_storey": 11.4
+   },
+   "both models": {
+    "flats_recovered": 0.7302,
+    "ci95": [
+     0.6913,
+     0.7702
+    ],
+    "flats_proposed": 9461,
+    "storeys_all_right": 0.6166,
+    "rand_index": 0.8463,
+    "ms_per_storey": 6.49
+   },
+   "M3: both models + optimiser": {
+    "flats_recovered": 0.8476,
+    "ci95": [
+     0.8198,
+     0.873
+    ],
+    "flats_proposed": 10659,
+    "storeys_all_right": 0.7225,
+    "rand_index": 0.9241,
+    "ms_per_storey": 13.6
+   }
+  },
+  "doors only": {
+   "every neighbour": {
+    "flats_recovered": 0.0074,
+    "ci95": [
+     0.0049,
+     0.0104
+    ],
+    "flats_proposed": 3098,
+    "storeys_all_right": 0.0216,
+    "rand_index": 0.0279,
+    "ms_per_storey": 0.36
+   },
+   "H3 before this work": {
+    "flats_recovered": 0.0085,
+    "ci95": [
+     0.0043,
+     0.0143
+    ],
+    "flats_proposed": 80036,
+    "storeys_all_right": 0.0038,
+    "rand_index": 0.0651,
+    "ms_per_storey": 0.24
+   },
+   "doors and openings": {
+    "flats_recovered": 0.0838,
+    "ci95": [
+     0.0509,
+     0.1234
+    ],
+    "flats_proposed": 5264,
+    "storeys_all_right": 0.0717,
+    "rand_index": 0.1953,
+    "ms_per_storey": 0.3
+   },
+   "thin walls and doors": {
+    "flats_recovered": 0.083,
+    "ci95": [
+     0.05,
+     0.1222
+    ],
+    "flats_proposed": 5224,
+    "storeys_all_right": 0.0707,
+    "rand_index": 0.1934,
+    "ms_per_storey": 0.32
+   },
+   "trees + optimiser": {
+    "flats_recovered": 0.6242,
+    "ci95": [
+     0.5854,
+     0.6614
+    ],
+    "flats_proposed": 12837,
+    "storeys_all_right": 0.2657,
+    "rand_index": 0.7802,
+    "ms_per_storey": 20.22
+   },
+   "network, Swiss plans only + optimiser": {
+    "flats_recovered": 0.8663,
+    "ci95": [
+     0.8422,
+     0.8911
+    ],
+    "flats_proposed": 10579,
+    "storeys_all_right": 0.7155,
+    "rand_index": 0.9072,
+    "ms_per_storey": 11.52
+   },
+   "network + optimiser": {
+    "flats_recovered": 0.8859,
+    "ci95": [
+     0.8622,
+     0.9062
+    ],
+    "flats_proposed": 10803,
+    "storeys_all_right": 0.7333,
+    "rand_index": 0.9095,
+    "ms_per_storey": 11.44
+   },
+   "both models": {
+    "flats_recovered": 0.7671,
+    "ci95": [
+     0.733,
+     0.7981
+    ],
+    "flats_proposed": 9808,
+    "storeys_all_right": 0.617,
+    "rand_index": 0.8391,
+    "ms_per_storey": 6.41
+   },
+   "M3: both models + optimiser": {
+    "flats_recovered": 0.8907,
+    "ci95": [
+     0.8661,
+     0.9116
+    ],
+    "flats_proposed": 10890,
+    "storeys_all_right": 0.7333,
+    "rand_index": 0.9115,
+    "ms_per_storey": 13.36
+   }
+  },
+  "shapes only": {
+   "every neighbour": {
+    "flats_recovered": 0.0074,
+    "ci95": [
+     0.0049,
+     0.0104
+    ],
+    "flats_proposed": 3098,
+    "storeys_all_right": 0.0216,
+    "rand_index": 0.0279,
+    "ms_per_storey": 0.36
+   },
+   "H3 before this work": {
+    "flats_recovered": 0.0085,
+    "ci95": [
+     0.0043,
+     0.0143
+    ],
+    "flats_proposed": 80036,
+    "storeys_all_right": 0.0038,
+    "rand_index": 0.0651,
+    "ms_per_storey": 0.25
+   },
+   "doors and openings": {
+    "flats_recovered": 0.0085,
+    "ci95": [
+     0.0043,
+     0.0143
+    ],
+    "flats_proposed": 80036,
+    "storeys_all_right": 0.0038,
+    "rand_index": 0.0651,
+    "ms_per_storey": 0.29
+   },
+   "thin walls and doors": {
+    "flats_recovered": 0.1025,
+    "ci95": [
+     0.0712,
+     0.1363
+    ],
+    "flats_proposed": 16879,
+    "storeys_all_right": 0.0244,
+    "rand_index": 0.3483,
+    "ms_per_storey": 0.29
+   },
+   "trees + optimiser": {
+    "flats_recovered": 0.4023,
+    "ci95": [
+     0.3595,
+     0.4462
+    ],
+    "flats_proposed": 12988,
+    "storeys_all_right": 0.1497,
+    "rand_index": 0.6831,
+    "ms_per_storey": 26.38
+   },
+   "network, Swiss plans only + optimiser": {
+    "flats_recovered": 0.7753,
+    "ci95": [
+     0.7417,
+     0.8069
+    ],
+    "flats_proposed": 10939,
+    "storeys_all_right": 0.5829,
+    "rand_index": 0.8774,
+    "ms_per_storey": 12.79
+   },
+   "network + optimiser": {
+    "flats_recovered": 0.7656,
+    "ci95": [
+     0.7356,
+     0.7957
+    ],
+    "flats_proposed": 11241,
+    "storeys_all_right": 0.5557,
+    "rand_index": 0.8726,
+    "ms_per_storey": 12.93
+   },
+   "both models": {
+    "flats_recovered": 0.6654,
+    "ci95": [
+     0.6317,
+     0.699
+    ],
+    "flats_proposed": 9779,
+    "storeys_all_right": 0.4976,
+    "rand_index": 0.7968,
+    "ms_per_storey": 6.45
+   },
+   "M3: both models + optimiser": {
+    "flats_recovered": 0.7702,
+    "ci95": [
+     0.7395,
+     0.8012
+    ],
+    "flats_proposed": 11339,
+    "storeys_all_right": 0.5585,
+    "rand_index": 0.8734,
+    "ms_per_storey": 15.16
+   }
+  }
+ },
+ "differences": {
+  "labels and doors": [
+   {
+    "method": "M3: both models + optimiser",
+    "against": "doors and openings",
+    "gain": 0.3871,
+    "ci95": [
+     0.3203,
+     0.4576
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "trees + optimiser",
+    "gain": 0.1398,
+    "ci95": [
+     0.1076,
+     0.1708
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "network + optimiser",
+    "gain": 0.0037,
+    "ci95": [
+     -0.0002,
+     0.0073
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "both models",
+    "gain": 0.1183,
+    "ci95": [
+     0.0956,
+     0.1409
+    ]
+   }
+  ],
+  "labels only": [
+   {
+    "method": "M3: both models + optimiser",
+    "against": "thin walls and doors",
+    "gain": 0.7065,
+    "ci95": [
+     0.6608,
+     0.7473
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "trees + optimiser",
+    "gain": 0.2021,
+    "ci95": [
+     0.1642,
+     0.2397
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "network + optimiser",
+    "gain": 0.006,
+    "ci95": [
+     0.0009,
+     0.0117
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "both models",
+    "gain": 0.1174,
+    "ci95": [
+     0.094,
+     0.1436
+    ]
+   }
+  ],
+  "doors only": [
+   {
+    "method": "M3: both models + optimiser",
+    "against": "doors and openings",
+    "gain": 0.8069,
+    "ci95": [
+     0.7609,
+     0.8472
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "trees + optimiser",
+    "gain": 0.2665,
+    "ci95": [
+     0.2338,
+     0.3005
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "network + optimiser",
+    "gain": 0.0049,
+    "ci95": [
+     -0.0003,
+     0.0096
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "both models",
+    "gain": 0.1236,
+    "ci95": [
+     0.1023,
+     0.1467
+    ]
+   }
+  ],
+  "shapes only": [
+   {
+    "method": "M3: both models + optimiser",
+    "against": "thin walls and doors",
+    "gain": 0.6677,
+    "ci95": [
+     0.6237,
+     0.7081
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "trees + optimiser",
+    "gain": 0.3679,
+    "ci95": [
+     0.3286,
+     0.4074
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "network + optimiser",
+    "gain": 0.0046,
+    "ci95": [
+     -0.0022,
+     0.012
+    ]
+   },
+   {
+    "method": "M3: both models + optimiser",
+    "against": "both models",
+    "gain": 0.1048,
+    "ci95": [
+     0.0849,
+     0.1237
+    ]
+   }
+  ]
+ },
+ "by_size": {
+  "labels and doors": {
+   "1 flat": {
+    "storeys": 311,
+    "flats": 311,
+    "flats_recovered": 0.8264
+   },
+   "2 to 4 flats": {
+    "storeys": 1973,
+    "flats": 5510,
+    "flats_recovered": 0.9472
+   },
+   "5 to 9 flats": {
+    "storeys": 505,
+    "flats": 3133,
+    "flats_recovered": 0.9122
+   },
+   "10 or more flats": {
+    "storeys": 83,
+    "flats": 1112,
+    "flats_recovered": 0.9254
+   }
+  },
+  "labels only": {
+   "1 flat": {
+    "storeys": 311,
+    "flats": 311,
+    "flats_recovered": 0.7074
+   },
+   "2 to 4 flats": {
+    "storeys": 1973,
+    "flats": 5510,
+    "flats_recovered": 0.8668
+   },
+   "5 to 9 flats": {
+    "storeys": 505,
+    "flats": 3133,
+    "flats_recovered": 0.8477
+   },
+   "10 or more flats": {
+    "storeys": 83,
+    "flats": 1112,
+    "flats_recovered": 0.7914
+   }
+  },
+  "doors only": {
+   "1 flat": {
+    "storeys": 311,
+    "flats": 311,
+    "flats_recovered": 0.4855
+   },
+   "2 to 4 flats": {
+    "storeys": 1973,
+    "flats": 5510,
+    "flats_recovered": 0.9111
+   },
+   "5 to 9 flats": {
+    "storeys": 505,
+    "flats": 3133,
+    "flats_recovered": 0.887
+   },
+   "10 or more flats": {
+    "storeys": 83,
+    "flats": 1112,
+    "flats_recovered": 0.9137
+   }
+  },
+  "shapes only": {
+   "1 flat": {
+    "storeys": 311,
+    "flats": 311,
+    "flats_recovered": 0.4116
+   },
+   "2 to 4 flats": {
+    "storeys": 1973,
+    "flats": 5510,
+    "flats_recovered": 0.7984
+   },
+   "5 to 9 flats": {
+    "storeys": 505,
+    "flats": 3133,
+    "flats_recovered": 0.7616
+   },
+   "10 or more flats": {
+    "storeys": 83,
+    "flats": 1112,
+    "flats_recovered": 0.7554
+   }
+  }
+ },
+ "confidence": {
+  "trees + optimiser": {
+   "brier": 0.1678,
+   "bins": [
+    {
+     "claimed": 0.011,
+     "right": 0.009,
+     "flats": 6267
+    },
+    {
+     "claimed": 0.144,
+     "right": 0.036,
+     "flats": 1789
+    },
+    {
+     "claimed": 0.254,
+     "right": 0.13,
+     "flats": 2185
+    },
+    {
+     "claimed": 0.354,
+     "right": 0.306,
+     "flats": 3231
+    },
+    {
+     "claimed": 0.451,
+     "right": 0.468,
+     "flats": 4702
+    },
+    {
+     "claimed": 0.552,
+     "right": 0.618,
+     "flats": 5155
+    },
+    {
+     "claimed": 0.649,
+     "right": 0.704,
+     "flats": 5374
+    },
+    {
+     "claimed": 0.75,
+     "right": 0.757,
+     "flats": 5640
+    },
+    {
+     "claimed": 0.852,
+     "right": 0.827,
+     "flats": 6498
+    },
+    {
+     "claimed": 0.94,
+     "right": 0.774,
+     "flats": 5928
+    }
+   ]
+  },
+  "network + optimiser": {
+   "brier": 0.0975,
+   "bins": [
+    {
+     "claimed": 0.023,
+     "right": 0.012,
+     "flats": 1780
+    },
+    {
+     "claimed": 0.158,
+     "right": 0.254,
+     "flats": 59
+    },
+    {
+     "claimed": 0.238,
+     "right": 0.092,
+     "flats": 807
+    },
+    {
+     "claimed": 0.36,
+     "right": 0.243,
+     "flats": 856
+    },
+    {
+     "claimed": 0.451,
+     "right": 0.341,
+     "flats": 1345
+    },
+    {
+     "claimed": 0.552,
+     "right": 0.557,
+     "flats": 1553
+    },
+    {
+     "claimed": 0.654,
+     "right": 0.659,
+     "flats": 2284
+    },
+    {
+     "claimed": 0.753,
+     "right": 0.739,
+     "flats": 3390
+    },
+    {
+     "claimed": 0.856,
+     "right": 0.83,
+     "flats": 6065
+    },
+    {
+     "claimed": 0.967,
+     "right": 0.948,
+     "flats": 25046
+    }
+   ]
+  },
+  "M3: both models + optimiser": {
+   "brier": 0.0956,
+   "bins": [
+    {
+     "claimed": 0.021,
+     "right": 0.012,
+     "flats": 1836
+    },
+    {
+     "claimed": 0.17,
+     "right": 0.07,
+     "flats": 373
+    },
+    {
+     "claimed": 0.27,
+     "right": 0.084,
+     "flats": 574
+    },
+    {
+     "claimed": 0.355,
+     "right": 0.226,
+     "flats": 766
+    },
+    {
+     "claimed": 0.451,
+     "right": 0.323,
+     "flats": 1249
+    },
+    {
+     "claimed": 0.552,
+     "right": 0.531,
+     "flats": 1449
+    },
+    {
+     "claimed": 0.652,
+     "right": 0.646,
+     "flats": 1934
+    },
+    {
+     "claimed": 0.754,
+     "right": 0.742,
+     "flats": 3192
+    },
+    {
+     "claimed": 0.856,
+     "right": 0.827,
+     "flats": 5678
+    },
+    {
+     "claimed": 0.967,
+     "right": 0.944,
+     "flats": 26347
+    }
+   ]
+  }
+ },
+ "invented_storeys": {
+  "label": "SYNTHETIC",
+  "storeys": 400,
+  "flats": 1220,
+  "results": {
+   "labels and doors": {
+    "every neighbour": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 400,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.1311,
+     "ms_per_storey": 0.31
+    },
+    "H3 before this work": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 8366,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.22
+    },
+    "doors and openings": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 486,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.1288,
+     "ms_per_storey": 0.26
+    },
+    "thin walls and doors": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 486,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.1288,
+     "ms_per_storey": 0.27
+    },
+    "trees + optimiser": {
+     "flats_recovered": 0.859,
+     "ci95": [
+      0.8206,
+      0.8968
+     ],
+     "flats_proposed": 1143,
+     "storeys_all_right": 0.87,
+     "rand_index": 0.9483,
+     "ms_per_storey": 6.45
+    },
+    "network, Swiss plans only + optimiser": {
+     "flats_recovered": 0.7574,
+     "ci95": [
+      0.7244,
+      0.7931
+     ],
+     "flats_proposed": 1229,
+     "storeys_all_right": 0.6575,
+     "rand_index": 0.8161,
+     "ms_per_storey": 6.47
+    },
+    "network + optimiser": {
+     "flats_recovered": 0.9623,
+     "ci95": [
+      0.9423,
+      0.9797
+     ],
+     "flats_proposed": 1222,
+     "storeys_all_right": 0.955,
+     "rand_index": 0.9884,
+     "ms_per_storey": 6.08
+    },
+    "both models": {
+     "flats_recovered": 0.8475,
+     "ci95": [
+      0.8074,
+      0.8859
+     ],
+     "flats_proposed": 1133,
+     "storeys_all_right": 0.8775,
+     "rand_index": 0.9409,
+     "ms_per_storey": 4.54
+    },
+    "M3: both models + optimiser": {
+     "flats_recovered": 0.9689,
+     "ci95": [
+      0.948,
+      0.9864
+     ],
+     "flats_proposed": 1207,
+     "storeys_all_right": 0.9725,
+     "rand_index": 0.9879,
+     "ms_per_storey": 7.64
+    }
+   },
+   "labels only": {
+    "every neighbour": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 400,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.1311,
+     "ms_per_storey": 0.32
+    },
+    "H3 before this work": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 8366,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.2
+    },
+    "doors and openings": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 8366,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.22
+    },
+    "thin walls and doors": {
+     "flats_recovered": 0.3984,
+     "ci95": [
+      0.3595,
+      0.4382
+     ],
+     "flats_proposed": 2354,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.8673,
+     "ms_per_storey": 0.24
+    },
+    "trees + optimiser": {
+     "flats_recovered": 0.8246,
+     "ci95": [
+      0.7828,
+      0.8669
+     ],
+     "flats_proposed": 1233,
+     "storeys_all_right": 0.59,
+     "rand_index": 0.937,
+     "ms_per_storey": 6.65
+    },
+    "network, Swiss plans only + optimiser": {
+     "flats_recovered": 0.7311,
+     "ci95": [
+      0.6908,
+      0.7701
+     ],
+     "flats_proposed": 1385,
+     "storeys_all_right": 0.6625,
+     "rand_index": 0.8436,
+     "ms_per_storey": 6.83
+    },
+    "network + optimiser": {
+     "flats_recovered": 0.9344,
+     "ci95": [
+      0.9106,
+      0.9563
+     ],
+     "flats_proposed": 1236,
+     "storeys_all_right": 0.92,
+     "rand_index": 0.9842,
+     "ms_per_storey": 6.78
+    },
+    "both models": {
+     "flats_recovered": 0.8197,
+     "ci95": [
+      0.7811,
+      0.8592
+     ],
+     "flats_proposed": 1148,
+     "storeys_all_right": 0.8425,
+     "rand_index": 0.9396,
+     "ms_per_storey": 4.61
+    },
+    "M3: both models + optimiser": {
+     "flats_recovered": 0.9393,
+     "ci95": [
+      0.9164,
+      0.9605
+     ],
+     "flats_proposed": 1228,
+     "storeys_all_right": 0.93,
+     "rand_index": 0.9847,
+     "ms_per_storey": 7.96
+    }
+   },
+   "doors only": {
+    "every neighbour": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 400,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.29
+    },
+    "H3 before this work": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 9046,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.2
+    },
+    "doors and openings": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 486,
+     "storeys_all_right": 0.0,
+     "rand_index": -0.0021,
+     "ms_per_storey": 0.27
+    },
+    "thin walls and doors": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 486,
+     "storeys_all_right": 0.0,
+     "rand_index": -0.0021,
+     "ms_per_storey": 0.31
+    },
+    "trees + optimiser": {
+     "flats_recovered": 0.8279,
+     "ci95": [
+      0.7863,
+      0.8678
+     ],
+     "flats_proposed": 1594,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.9025,
+     "ms_per_storey": 7.14
+    },
+    "network, Swiss plans only + optimiser": {
+     "flats_recovered": 0.5295,
+     "ci95": [
+      0.4829,
+      0.575
+     ],
+     "flats_proposed": 1253,
+     "storeys_all_right": 0.395,
+     "rand_index": 0.6648,
+     "ms_per_storey": 8.35
+    },
+    "network + optimiser": {
+     "flats_recovered": 0.8672,
+     "ci95": [
+      0.8347,
+      0.8949
+     ],
+     "flats_proposed": 1266,
+     "storeys_all_right": 0.775,
+     "rand_index": 0.9409,
+     "ms_per_storey": 7.35
+    },
+    "both models": {
+     "flats_recovered": 0.7836,
+     "ci95": [
+      0.7425,
+      0.8217
+     ],
+     "flats_proposed": 1149,
+     "storeys_all_right": 0.71,
+     "rand_index": 0.8928,
+     "ms_per_storey": 4.5
+    },
+    "M3: both models + optimiser": {
+     "flats_recovered": 0.918,
+     "ci95": [
+      0.8918,
+      0.9426
+     ],
+     "flats_proposed": 1251,
+     "storeys_all_right": 0.7975,
+     "rand_index": 0.9587,
+     "ms_per_storey": 8.46
+    }
+   },
+   "shapes only": {
+    "every neighbour": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 400,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.29
+    },
+    "H3 before this work": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 9046,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.19
+    },
+    "doors and openings": {
+     "flats_recovered": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "flats_proposed": 9046,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.0,
+     "ms_per_storey": 0.21
+    },
+    "thin walls and doors": {
+     "flats_recovered": 0.3984,
+     "ci95": [
+      0.3595,
+      0.4382
+     ],
+     "flats_proposed": 2354,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.8306,
+     "ms_per_storey": 0.29
+    },
+    "trees + optimiser": {
+     "flats_recovered": 0.7098,
+     "ci95": [
+      0.6613,
+      0.7582
+     ],
+     "flats_proposed": 1605,
+     "storeys_all_right": 0.0,
+     "rand_index": 0.8447,
+     "ms_per_storey": 9.36
+    },
+    "network, Swiss plans only + optimiser": {
+     "flats_recovered": 0.477,
+     "ci95": [
+      0.4329,
+      0.5264
+     ],
+     "flats_proposed": 1482,
+     "storeys_all_right": 0.325,
+     "rand_index": 0.645,
+     "ms_per_storey": 7.85
+    },
+    "network + optimiser": {
+     "flats_recovered": 0.8344,
+     "ci95": [
+      0.7964,
+      0.8686
+     ],
+     "flats_proposed": 1298,
+     "storeys_all_right": 0.73,
+     "rand_index": 0.9444,
+     "ms_per_storey": 7.65
+    },
+    "both models": {
+     "flats_recovered": 0.6869,
+     "ci95": [
+      0.6395,
+      0.7318
+     ],
+     "flats_proposed": 1165,
+     "storeys_all_right": 0.5575,
+     "rand_index": 0.8859,
+     "ms_per_storey": 4.68
+    },
+    "M3: both models + optimiser": {
+     "flats_recovered": 0.8738,
+     "ci95": [
+      0.8363,
+      0.9031
+     ],
+     "flats_proposed": 1298,
+     "storeys_all_right": 0.6925,
+     "rand_index": 0.9574,
+     "ms_per_storey": 9.22
+    }
+   }
+  },
+  "confidence": {
+   "trees + optimiser": {
+    "brier": 0.1413,
+    "bins": [
+     {
+      "claimed": 0.009,
+      "right": 0.0,
+      "flats": 657
+     },
+     {
+      "claimed": 0.152,
+      "right": 0.0,
+      "flats": 132
+     },
+     {
+      "claimed": 0.251,
+      "right": 0.1,
+      "flats": 220
+     },
+     {
+      "claimed": 0.355,
+      "right": 0.549,
+      "flats": 288
+     },
+     {
+      "claimed": 0.456,
+      "right": 0.864,
+      "flats": 477
+     },
+     {
+      "claimed": 0.553,
+      "right": 0.877,
+      "flats": 721
+     },
+     {
+      "claimed": 0.648,
+      "right": 0.861,
+      "flats": 697
+     },
+     {
+      "claimed": 0.749,
+      "right": 0.879,
+      "flats": 753
+     },
+     {
+      "claimed": 0.853,
+      "right": 0.931,
+      "flats": 1046
+     },
+     {
+      "claimed": 0.925,
+      "right": 0.805,
+      "flats": 584
+     }
+    ]
+   },
+   "network + optimiser": {
+    "brier": 0.0969,
+    "bins": [
+     {
+      "claimed": 0.021,
+      "right": 0.0,
+      "flats": 217
+     },
+     {
+      "claimed": 0.294,
+      "right": 0.0,
+      "flats": 2
+     },
+     {
+      "claimed": 0.363,
+      "right": 0.404,
+      "flats": 198
+     },
+     {
+      "claimed": 0.454,
+      "right": 0.731,
+      "flats": 413
+     },
+     {
+      "claimed": 0.549,
+      "right": 0.842,
+      "flats": 525
+     },
+     {
+      "claimed": 0.653,
+      "right": 0.947,
+      "flats": 676
+     },
+     {
+      "claimed": 0.75,
+      "right": 0.969,
+      "flats": 780
+     },
+     {
+      "claimed": 0.851,
+      "right": 0.985,
+      "flats": 985
+     },
+     {
+      "claimed": 0.945,
+      "right": 0.979,
+      "flats": 1226
+     }
+    ]
+   },
+   "M3: both models + optimiser": {
+    "brier": 0.0887,
+    "bins": [
+     {
+      "claimed": 0.02,
+      "right": 0.0,
+      "flats": 175
+     },
+     {
+      "claimed": 0.273,
+      "right": 0.0,
+      "flats": 12
+     },
+     {
+      "claimed": 0.36,
+      "right": 0.537,
+      "flats": 149
+     },
+     {
+      "claimed": 0.456,
+      "right": 0.801,
+      "flats": 307
+     },
+     {
+      "claimed": 0.552,
+      "right": 0.892,
+      "flats": 435
+     },
+     {
+      "claimed": 0.653,
+      "right": 0.981,
+      "flats": 585
+     },
+     {
+      "claimed": 0.75,
+      "right": 0.96,
+      "flats": 856
+     },
+     {
+      "claimed": 0.851,
+      "right": 0.973,
+      "flats": 1069
+     },
+     {
+      "claimed": 0.945,
+      "right": 0.977,
+      "flats": 1396
+     }
+    ]
+   }
+  }
+ },
+ "environment": {
+  "date": "2026-12-25",
+  "commit": "5de734c",
+  "python": "3.12.15",
+  "machine": "x86_64",
+  "system": "Linux"
+ }
+}
