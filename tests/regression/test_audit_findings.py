@@ -134,7 +134,7 @@ def test_a06_no_confidence_is_claimed_without_evidence():
                 "polygon": [[x, y], [x + 5, y], [x + 5, y + 5], [x, y + 5], [x, y]]}
     level = {"level_no": 1, "level_name": "x", "z_bottom": 0.0, "height": 3.0, "rooms": [room(i) for i in range(8)]}
     units = H3Delineator.delineate_level(level)
-    assert {(u.source, u.confidence) for u in units} == {("network", None)}
+    assert {(u.source, u.confidence) for u in units} == {("model", None)}
     named = H3Delineator.delineate_level(level | {"rooms": [r | {"assigned_unit": f"F{i // 4}"} for i, r in enumerate(level["rooms"])]})
     assert [(u.source, u.confidence, len(u.rooms)) for u in named] == [("plan", None, 4)] * 2
 

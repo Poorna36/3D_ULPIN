@@ -11,7 +11,7 @@ from shapely.ops import unary_union
 
 from ulpin3d.delineation.grouping import COMMON, group_rooms
 from ulpin3d.delineation.rooms import NEAR_M, RoomGraph, build_graph, room_use
-from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, network_scores
+from ulpin3d.delineation.scores import confidence, flat_scores
 from ulpin3d.evidence.plan_parser import LevelJSON, RoomJSON
 from ulpin3d.identity.allocator import AllocationResult, ULPIN3DAllocator
 
@@ -66,13 +66,13 @@ class H3Delineator:
             names = list(dict.fromkeys(r["assigned_unit"] for r in private))
             return np.array([COMMON if r["room_type"] == "COMMON" else names.index(r["assigned_unit"]) for r in rooms]), [None] * len(names), "plan"
         graph = _graph(rooms, doors)
-        same, common = network_scores(graph)
+        same, common = flat_scores(graph)
         for i, (room, use) in enumerate(zip(rooms, graph.uses)):
-            # Stairs, lifts and rooms on a "common" layer are common. A corridor may also be the hall of a flat.
-            if use in ALWAYS_COMMON or (room["room_type"] == "COMMON" and use != "CORRIDOR"):
+            # Rooms on a "common" layer are common. A corridor may also be the hall of a flat.
+            if room["room_type"] == "COMMON" and use != "CORRIDOR":
                 common[i] = 1.0
         label = group_rooms(graph.n, graph.pairs, same, common)
-        return label, confidence(graph, label, same, "network"), "network"
+        return label, confidence(graph, label, same, "both"), "model"
 
     @staticmethod
     def delineate_level(level: LevelJSON, level_height: Optional[float] = None, ground_elevation: float = 0.0) -> List[ProposedUnit]:
@@ -117,6 +117,6 @@ class H3Delineator:
                     ulpin14=parent_ulpin, cls=v.cls, mesh=v.mesh, bld_seq=bld_seq, issuer_node_id=issuer_node_id,
                     parent_rid=done[v.parent_label].rid if v.parent_label in done else None,
                     data_provenance=v.data_provenance, jurisdiction=b.jurisdiction, geo_anchor=b.geo_anchor,
-                    height_reference="MSL" if b.geo_anchor else "GROUND")
+                    height_reference="MSL" if b.geo_anchor else "GROUND", proposed_by="plan")
             waiting = [v for v in waiting if v.label not in done]
         return done

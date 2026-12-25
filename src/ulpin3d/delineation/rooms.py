@@ -87,7 +87,12 @@ class RoomGraph:
 
 
 def build_graph(rooms: Sequence[Polygon], uses: Sequence[str], doors: Optional[Sequence] = None) -> RoomGraph:
-    """Graph of a storey. `doors=None` means the plan shows no doors, which is not the same as "there are none"."""
+    """Graph of a storey. `doors=None` means the plan shows no doors, which is not the same as "there are none".
+
+    A door between two rooms is there or not. How many outlines a file uses for it is never counted: the Swiss training data lists
+    three in four entrance doors more than once, but only one in twenty inner doors, and a model that saw the count read the answer
+    from it.
+    """
     n = len(rooms)
     if n == 0:
         return RoomGraph([], np.zeros((0, 2), int), np.zeros((0, len(NODE_FEATURES))), np.zeros((0, len(PAIR_FEATURES))))
@@ -118,9 +123,10 @@ def build_graph(rooms: Sequence[Polygon], uses: Sequence[str], doors: Optional[S
         for number in np.unique(d):
             mine = np.flatnonzero(d == number)
             joined = sorted(int(x) for x in r[mine[np.argsort(distance[mine], kind="stable")][:2]])      # a door joins two rooms
-            door_count[joined] += 1
             if tuple(joined) in index:
-                door_pairs[index[tuple(joined)]] += 1
+                door_pairs[index[tuple(joined)]] = 1
+        for side in (0, 1):
+            np.add.at(door_count, pairs[:, side], door_pairs)              # neighbours that a room reaches through a door
 
     node = np.column_stack([[USES.index(u) for u in uses], area, size.max(axis=1) / size.min(axis=1),
                             4 * np.pi * area / np.maximum(length, 0.1) ** 2, links.sum(axis=1), door_count, area / max(area.sum(), 1e-9)])

@@ -16,7 +16,7 @@ from common import save  # noqa: E402
 from ulpin3d.compute.models import PHOTO_MODELS, run  # noqa: E402
 from ulpin3d.compute.modes import CHOICES, detect_hardware, resolve  # noqa: E402
 from ulpin3d.delineation.rooms import USES, build_graph  # noqa: E402
-from ulpin3d.delineation.scores import network_scores  # noqa: E402
+from ulpin3d.delineation.scores import flat_scores  # noqa: E402
 
 
 def gpu_memory_gb():
@@ -55,10 +55,10 @@ def main():
     from shapely.geometry import box
     rooms = [box(4 * (i % 8), 4 * (i // 8), 4 * (i % 8) + 3.85, 4 * (i // 8) + 3.85) for i in range(64)]
     graph = build_graph(rooms, [USES[1 + i % 5] for i in range(64)], [])
-    network_scores(graph)
+    flat_scores(graph)
     start = time.perf_counter()
     for _ in range(50):
-        network_scores(graph)
+        flat_scores(graph)
     rows["rooms to flats, 64 rooms"] = {"milliseconds": round((time.perf_counter() - start) * 20, 1), "device": "cpu in both modes"}
     print(rows["rooms to flats, 64 rooms"])
     hardware = detect_hardware()

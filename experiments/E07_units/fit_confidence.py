@@ -15,12 +15,12 @@ from common import split  # noqa: E402
 from run import PLANS, groups  # noqa: E402
 
 from ulpin3d.delineation.grouping import group_rooms  # noqa: E402
-from ulpin3d.delineation.scores import FOLDER, flat_features, network_scores, tree_scores  # noqa: E402
+from ulpin3d.delineation.scores import FOLDER, flat_features, flat_scores, network_scores, tree_scores  # noqa: E402
 
 
 def proposals(g):
     out = {}
-    for model, score in (("trees", tree_scores), ("network", network_scores)):
+    for model, score in (("trees", tree_scores), ("network", network_scores), ("both", flat_scores)):
         rows = []
         for hide in PLANS.values():
             h = g.without(**hide)

@@ -19,9 +19,12 @@ from sklearn.metrics import adjusted_rand_score
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import bootstrap, save, split  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from drawn import storey  # noqa: E402
+
 from ulpin3d.delineation.grouping import COMMON, components, group_rooms  # noqa: E402
-from ulpin3d.delineation.rooms import NODE_FEATURES, PAIR_FEATURES  # noqa: E402
-from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, network_scores, tree_scores  # noqa: E402
+from ulpin3d.delineation.rooms import NODE_FEATURES, PAIR_FEATURES, build_graph, room_use  # noqa: E402
+from ulpin3d.delineation.scores import ALWAYS_COMMON, confidence, flat_scores, network_scores, network_share, tree_scores  # noqa: E402
 
 PLANS = {"labels and doors": {}, "labels only": {"doors": True}, "doors only": {"labels": True}, "shapes only": {"labels": True, "doors": True}}
 DOOR = PAIR_FEATURES.index("doors")
@@ -65,11 +68,18 @@ def with_optimiser(score):
     return lambda g: group_rooms(g.n, g.pairs, *score(g))
 
 
+def plain_network(g):
+    """The same network, trained on the Swiss plans as they are and not on varied versions of them."""
+    return network_scores(g, model="network_plain")
+
+
 SIMPLE = {"every neighbour": every_neighbour, "H3 before this work": old_h3, "doors and openings": doors_and_openings,
           "thin walls and doors": thin_walls}
-METHODS = {**SIMPLE, "trees": without_optimiser(tree_scores), "trees + optimiser": with_optimiser(tree_scores),
-           "network": without_optimiser(network_scores), "M3: network + optimiser": with_optimiser(network_scores)}
-MODEL = {"trees + optimiser": ("trees", tree_scores), "M3: network + optimiser": ("network", network_scores)}
+METHODS = {**SIMPLE, "trees + optimiser": with_optimiser(tree_scores), "network, Swiss plans only + optimiser": with_optimiser(plain_network),
+           "network + optimiser": with_optimiser(network_scores),
+           "both models": without_optimiser(flat_scores), "M3: both models + optimiser": with_optimiser(flat_scores)}
+M3 = "M3: both models + optimiser"
+MODEL = {"trees + optimiser": ("trees", tree_scores), "network + optimiser": ("network", network_scores), M3: ("both", flat_scores)}
 SIZES = {"1 flat": (1, 1), "2 to 4 flats": (2, 4), "5 to 9 flats": (5, 9), "10 or more flats": (10, 10**6)}
 LIMIT = {True: 0.18, False: 0.18}        # wall thickness in metres for plans with and without doors; set by tune()
 
@@ -130,7 +140,7 @@ def evaluate(graphs, methods, limits, pool):
     pairs = {}
     for plan in PLANS:
         simple = max(SIMPLE, key=lambda n: table[plan][n]["flats_recovered"])
-        for a, b in (("M3: network + optimiser", simple), ("M3: network + optimiser", "trees + optimiser"), ("M3: network + optimiser", "network")):
+        for a, b in ((M3, simple), (M3, "trees + optimiser"), (M3, "network + optimiser"), (M3, "both models")):
             x, y = values[plan, a], values[plan, b]
             gain = lambda i, x=x, y=y: float((x[i, 1].sum() - y[i, 1].sum()) / x[i, 0].sum())  # noqa: E731
             pairs.setdefault(plan, []).append({"method": a, "against": b, "gain": round(gain(np.arange(len(x))), 4),
@@ -138,7 +148,7 @@ def evaluate(graphs, methods, limits, pool):
     sizes = {}
     for plan in PLANS:
         for size, (low, high) in SIZES.items():
-            v = values[plan, "M3: network + optimiser"]
+            v = values[plan, M3]
             i = (v[:, 0] >= low) & (v[:, 0] <= high)
             sizes.setdefault(plan, {})[size] = {"storeys": int(i.sum()), "flats": int(v[i, 0].sum()),
                                                 "flats_recovered": round(float(v[i, 1].sum() / v[i, 0].sum()), 4)}
@@ -169,6 +179,21 @@ def seen_before(everything):
     return sum(areas(g) in others for s, _, _, g in everything if split(s) == "test")
 
 
+def drawn_storeys(count=400, first=20_000):
+    """Invented tower storeys (drawn.py) as room graphs. The number of the storey takes the place of the site.
+
+    Storeys 0 to 399 showed that a network trained on unvaried plans fails, storeys from 10,000 helped to choose the share of the network. The
+    test uses the ones from 20,000, which were first drawn when all choices had been made.
+    """
+    out = []
+    for k in range(first, first + count):
+        rooms, labels, doors, truth = storey(np.random.default_rng(k))
+        g = build_graph(rooms, [room_use(name) for name in labels], doors)
+        g.truth = truth
+        out.append((k, g))
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("data")
@@ -179,6 +204,7 @@ def main():
     with Pool() as pool:
         limits = tune([g for s, _, _, g in everything if split(s) == "validation"][:a.limit], pool)
         table, pairs, sizes, trust, sites = evaluate(data, list(METHODS), limits, pool)
+        invented, *_, sure, _ = evaluate(drawn_storeys(), list(METHODS), limits, pool)
     flats = sum(int(g.truth.max()) + 1 for _, g in data)
     print(f"{len(data)} storeys, {flats} flats, {len(set(sites))} sites; wall limits {limits}")
     for plan, rows in table.items():
@@ -188,6 +214,9 @@ def main():
                   f"  Rand {r['rand_index']:.3f}  {r['ms_per_storey']:.1f} ms")
         for d in pairs[plan]:
             print(f"    {d['method']} against {d['against']}: {d['gain']:+.1%} [{d['ci95'][0]:+.1%}, {d['ci95'][1]:+.1%}]")
+    print("\ninvented tower storeys")
+    for plan, rows in invented.items():
+        print(f"  {plan:18}", {name: f"{r['flats_recovered']:.1%}" for name, r in rows.items()})
     print("\nM3 by number of flats on the storey")
     for plan, rows in sizes.items():
         print(f"  {plan:18}", {k: f"{v['flats_recovered']:.1%} of {v['flats']}" for k, v in rows.items()})
@@ -199,8 +228,10 @@ def main():
                            "all_data": {"storeys": len(everything), "flats": sum(int(g.truth.max()) + 1 for *_, g in everything),
                                         "sites": len({s for s, *_ in everything}), "storeys_left_out": json.loads(Path(a.data).with_suffix(".json").read_text())},
                            "test_storeys_seen_before": seen_before(everything), "wall_thickness_m": walls(g for *_, g in everything),
-                           "wall_limits_m": {"with doors": limits[True], "without doors": limits[False]}, "results": table,
-                           "differences": pairs, "by_size": sizes, "confidence": trust})
+                           "network_share": network_share(), "wall_limits_m": {"with doors": limits[True], "without doors": limits[False]}, "results": table,
+                           "differences": pairs, "by_size": sizes, "confidence": trust,
+                           "invented_storeys": {"label": "SYNTHETIC", "storeys": 400, "flats": sum(int(g.truth.max()) + 1 for _, g in drawn_storeys()),
+                                                "results": invented, "confidence": sure}})
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
 """M3: how likely do two rooms belong to one flat, and is a room a common area? Learned from real homes.
 
-The graph network sees the whole storey when it judges a pair. It is small enough for any processor, so both compute modes
-use it. The boosted trees judge each pair on its own; they are kept as a baseline for experiment E7.
+Two models answer together. The graph network sees the whole storey when it judges a pair and is better on homes like those it learned
+from. The boosted trees judge each pair on its own and lose less on plans that are drawn in another way (experiment E7). Their answers are
+averaged on the log-odds scale; `blend.json` holds the share of the network, chosen on validation data. Both are small enough for any processor,
+so both compute modes use them.
 """
 from __future__ import annotations
 
@@ -18,11 +20,19 @@ ALWAYS_COMMON = {"STAIR", "LIFT"}
 FOLDER = MODELS / "units"
 
 
+def _logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
 def tree_scores(graph: RoomGraph) -> Tuple[np.ndarray, np.ndarray]:
-    """The same two probabilities from the boosted trees, the baseline of experiment E7."""
+    """Probabilities (pair is one flat, room is common) from the boosted trees."""
     same = run(FOLDER / "trees_same_flat.onnx", {"x": graph.edge}, ["probabilities"])[0][:, 1] if len(graph.pairs) else np.zeros(0)
     common = run(FOLDER / "trees_common_area.onnx", {"x": graph.context}, ["probabilities"])[0][:, 1] if graph.n else np.zeros(0)
     return same, common
+
+
+ROOM_DOORS, PAIR_DOOR = len(USES) + 4, 3         # columns of the network inputs that hold the doors
 
 
 def network_inputs(graph: RoomGraph) -> Tuple[np.ndarray, np.ndarray]:
@@ -38,21 +48,38 @@ def network_inputs(graph: RoomGraph) -> Tuple[np.ndarray, np.ndarray]:
     return nodes, pairs
 
 
-def network_scores(graph: RoomGraph, device: str = "cpu") -> Tuple[np.ndarray, np.ndarray]:
-    """Probabilities (pair is one flat, room is common) from the graph network."""
+def network_scores(graph: RoomGraph, device: str = "cpu", model: str = "network") -> Tuple[np.ndarray, np.ndarray]:
+    """Probabilities (pair is one flat, room is common) from the graph network. `network_plain` is a baseline of experiment E7."""
     if len(graph.pairs) == 0:
         return np.zeros(0), np.zeros(graph.n)
     node, pair = network_inputs(graph)
-    same, common = run(FOLDER / "network.onnx", {"node": node, "pair": pair, "index": graph.pairs.T.astype(np.int64),
+    same, common = run(FOLDER / f"{model}.onnx", {"node": node, "pair": pair, "index": graph.pairs.T.astype(np.int64),
                                                  "graph": np.zeros(graph.n, np.int64), "graph_ids": np.zeros(1, np.int64)}, device=device)
     return 1 / (1 + np.exp(-same.astype(float))), 1 / (1 + np.exp(-common.astype(float)))
+
+
+@lru_cache(maxsize=1)
+def network_share() -> float:
+    return float(json.loads((FOLDER / "blend.json").read_text(encoding="utf-8"))["network_share"])
+
+
+def blend(network: Tuple[np.ndarray, np.ndarray], trees: Tuple[np.ndarray, np.ndarray], share: float) -> Tuple[np.ndarray, np.ndarray]:
+    same, common = (1 / (1 + np.exp(-(share * _logit(a) + (1 - share) * _logit(b)))) for a, b in zip(network, trees))
+    return same, common
+
+
+def flat_scores(graph: RoomGraph) -> Tuple[np.ndarray, np.ndarray]:
+    """The probabilities M3 works with: both models together. Stairs and lifts that the plan names are common in any case."""
+    same, common = blend(network_scores(graph), tree_scores(graph), network_share())
+    common[[use in ALWAYS_COMMON for use in graph.uses]] = 1.0
+    return same, common
 
 
 def flat_features(graph: RoomGraph, label: np.ndarray, same: np.ndarray) -> np.ndarray:
     """What makes a proposed flat believable, one row per flat: its weakest link inside, its strongest link to the
     outside, its size, and whether it has a kitchen or a bathroom."""
     a, b = graph.pairs[:, 0], graph.pairs[:, 1]
-    logit = np.log(np.clip(same, 1e-4, 1 - 1e-4) / (1 - np.clip(same, 1e-4, 1 - 1e-4)))
+    logit = _logit(same)
     rows = []
     for k in range(int(label.max(initial=-1)) + 1):
         mine = label == k
