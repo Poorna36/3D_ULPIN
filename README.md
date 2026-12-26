@@ -62,16 +62,16 @@ The website, called Tesseract, puts all of this on a 3D globe:
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/city.jpg" alt="Singapore on the globe, with demonstration buildings and their proposed IDs"></td>
-    <td width="50%"><img src="docs/images/walk.png" alt="First-person view inside a flat on floor 9, with a small floor plan in the corner"></td>
+    <td width="50%" valign="top"><img src="docs/images/city.jpg" alt="Singapore on the globe, with demonstration buildings and their proposed IDs"></td>
+    <td width="50%" valign="top"><img src="docs/images/walk.png" alt="First-person view inside a flat on floor 9, with a small floor plan in the corner"></td>
   </tr>
   <tr>
     <td valign="top"><b>City.</b> Search a building and see the proposed ID of each floor.</td>
     <td valign="top"><b>First-person walk.</b> Go through every floor. The rooms are invented.</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/flats.png" alt="A real floor plan of 29 rooms, grouped into flats by the model, with a confidence for each flat"></td>
-    <td width="50%"><img src="docs/images/survey.png" alt="A laser scan is compared with the registered shape: the top height fails, the rest passes"></td>
+    <td width="50%" valign="top"><img src="docs/images/flats.png" alt="A real floor plan of 29 rooms, grouped into flats by the model, with a confidence for each flat"></td>
+    <td width="50%" valign="top"><img src="docs/images/survey.png" alt="A laser scan is compared with the registered shape: the top height fails, the rest passes"></td>
   </tr>
   <tr>
     <td valign="top"><b>Rooms to flats.</b> On this real Swiss plan the model gets 2 of 3 flats exactly right, and it is least sure about the two proposals that are wrong.</td>
@@ -147,12 +147,12 @@ from ulpin3d.validation.decision import decide
 
 for error in (0.10, 0.02):
     answer = decide(2.90, limit=3.00, sigma=error, at_least=True)
-    print(answer.status, "-", answer.explain("m"))
+    print(f"{answer.status}: this survey could prove a violation of {answer.smallest_provable:.2f} m")
 ```
 
 ```text
-UNVERIFIABLE - The evidence cannot tell. Only a violation of 0.29 m or more could be proven with this survey. A standard error of 0.061 m would settle it.
-FAIL - The rule is broken with more than 99.9% probability.
+UNVERIFIABLE: this survey could prove a violation of 0.29 m
+FAIL: this survey could prove a violation of 0.06 m
 ```
 
 ### Register a flat over HTTP
@@ -175,6 +175,9 @@ flowchart LR
   C --> D["Checks T0 to T4<br/>PASS, FAIL, UNVERIFIABLE"]
   D --> E["Examiner<br/>decides what is not a pass"]
   E --> F["Registry<br/>versions, log, export"]
+  F ~~~ G["&emsp;&emsp;&emsp;&emsp;"]
+  style G fill:none,stroke:none
+  %% The empty box keeps the zoom buttons of GitHub off the last step.
 ```
 
 1. **Models propose, rules decide, people sign.** No model output reaches a verdict or the registry on its own.
