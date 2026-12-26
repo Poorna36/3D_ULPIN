@@ -20,6 +20,10 @@ Details of every change are in `progress.md`.
 - All citations of the paper checked against their sources, an anonymous version, and a list of suitable conferences.
 - Licence: Apache-2.0.
 
+### Repository
+- **New README** with pictures, a short example and the results up front. Security policy, code of conduct, templates for issues and pull requests.
+- `scripts/demo_check.py --pictures docs/images` takes the pictures again. `scripts/check_docs.py` also checks pictures, HTML links and links to headings.
+
 ### Server
 - **Read-only mode** (`ULPIN_READ_ONLY`), on by default when hosted, because there is no login.
 
@@ -28,6 +32,7 @@ Details of every change are in `progress.md`.
 - Five statements of the paper about other work, see `research/citations_check.md`.
 
 ### Fixed
+- The globe hid the credits of Google, Cesium and Esri, which their terms require. They now stand in a line at the bottom, and the demo check stops when they are covered.
 - The globe stayed black without internet. Now it shows a simple map.
 - The globe kept loading behind open windows and made them slow. Now it pauses.
 - Basements of residential towers held flats, and the 3D views did not say that their rooms are invented.

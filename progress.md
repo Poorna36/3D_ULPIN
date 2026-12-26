@@ -4156,3 +4156,12 @@ Be ready for a conference before its name, date and format are known: paper, tal
 
 ### Status
 Complete, except for the open points.
+
+## Entry 0124 — 2026-12-26 IST
+
+### Request
+A README that looks like that of a professional open-source project, with community files, a neutral tab title, and a city picture.
+
+### Plan
+- The globe hides the credits of Google, Cesium and Esri: `creditContainer` is an element that is never put on the page. Show them first, then take pictures.
+- New README with pictures in `docs/images/`, taken by `scripts/demo_check.py`. Security policy, code of conduct, templates, fuller contributing guide. `scripts/check_docs.py` learns to check pictures, HTML links and links to headings.

@@ -25,6 +25,12 @@ These files are in the repository but keep the terms of their owners, or are not
   frontend/public/earth-blue-marble.jpg
                                       From three-globe, (c) 2019 Vasco Asturiano, MIT License. The picture shows NASA's
                                       Blue Marble.
+  docs/images/city.jpg                Shows map data of Google and its suppliers, shown with Cesium ion. The credits are in the
+                                      picture; do not crop them, and follow Google's rules when you use it elsewhere:
+                                      https://about.google/brand-resource-center/products-and-services/geo-guidelines/
+  docs/images/flats.png               The floor plan is from Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.
+  CODE_OF_CONDUCT.md                  Contributor Covenant 2.1, https://www.contributor-covenant.org, CC BY 4.0. We only filled in
+                                      how to reach us.
   tests/data/cityjson.min.schema.json See tests/data/README.md.
 
 
