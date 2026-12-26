@@ -4165,3 +4165,30 @@ A README that looks like that of a professional open-source project, with commun
 ### Plan
 - The globe hides the credits of Google, Cesium and Esri: `creditContainer` is an element that is never put on the page. Show them first, then take pictures.
 - New README with pictures in `docs/images/`, taken by `scripts/demo_check.py`. Security policy, code of conduct, templates, fuller contributing guide. `scripts/check_docs.py` learns to check pictures, HTML links and links to headings.
+
+### Changes
+- **Site:** the credits of the map stand in a line at the bottom of the globe; the buttons and panels moved up for it. Neutral tab title and an icon of our own. Two unused pictures of the site template removed.
+- **README:** pictures, the reason for the project, results with their limits, quick start for Linux, macOS and Windows, two short examples, diagram, roadmap, how to cite.
+- **Community files:** `SECURITY.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), templates for issues and pull requests, a fuller `CONTRIBUTING.md`. Private vulnerability reporting is on for the fork, so no address
+  has to be published.
+- **Checks:** `scripts/check_docs.py` also follows pictures, HTML links and links to headings; `scripts/demo_check.py` stops when something covers the credits, and `--pictures` takes the pictures of the README.
+
+### Errors and corrections
+- The credits had been hidden since the first version of the globe. Google, Cesium and Esri require them to be visible. `frontend/tests/mapCredits.test.mjs` keeps them on the page.
+- `frontend/package-lock.json` did not name the licence, so the first `./run.sh` in a new copy changed the file.
+- A draft of the README said that the model marks its own mistake as probably wrong. Checked against the true flats: two of its four proposals are wrong, with 71 and 3 percent, its two lowest values. The caption now
+  says that it is least sure about those two.
+
+### Verified
+- 424 backend tests, 38 site tests, lint, links, 214 numbers.
+- Credits read in all four cities on a wide and a narrow window, and once without a Cesium token (Esri): nothing covers them.
+- The demo route with and without internet, and recorded again with the credits.
+- A new copy from GitHub: `./run.sh` had the site and the server up after 73 seconds, and both examples of the README gave what it says.
+- The README looked at on GitHub in light and dark mode and at the width of a phone.
+
+### Open
+- The Windows steps were only read, not run.
+- The start page loads the four cities in advance. Google forbids fetching map content in advance except in limited cases; whether this is one of them is not settled.
+
+### Status
+Complete, except for the open points.
