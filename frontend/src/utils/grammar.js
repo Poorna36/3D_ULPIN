@@ -10,7 +10,7 @@ export const CHARSET_ALPHANUMERIC = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 export const CROCKFORD_BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // No I, L, O, U
 
 /**
- * The ten object classes (docs/specification/identifiers.md)
+ * The ten object classes (docs/specification/identifiers.md on the branch papers-and-docs)
  */
 export const OBJECT_CLASSES = {
   S: { code: 'S', name: 'Surface Parcel Column', geometry: 'Prism', parent: 'ULPIN', minEvidence: 'E1', color: '#919191' },
