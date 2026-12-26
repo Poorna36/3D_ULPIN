@@ -3,7 +3,7 @@ import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
 import { ensureBuildingULPIN, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import {
-  Viewer, Ion, ArcGisMapServerImageryProvider, Cartesian3, Cartographic, Color, HeightReference,
+  Viewer, Ion, Credit, ArcGisMapServerImageryProvider, Cartesian3, Cartographic, Color, HeightReference,
   VerticalOrigin, HorizontalOrigin, LabelStyle, Cartesian2,
   ScreenSpaceEventHandler, ScreenSpaceEventType,
   createOsmBuildingsAsync, createGooglePhotorealistic3DTileset,
@@ -704,6 +704,7 @@ export default function CesiumViewer({
   quality, paused = false, surveys = [], prewarm = false,
 }) {
   const containerRef         = useRef(null);
+  const creditsRef = useRef(null);
   const viewerRef            = useRef(null);
   const entityMapRef         = useRef({});
   const googleOkRef          = useRef(null); // null = loading, true = ok, false = failed
@@ -1024,7 +1025,9 @@ export default function CesiumViewer({
     // Delivers 30cm to 1m per-pixel crisp optical satellite photography worldwide (including Bengaluru, Mumbai, Netherlands, Singapore)
     const baseLayer = ION_ENABLED
       ? ImageryLayer.fromWorldImagery({ style: IonWorldImageryStyle.AERIAL })
-      : ImageryLayer.fromProviderAsync(ArcGisMapServerImageryProvider.fromUrl(ARCGIS_WORLD_IMAGERY));
+      : ImageryLayer.fromProviderAsync(ArcGisMapServerImageryProvider.fromUrl(ARCGIS_WORLD_IMAGERY, {
+          credit: new Credit('Powered by <a href="https://www.esri.com" target="_blank" rel="noreferrer">Esri</a>', true),
+        }));
 
     // 3D elevation terrain with realistic water masking (ion only; else the ellipsoid)
     const terrain = ION_ENABLED
@@ -1046,7 +1049,7 @@ export default function CesiumViewer({
       selectionIndicator:   false,
       timeline:             false,
       shadows:              false,
-      creditContainer:      document.createElement('div'),
+      creditContainer:      creditsRef.current,   // the providers of map and models require it to be visible
       baseLayer,
       terrain,
       // ── Performance: render on-demand, but always render during camera movement ──
@@ -1310,6 +1313,7 @@ export default function CesiumViewer({
           dynamicScreenSpaceErrorFactor:  4.0,
           // maximumMemoryUsage was removed in Cesium 1.110 (silently ignored). Use cacheBytes.
           cacheBytes:                     Q.googleCacheMb * MB,
+          showCreditsOnScreen:            true,  // Google wants its sources in a line, not behind a link
           maximumCacheOverflowBytes:      (Q.googleCacheMb / 2) * MB,
         };
 
@@ -1374,6 +1378,7 @@ export default function CesiumViewer({
       try {
         const osmTileset = await createOsmBuildingsAsync({
           defaultColor: Color.fromCssColorString('#ded8c4'),
+          showCreditsOnScreen: true,
         });
         if (isCancelled || viewer.isDestroyed() || !osmTileset) return;
 
@@ -1972,17 +1977,20 @@ export default function CesiumViewer({
   }, [selectedBuilding, interiorMode]);
 
   return (
-    <div
-      ref={containerRef}
-      id="cesium-viewer"
-      style={{
-        position: 'fixed',
-        top:    0,
-        left:   0,
-        right:  0,
-        bottom: 0,
-        background: '#080808',
-      }}
-    />
+    <>
+      <div
+        ref={containerRef}
+        id="cesium-viewer"
+        style={{
+          position: 'fixed',
+          top:    0,
+          left:   0,
+          right:  0,
+          bottom: 0,
+          background: '#080808',
+        }}
+      />
+      <div ref={creditsRef} id="map-credits" aria-label="Sources of the map" />
+    </>
   );
 }

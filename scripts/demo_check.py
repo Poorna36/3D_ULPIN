@@ -5,12 +5,14 @@
     python scripts/demo_check.py                      in another; exit code 0 means the demo is ready
     python scripts/demo_check.py --offline            the same with the internet cut off
     python scripts/demo_check.py --record FOLDER      the same, saved as a video without the loading pauses, and one picture per step
+    python scripts/demo_check.py --pictures docs/images      the same, and takes the pictures of the README again
 
 Needs `pip install playwright` and `playwright install chromium`.
 """
 import argparse
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +25,10 @@ from playwright.sync_api import expect, sync_playwright
 SLOW = 8.0  # seconds after which an audience gets restless
 LOCAL = ("127.0.0.1", "localhost", None)
 SIZE = {"width": 1440, "height": 810}
+# The pictures of the README. A map picture has to show the credits of the map, so "city" is never cropped.
+PICTURES = {"1": "city.jpg", "3": "building.png", "4": "walk.png", "5": "flats.png", "10": "survey.png"}
+LOADED = """() => { const s = window.__CESIUM_VIEWER__.scene, t = [...Array(s.primitives.length).keys()].map(i => s.primitives.get(i));
+             return s.globe.tilesLoaded && t.every(x => !x.show || x.tilesLoaded !== false); }"""
 
 
 def on_battery():
@@ -40,7 +46,25 @@ def cut(raw, video, scenes):
                     "-pix_fmt", "yuv420p", video], check=True)
 
 
-def route(page):
+def picture(page, step, folder):
+    """One picture of the README: the window if one is open, otherwise the whole page."""
+    target, name = page, PICTURES[step]
+    if name == "city.jpg":
+        page.wait_for_function(LOADED)
+        page.wait_for_timeout(1500)
+    elif name == "building.png":
+        page.get_by_role("button", name="ISO", exact=True).first.click()
+        page.wait_for_timeout(1500)
+    elif step in ("5", "10"):       # a taller window, so that nothing has to be scrolled
+        target = page.locator(".modal-container")
+        page.set_viewport_size({**SIZE, "height": 1400})
+        target.evaluate("e => { e.lastElementChild.style.maxHeight = 'none'; }")
+        page.wait_for_timeout(500)
+    target.screenshot(path=folder / name, **({"type": "jpeg", "quality": 80} if name.endswith("jpg") else {}))
+    page.set_viewport_size(SIZE)
+
+
+def route(page, online):
     """The steps of talk/demo.md. Each yields its name once the page shows what the text promises, and how long to look at it."""
     window = page.locator(".modal-container")
 
@@ -52,6 +76,11 @@ def route(page):
     page.locator("#landing-launch-btn").click()
     page.get_by_role("tab", name="Singapore").first.click()
     yield "1 City", expect(page.get_by_text("Back to Earth Orbit")).to_be_visible(), 9
+    if online:      # Google, Cesium and Esri require their credits to be visible, so nothing may cover them
+        credits = page.locator("#map-credits")
+        expect(credits).to_contain_text(re.compile("Google|Esri"))
+        for x in (30, SIZE["width"] // 2, SIZE["width"] - 30):
+            credits.click(position={"x": x, "y": 3}, trial=True)
 
     page.keyboard.press("/")
     page.keyboard.type("Marina One", delay=80)
@@ -110,6 +139,7 @@ def main():
     ap.add_argument("--server", default="http://127.0.0.1:8031")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--record", type=pathlib.Path)
+    ap.add_argument("--pictures", type=pathlib.Path)
     ap.add_argument("--wait", type=int, default=100, help="seconds on the start page, where the cities load in advance")
     args = ap.parse_args()
     try:
@@ -137,18 +167,22 @@ def main():
         page, faults, scenes = context.new_page(), [], []
         page.on("pageerror", lambda e: faults.append(str(e)))
         page.set_default_timeout(30000)
-        page.goto(args.site, wait_until="domcontentloaded")
+        # The highest setting draws the grey OpenStreetMap blocks over the photos; pictures look better without them.
+        page.goto(args.site + ("/?quality=balanced" if args.pictures else ""), wait_until="domcontentloaded")
         page.wait_for_timeout(1000 * args.wait)
         page.set_default_timeout(90000)      # slow is reported, only wrong is an error
         expect.set_options(timeout=90000)
         start = time.time()
-        for name, _, *hold in route(page):
+        for name, _, *hold in route(page, not args.offline):
             shown = time.time()
             took = shown - start
             print(f"{took:5.1f} s  {'SLOW' if took > SLOW else 'ok  '}  {name}", flush=True)
             page.wait_for_timeout(1000 * (hold[0] if hold else 3))
             if args.record:
                 page.screenshot(path=args.record / f"{name.split()[0].zfill(2)}.png")
+            if args.pictures and name.split()[0] in PICTURES:
+                args.pictures.mkdir(parents=True, exist_ok=True)
+                picture(page, name.split()[0], args.pictures)
             scenes.append((start - filming, shown - filming, time.time() - filming))
             start = time.time()
         context.close()
