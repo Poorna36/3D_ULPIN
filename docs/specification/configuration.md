@@ -13,7 +13,7 @@
 | `NODEODM_URL`, `NODEODM_TOKEN` | `http://localhost:3000` | Photogrammetry worker |
 | `ULPIN_RUNS_DIR` | `runs` | Folder of survey jobs |
 | `ULPIN_MAX_PHOTOS`, `ULPIN_MAX_PHOTO_MB`, `ULPIN_MAX_ACTIVE_JOBS`, `ULPIN_MIN_FREE_DISK_GB` | 2000, 80, 3, 5 | Guards for shared servers |
-| `ULPIN_ROOT` | repository | Where `data/` and `models/` are |
+| `ULPIN_ROOT` | repository | Where `backend/data/` and `ml/models/` are |
 
 Site: `frontend/.env.local`, see `frontend/.env.example`.
 
@@ -31,7 +31,7 @@ This is no login: it protects the records, not their secrecy. Whoever reaches th
 
 ## Limits of the checks
 
-They are in `data/reference/policy.yaml`, each with its reason and marked `law` or `project`. Only one has a legal source, the 3% for the carpet area,
+They are in `backend/data/reference/policy.yaml`, each with its reason and marked `law` or `project`. Only one has a legal source, the 3% for the carpet area,
 and we know it from secondary sources only. **An authority would have to set the others.**
 
 | Limit | Value | Basis |

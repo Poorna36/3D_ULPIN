@@ -1,6 +1,6 @@
 # M2: a natural key that survives a new survey
 
-Code: `src/ulpin3d/identity/natural_key.py`. Measured in E2.
+Code: `backend/ulpin3d/identity/natural_key.py`. Measured in E2.
 
 ## Problem
 

@@ -8,10 +8,13 @@
 | New: version 2, commit `5de734c` | **37 of 37** | [`results_backtobasics.json`](results_backtobasics.json) |
 
 ```bash
-python research/audit/run.py                 # all checks, on this checkout
-python research/audit/run.py A4 A5           # only some
-python research/audit/run.py --root ../other # another checkout, old or new layout
+git worktree add ../before da069c5                      # the code before its folders were moved
+python research/audit/run.py --root ../before           # all checks
+python research/audit/run.py --root ../before A4 A5     # only some
 ```
+
+The audit knows the two layouts the code had until commit `da069c5` (26 December 2026), not the one with `backend/` and `ml/`. For later versions the tests in
+`backend/tests/regression/` keep the findings from coming back.
 
 It needs the project's Python environment. Databases stay in memory, so nothing is written to a registry. The audit
 refuses modules from outside the examined checkout; without that, an installed copy of the new package answered for the old

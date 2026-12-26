@@ -21,6 +21,8 @@ Details of every change are in `progress.md`.
 - Licence: Apache-2.0.
 
 ### Repository
+- **New layout.** The main branch holds only code, data and models, in `backend/`, `frontend/` and `ml/`. Papers and documents are on the branch `papers-and-docs`.
+  After pulling, run `make setup` once, and move downloads: `data/external/*` to `ml/data/`, `models/photo/` to `ml/models/photo/`.
 - **New README** with pictures, a short example and the results up front. Security policy, code of conduct, templates for issues and pull requests.
 - `scripts/demo_check.py --pictures docs/images` takes the pictures again. `scripts/check_docs.py` also checks pictures, HTML links and links to headings.
 

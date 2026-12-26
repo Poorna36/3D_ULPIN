@@ -42,9 +42,11 @@ Pause after step 10. That is the sentence people should remember.
 
 ## Record the video again
 
+In the main folder of the code:
+
 ```bash
-python scripts/demo_check.py --record ~/Work/ulpin-demo
+python backend/scripts/demo_check.py --record ~/Work/ulpin-demo
 ```
 
 It writes `demo.mp4`, without the loading pauses, and one picture per step. Neither belongs in the repository. The pictures of the README are made with
-`python scripts/demo_check.py --pictures docs/images --wait 5`.
+`python backend/scripts/demo_check.py --pictures .github/images --wait 5`.

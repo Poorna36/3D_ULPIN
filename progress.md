@@ -4192,3 +4192,32 @@ A README that looks like that of a professional open-source project, with commun
 
 ### Status
 Complete, except for the open points.
+
+## Entry 0128 — 2026-12-27 IST
+
+Entries 0125 to 0127 belong to work that is not published yet.
+
+### Request
+Arrange the main branch systematically in folders such as backend, frontend and ml, without documents except the README. Put papers and documents on a branch of their own.
+
+### Changes
+- **Main branch:** `src/ulpin3d`, `tests`, `data` and `scripts` are in `backend/`; `experiments`, `models` and `results` are in `ml/`. Downloads go to `ml/data/`. `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` and the
+  pictures of the README are in `.github/`, where GitHub looks for them. `backend/` and `ml/` have a README each. 472 files became 342.
+- **This branch, `papers-and-docs`:** `paper/`, `talk/`, `research/`, `docs/`, the rules and this log, with their history. The code is not here.
+- **Checks:** `tools/check.py` compares this branch with the code and the result files of the main branch: numbers, links inside and between the branches, example IDs, sources of the paper, locked files. The main branch checks
+  the numbers of its README and model cards with `ml/check_claims.py`.
+- `pyproject.toml`, `requirements.txt`, `start.sh`, `Procfile` and `nixpacks.toml` stay in the main folder, because hosting looks for them there. `backend.api.main:app` still starts the server.
+
+### Verified
+- The same 424 server tests as before (one renamed: its part about a document moved to `tools/check.py`), 38 site tests, lint and build, in a new environment.
+- E1, E3, E4 and E9 repeated in the new place: the same numbers. The figures, the page of results and the slides come out the same.
+- The route of the live demo in a browser: without a map token, without internet, and with the real map.
+- Both hosting commands start the server.
+
+### Open
+- CI on this branch needs the new folders on `pro1`. It runs with the first push after the main branch was merged.
+- After pulling, everybody has to run `make setup` once and move downloaded data and photo models (see `CHANGELOG.md`).
+- The audit in `research/audit/` runs only on commits up to `da069c5`.
+
+### Status
+Complete, except for the open points.

@@ -1,6 +1,6 @@
 # M5: checkpoints for the log
 
-Code: `src/ulpin3d/identity/checkpoint.py`.
+Code: `backend/ulpin3d/identity/checkpoint.py`.
 
 Every log entry holds the hash of the one before, so careless changes are found. That does not stop an administrator: they can change an old entry and rebuild
 every later hash. We tried it, and the check of the chain still says "valid".

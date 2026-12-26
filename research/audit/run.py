@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Run the audit of the project's own claims.
 
-    python research/audit/run.py                    # all findings, against this checkout
-    python research/audit/run.py A4 A5              # only these
-    python research/audit/run.py --root ../other    # another checkout
-    python research/audit/run.py --json out.json
+    python research/audit/run.py --root ../before             # all findings, against a checkout of commit da069c5 or older
+    python research/audit/run.py --root ../before A4 A5       # only these
+    python research/audit/run.py --root ../before --json out.json
 
 Exit code 0 means every check passed.
 """
@@ -20,7 +19,7 @@ import compat
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("codes", nargs="*")
-    ap.add_argument("--root")
+    ap.add_argument("--root", required=True)
     ap.add_argument("--json")
     args = ap.parse_args()
     warnings.filterwarnings("ignore")

@@ -25,5 +25,5 @@ Each note says how long its slide takes. Rehearse aloud with a clock at least tw
 
 ## Changing the slides
 
-`python scripts/slides.py` builds the file from the results. You may also edit it in PowerPoint. `scripts/check_claims.py` then still compares every percentage and
+`python tools/slides.py` builds the file from the results. You may also edit it in PowerPoint. `tools/check.py` then still compares every percentage and
 decimal number, notes included, with the result files. Building it again overwrites edits made in PowerPoint.

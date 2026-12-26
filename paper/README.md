@@ -11,7 +11,7 @@ Any LaTeX installation works: `latexmk -pdf main.tex`, or `tectonic main.tex`, w
 For a conference with anonymous review build `anonymous.tex` instead: the same paper without names, thanks to funders and the link to this repository.
 
 **Do not type measured numbers.** Each one is a command such as `\flatsBoth`, listed in `docs/claims.yaml` and written to `numbers.tex` from the result files by
-`make tables`. The figures come from `scripts/figures.py`.
+`make tables`. The figures come from `tools/figures.py`.
 
 ## Before it is submitted
 

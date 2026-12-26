@@ -1,6 +1,6 @@
 # The checks T0 to T4
 
-Code: `src/ulpin3d/validation/`. Measured rules use [M1](decision_rule.md); exact data is compared directly.
+Code: `backend/ulpin3d/validation/`. Measured rules use [M1](decision_rule.md); exact data is compared directly.
 
 | Tier | Question | Rules |
 |---|---|---|

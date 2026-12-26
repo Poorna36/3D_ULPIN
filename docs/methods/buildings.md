@@ -1,6 +1,6 @@
 # Finding buildings in a survey
 
-Code: `src/ulpin3d/reconstruction/photogrammetry/geometry/building_extraction.py` and `photo_buildings.py`. Measured in E8.
+Code: `backend/ulpin3d/reconstruction/photogrammetry/geometry/building_extraction.py` and `photo_buildings.py`. Measured in E8.
 
 A drone survey gives a surface model, a ground model and a photo map. A pixel belongs to a building when it stands at least 2.5 m above the ground **and** the photo
 model sees a building there. Heights rule out flat ground that looks like a roof; the photo model rules out trees.

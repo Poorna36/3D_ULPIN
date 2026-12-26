@@ -1,6 +1,6 @@
 # M4: counting floors from outside
 
-Code: `src/ulpin3d/reconstruction/floor_count.py`. Measured in E5 and E6.
+Code: `backend/ulpin3d/reconstruction/floor_count.py`. Measured in E5 and E6.
 
 The usual shortcut, height divided by 3 m, gives the exact count for 34.7% of New York buildings. A single number also hides how unsure it is.
 

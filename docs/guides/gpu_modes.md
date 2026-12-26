@@ -57,9 +57,9 @@ Without the photo model, buildings are found from their heights alone, and the r
 
 ## What is measured, and what is not
 
-`results/E08_buildings.json` compares both photo models on 16 Dutch squares against the official building register, and
-`results/normal/E11_modes.json` holds the speed on a laptop without an NVIDIA card.
+`ml/results/E08_buildings.json` compares both photo models on 16 Dutch squares against the official building register, and
+`ml/results/normal/E11_modes.json` holds the speed on a laptop without an NVIDIA card.
 
 **Not yet run:** speed and memory on an NVIDIA card, and photogrammetry with the *Ultra* profile. To fill the gap, open
-`experiments/E11_modes/high_end_gpu.ipynb` on a machine with an NVIDIA card (a free cloud notebook is enough for the models) and
-commit the file it writes to `results/high/`.
+`ml/experiments/E11_modes/high_end_gpu.ipynb` on a machine with an NVIDIA card (a free cloud notebook is enough for the models) and
+commit the file it writes to `ml/results/high/`.

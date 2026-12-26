@@ -1,67 +1,18 @@
-# Dependencies
-node_modules/
-*/node_modules/
+# The code: a copy of the main branch, see README.md
+/code
+/code/
 
-# Production builds
-dist/
-frontend/dist/
-
-# Python
 __pycache__/
-*/__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.coverage
-htmlcov/
-*.egg-info/
-.eggs/
-
-# Logs & temp
-*.log
-scratch/
-.system_generated/
-*.local
-
-# Databases
-*.db
-*.db-shm
-*.db-wal
-*.sqlite
-*.sqlite3
-
-# Environment files: never commit real ones; the documented examples are allowed
-.env*
-*.env*
-!.env.example
-!frontend/.env.example
-
-# IDE
-.vscode/
-.idea/
+.ruff_cache/
+.venv/
 .DS_Store
 Thumbs.db
 
-# Specialist branch reference folder
-specialist_branch/
-
-# Local venv and cache
-.venv/
-.cache/
-.tmp/
-docs/perf-compare/
-
-# Photogrammetry job folders (photos, ODM products, results)
-runs/
-
-# Downloaded datasets and models: fetched by script, never committed
-data/external/
+# Papers that may not be passed on
+research/papers/local/
 
 # Files that LaTeX leaves behind, and the anonymous version, which has to be built fresh
 paper/*.blg
 paper/*.log
 paper/main.pdf
 paper/anonymous.pdf
-
-# Large models: fetched and converted by `ulpin3d-models`
-models/photo/

@@ -1,6 +1,6 @@
 # M3: from rooms to flats
 
-Code: `src/ulpin3d/delineation/`. Measured in E7.
+Code: `backend/ulpin3d/delineation/`. Measured in E7.
 
 ## Problem
 
@@ -11,7 +11,7 @@ Plans show rooms. Property needs flats. When the plan names the flat of each roo
 1. **Graph.** Rooms are nodes; rooms closer than 60 cm are linked. Each link knows the thickness of the wall between the rooms, the length they share and
    the doors in it. Walls between flats are typically twice as thick as walls inside one (28 against 14 cm in our data).
 2. **Scores.** Two models give each link the probability that both rooms belong to one flat, and each room the probability that it is a common area. A **graph network** sees the
-   whole storey. **Boosted trees** judge each link and room on their own. Their answers are averaged; the share of the network is in `models/units/blend.json`. Both learned from 9,248
+   whole storey. **Boosted trees** judge each link and room on their own. Their answers are averaged; the share of the network is in `ml/models/units/blend.json`. Both learned from 9,248
    Swiss storeys, with labels, doors or some of the doors hidden at random. The network also saw thicker, thinner, larger and smaller versions of the plans.
 3. **Optimiser.** Scores contradict each other: A belongs to B, B to C, but A not to C. An integer program (correlation clustering) finds the grouping with
    the best total score that is free of contradictions. A test compares it with all possible groupings on small cases.

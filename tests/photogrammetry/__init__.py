@@ -1,3 +1,0 @@
-"""
-Photogrammetry Test Suite
-"""

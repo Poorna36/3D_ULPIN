@@ -45,7 +45,7 @@ shape or a right, and there is no public way back to the ID.
 | I | Utility segment | Unverified |
 
 "Enacted" means we read a provision that covers such an object. "Assumed" means we found no law that lets it be registered on its own. Sources and
-dates are in `data/reference/statutes.yaml`; a lawyer has to review the mapping.
+dates are in `backend/data/reference/statutes.yaml`; a lawyer has to review the mapping.
 
 ## Natural key
 

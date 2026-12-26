@@ -1,7 +1,7 @@
 # Research behind 3D ULPIN
 
 This folder holds the evidence for the project: what was read, what data exists, what the law says, what other
-teams have built, and what is wrong with our own code. The code in `src/` acts on it.
+teams have built, and what is wrong with our own code. The code on the main branch acts on it.
 
 | Start here | |
 |---|---|
@@ -34,7 +34,7 @@ teams have built, and what is wrong with our own code. The code in `src/` acts o
 python research/tools/search_openalex.py "your query"     # adds to the search log
 python research/tools/build_bibliography.py               # rebuilds references.bib and the matrix from DOIs
 python research/tools/fetch_papers.py                     # downloads open copies that are not stored here
-python research/audit/run.py                              # runs the audit against this checkout
+python research/audit/run.py                              # runs the audit against a checkout of the code, see audit/README.md
 ```
 
 `papers/` contains only papers whose licence allows redistribution. The rest are linked.

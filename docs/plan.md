@@ -46,16 +46,16 @@ what is nice to have.
 * Needed: the approved plan, a drone survey with ground control, an indoor scan or measured drawing of at least one storey, and written permission to publish.
 * How exact: to prove violations of 15 cm, the checked value needs a standard error of 5 cm; for 6 cm it is 2 cm (E4).
 * Then: register the building, run E3 and E7 on it, and compare with the measured drawing.
-* Done when `results/` holds the numbers and [limitations.md](evaluation/limitations.md) loses its first paragraph.
+* Done when `ml/results/` holds the numbers and [limitations.md](evaluation/limitations.md) loses its first paragraph.
 
 ### 2. High-end mode on an NVIDIA card
 
-* Run `experiments/E11_modes/high_end_gpu.ipynb`, then `make reproduce COMPUTE=high` and one drone survey with the *Ultra* profile.
-* Done when `results/high/` is filled. If Ultra brings no measurable gain either, say so and make Normal the default everywhere.
+* Run `ml/experiments/E11_modes/high_end_gpu.ipynb`, then `make reproduce COMPUTE=high` and one drone survey with the *Ultra* profile.
+* Done when `ml/results/high/` is filled. If Ultra brings no measurable gain either, say so and make Normal the default everywhere.
 
 ### 3. A lawyer reads the statute register
 
-* `data/reference/statutes.yaml` marks what we did not read: the Maharashtra Act after 2018, parking, land records, building plans, the Telegraph Act.
+* `backend/data/reference/statutes.yaml` marks what we did not read: the Maharashtra Act after 2018, parking, land records, building plans, the Telegraph Act.
 * Questions: may a tunnel, an elevated corridor or airspace be registered on its own? Who may set the limits in `policy.yaml`? Is 3% the binding limit for the carpet area?
 
 ### 4. More Indian plans for M3
@@ -63,7 +63,7 @@ what is nice to have.
 * A model can look perfect in one country and fail on plans drawn in another way; E7 shows a case. So measure first.
 * Average several trained networks first. Five trainings differ by ten points on storeys drawn in another way (E7, repeated), and an average should be steadier.
 * If step 1 shows a drop: label storeys from several builders and cities, keep whole builders out of training, train again with
-  `experiments/E07_units/train_network.py`, and report both the Swiss and the Indian score.
+  `ml/experiments/E07_units/train_network.py`, and report both the Swiss and the Indian score.
 * The same for roofs if the photo model misses buildings.
 
 ### 5. A trial with examiners

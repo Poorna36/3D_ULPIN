@@ -1,13 +1,12 @@
-# Every number that the documents and the paper take from an experiment, and where it comes from.
+# Every number that the documents and the paper take from an experiment, and where it comes from. Result files: ml/results/ on the
+# main branch. The README and the model cards have a list of their own there, ml/claims.yaml.
 #
 #   name: {from: [result file, key, key, ...], as: how it is written, in: [documents that quote it]}
 #
 # In the paper each name is a LaTeX command, so its numbers cannot differ from the results. In the documents
-# scripts/check_claims.py compares them, and it stops at any number that is listed nowhere. CI runs it.
+# tools/check.py compares them, and it stops at any number that is listed nowhere. CI runs it.
 
 documents:
-  readme: README.md
-  models: models/README.md
   rule: docs/methods/decision_rule.md
   key: docs/methods/natural_key.md
   flats: docs/methods/flats.md
@@ -39,18 +38,18 @@ results:
   typoCaught: {from: [E01_check_character, results, swapped_neighbours, caught], as: percent 2, in: [ids]}
 
   # E2, natural key
-  keyFlats: {from: [E02_keys, flats], as: count, in: [readme, key]}
+  keyFlats: {from: [E02_keys, flats], as: count, in: [key]}
   keyOne: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.01", share], as: percent 1}
   keyTwo: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.02", share], as: percent 1, in: [key]}
   keyThree: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.03", share], as: percent 1}
-  keyFive: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.05", share], as: percent 1, in: [readme, key]}
+  keyFive: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.05", share], as: percent 1, in: [key]}
   keyTen: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.1", share], as: percent 1, in: [key]}
   keySeesTen: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", notices_moved_wall_m, "0.1"], as: percent 1, in: [key]}
   keySeesQuarter: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", notices_moved_wall_m, "0.25"], as: percent 1, in: [key]}
   keySeesHalf: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", notices_moved_wall_m, "0.5"], as: percent 1, in: [key]}
   keyRoundOne: {from: [E02_keys, results, "corners rounded to 10 cm", survives_survey_error_m, "0.01", share], as: percent 1}
   keyRoundTwo: {from: [E02_keys, results, "corners rounded to 10 cm", survives_survey_error_m, "0.02", share], as: percent 1, in: [key]}
-  keyRoundFive: {from: [E02_keys, results, "corners rounded to 10 cm", survives_survey_error_m, "0.05", share], as: percent 2, in: [readme, key]}
+  keyRoundFive: {from: [E02_keys, results, "corners rounded to 10 cm", survives_survey_error_m, "0.05", share], as: percent 2, in: [key]}
   keyRoundTen: {from: [E02_keys, results, "corners rounded to 10 cm", survives_survey_error_m, "0.1", share], as: percent 1}
   keyRoundSeesHalf: {from: [E02_keys, results, "corners rounded to 10 cm", notices_moved_wall_m, "0.5"], as: percent 1}
   keyBoxOne: {from: [E02_keys, results, "centre and size in 3 m cells", survives_survey_error_m, "0.01", share], as: percent 1}
@@ -74,7 +73,7 @@ results:
 
   # E3, decision rule
   ruleRepeats: {from: [E03_defects, repeats], as: count}
-  oursAccusedTwo: {from: [E03_defects, summary, M1, "0.02", worst_false_alarm], as: percent 1, in: [readme, limits]}
+  oursAccusedTwo: {from: [E03_defects, summary, M1, "0.02", worst_false_alarm], as: percent 1, in: [limits]}
   oursPassedTwo: {from: [E03_defects, summary, M1, "0.02", mean_share_of_violations_passed], as: percent 1}
   oursAccusedFive: {from: [E03_defects, summary, M1, "0.05", worst_false_alarm], as: percent 1}
   oursPassedFive: {from: [E03_defects, summary, M1, "0.05", mean_share_of_violations_passed], as: percent 1}
@@ -88,7 +87,7 @@ results:
   fixedPassedFive: {from: [E03_defects, summary, fixed limits, "0.05", mean_share_of_violations_passed], as: percent 1}
   fixedAccusedTen: {from: [E03_defects, summary, fixed limits, "0.1", worst_false_alarm], as: percent 1}
   fixedPassedTen: {from: [E03_defects, summary, fixed limits, "0.1", mean_share_of_violations_passed], as: percent 1}
-  fixedAccusedFifty: {from: [E03_defects, summary, fixed limits, "0.5", worst_false_alarm], as: percent 1, in: [readme, rule]}
+  fixedAccusedFifty: {from: [E03_defects, summary, fixed limits, "0.5", worst_false_alarm], as: percent 1, in: [rule]}
   fixedPassedFifty: {from: [E03_defects, summary, fixed limits, "0.5", mean_share_of_violations_passed], as: percent 1}
   sigmaAccusedTwo: {from: [E03_defects, summary, two sigma, "0.02", worst_false_alarm], as: percent 1}
   sigmaPassedTwo: {from: [E03_defects, summary, two sigma, "0.02", mean_share_of_violations_passed], as: percent 1}
@@ -115,12 +114,12 @@ results:
   understatedTwice: {from: [E04_provable, error_understated_by_factor, "2", false_alarms_at_the_limit], as: percent 1, in: [rule, limits]}
 
   # E5, floors in New York
-  floorTrain: {from: [E05_floors, buildings, train], as: count, in: [models]}
-  floorCalibration: {from: [E05_floors, buildings, calibration], as: count, in: [models]}
-  floorTest: {from: [E05_floors, buildings, test], as: count, in: [readme, models, floors]}
+  floorTrain: {from: [E05_floors, buildings, train], as: count}
+  floorCalibration: {from: [E05_floors, buildings, calibration], as: count}
+  floorTest: {from: [E05_floors, buildings, test], as: count, in: [floors]}
   floorAll: {from: [E05_floors, buildings, all], as: count, in: [data]}
   floorLowShare: {from: [E05_floors, buildings, at_most_3_floors], as: percent 0, in: [data]}
-  floorHolds: {from: [E05_floors, results, all, range_holds_truth], as: percent 1, in: [readme, models, floors]}
+  floorHolds: {from: [E05_floors, results, all, range_holds_truth], as: percent 1, in: [floors]}
   floorByThree: {from: [E05_floors, results, all, exact, "height / 3 m"], as: percent 1, in: [floors]}
   floorByTypical: {from: [E05_floors, results, all, exact, "height / 3.86 m"], as: percent 1}
   floorBest: {from: [E05_floors, results, all, exact, "M4, most likely count"], as: percent 1}
@@ -130,29 +129,29 @@ results:
   floorMidRight: {from: [E05_floors, results, 6 to 10 floors, right_when_answering], as: percent 1, in: [floors]}
 
   # E6, floors in India
-  indiaBuildings: {from: [E06_india, buildings, plausible], as: count, in: [readme]}
-  indiaHolds: {from: [E06_india, results, New York as it is, range_holds_truth], as: percent 1, in: [readme, models, floors, limits]}
+  indiaBuildings: {from: [E06_india, buildings, plausible], as: count}
+  indiaHolds: {from: [E06_india, results, New York as it is, range_holds_truth], as: percent 1, in: [floors, limits]}
   indiaRight: {from: [E06_india, results, New York as it is, right_when_answering], as: percent 1}
   indiaLocalHolds: {from: [E06_india, results, adapted with 50 local buildings, range_holds_truth], as: percent 1}
   indiaLocalAnswers: {from: [E06_india, results, adapted with 50 local buildings, answers], as: percent 1}
 
   # E7, rooms to flats
-  flatsTest: {from: [E07_units, flats], as: count, in: [readme, models, flats]}
-  storeysTest: {from: [E07_units, storeys], as: count, in: [models, data]}
-  sitesTest: {from: [E07_units, sites], as: count, in: [models]}
+  flatsTest: {from: [E07_units, flats], as: count, in: [flats]}
+  storeysTest: {from: [E07_units, storeys], as: count, in: [data]}
+  sitesTest: {from: [E07_units, sites], as: count}
   storeysAll: {from: [E07_units, all_data, storeys], as: count, in: [data]}
   flatsAll: {from: [E07_units, all_data, flats], as: count, in: [data]}
   storeysTwins: {from: [E07_units, test_storeys_seen_before], as: count, in: [data]}
   storeysOdd: {from: [E07_units, all_data, storeys_left_out, a room is not a simple polygon], as: count, in: [data]}
   storeysEmpty: {from: [E07_units, all_data, storeys_left_out, no flats on this storey], as: count, in: [data]}
-  storeysTrain: {from: [models/units/network_training.json, storeys, train], as: count, in: [models, flats]}
+  storeysTrain: {from: [models/units/network_training.json, storeys, train], as: count, in: [flats]}
   networkSize: {from: [models/units/network_training.json, parameters], as: count}
   wallInside: {from: [E07_units, wall_thickness_m, inside a flat], as: cm, in: [flats]}
   wallBetween: {from: [E07_units, wall_thickness_m, between flats], as: cm, in: [flats]}
-  flatsBoth: {from: [E07_units, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [readme, models, flats, decisions, plan]}
-  flatsLabels: {from: [E07_units, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
-  flatsDoors: {from: [E07_units, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
-  flatsShapes: {from: [E07_units, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models, flats]}
+  flatsBoth: {from: [E07_units, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [flats, decisions, plan]}
+  flatsLabels: {from: [E07_units, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1}
+  flatsDoors: {from: [E07_units, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1}
+  flatsShapes: {from: [E07_units, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [flats]}
   networkBoth: {from: [E07_units, results, labels and doors, network + optimiser, flats_recovered], as: percent 1}
   networkLabels: {from: [E07_units, results, labels only, network + optimiser, flats_recovered], as: percent 1}
   networkDoors: {from: [E07_units, results, doors only, network + optimiser, flats_recovered], as: percent 1}
@@ -165,14 +164,14 @@ results:
   oldLabels: {from: [E07_units, results, labels only, H3 before this work, flats_recovered], as: percent 1}
   oldDoors: {from: [E07_units, results, doors only, H3 before this work, flats_recovered], as: percent 1}
   oldShapes: {from: [E07_units, results, shapes only, H3 before this work, flats_recovered], as: percent 1}
-  simpleBoth: {from: [E07_units, results, labels and doors, doors and openings, flats_recovered], as: percent 1, in: [readme, flats, decisions, plan]}
+  simpleBoth: {from: [E07_units, results, labels and doors, doors and openings, flats_recovered], as: percent 1, in: [flats, decisions, plan]}
   simpleLabels: {from: [E07_units, results, labels only, thin walls and doors, flats_recovered], as: percent 1}
   simpleDoors: {from: [E07_units, results, doors only, doors and openings, flats_recovered], as: percent 1}
   simpleShapes: {from: [E07_units, results, shapes only, thin walls and doors, flats_recovered], as: percent 1, in: [flats]}
   gainLeast: {from: [E07_units, differences, shapes only, "3", gain], as: points 1, in: [flats]}
   gainMost: {from: [E07_units, differences, doors only, "3", gain], as: points 1, in: [flats]}
-  drawnStoreys: {from: [E07_units, invented_storeys, storeys], as: count, in: [flats, models]}
-  drawnFlats: {from: [E07_units, invented_storeys, flats], as: count, in: [flats, models]}
+  drawnStoreys: {from: [E07_units, invented_storeys, storeys], as: count, in: [flats]}
+  drawnFlats: {from: [E07_units, invented_storeys, flats], as: count, in: [flats]}
   drawnBoth: {from: [E07_units, invented_storeys, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1}
   drawnLabels: {from: [E07_units, invented_storeys, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1}
   drawnDoors: {from: [E07_units, invented_storeys, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1}
@@ -207,16 +206,16 @@ results:
   drawnPlainShapes: {from: [E07_units, invented_storeys, results, shapes only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   repM: {from: [E07_repeat, trainings, M3], as: count}
   repPlain: {from: [E07_repeat, trainings, "network, Swiss plans only + optimiser"], as: count}
-  repMHomeBothLow: {from: [E07_repeat, results, M3, real homes, labels and doors, lowest], as: points 1, in: [readme, flats, models]}
-  repMHomeBothHigh: {from: [E07_repeat, results, M3, real homes, labels and doors, highest], as: points 1, in: [readme, flats, models]}
+  repMHomeBothLow: {from: [E07_repeat, results, M3, real homes, labels and doors, lowest], as: points 1, in: [flats]}
+  repMHomeBothHigh: {from: [E07_repeat, results, M3, real homes, labels and doors, highest], as: points 1, in: [flats]}
   repMHomeLabelsLow: {from: [E07_repeat, results, M3, real homes, labels only, lowest], as: points 1}
   repMHomeLabelsHigh: {from: [E07_repeat, results, M3, real homes, labels only, highest], as: points 1}
   repMHomeDoorsLow: {from: [E07_repeat, results, M3, real homes, doors only, lowest], as: points 1}
   repMHomeDoorsHigh: {from: [E07_repeat, results, M3, real homes, doors only, highest], as: points 1}
   repMHomeShapesLow: {from: [E07_repeat, results, M3, real homes, shapes only, lowest], as: points 1}
   repMHomeShapesHigh: {from: [E07_repeat, results, M3, real homes, shapes only, highest], as: points 1}
-  repMDrawnBothLow: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, lowest], as: points 1, in: [flats, models, limits]}
-  repMDrawnBothHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, highest], as: points 1, in: [flats, models, limits]}
+  repMDrawnBothLow: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, lowest], as: points 1, in: [flats, limits]}
+  repMDrawnBothHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, highest], as: points 1, in: [flats, limits]}
   repMDrawnLabelsLow: {from: [E07_repeat, results, M3, invented tower storeys, labels only, lowest], as: points 1}
   repMDrawnLabelsHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels only, highest], as: points 1}
   repMDrawnDoorsLow: {from: [E07_repeat, results, M3, invented tower storeys, doors only, lowest], as: points 1}
@@ -245,8 +244,8 @@ results:
   squares: {from: [E08_buildings, squares], as: count, in: [buildings, limits]}
   blocks: {from: [E08_buildings, blocks], as: count}
   iouHeights: {from: [E08_buildings, results, heights only, iou], as: number 3, in: [buildings, plan]}
-  iouSmall: {from: [E08_buildings, results, flair-tiny + heights, iou], as: number 3, in: [buildings, models, plan]}
-  iouLarge: {from: [E08_buildings, results, flair-large + heights, iou], as: number 3, in: [models]}
+  iouSmall: {from: [E08_buildings, results, flair-tiny + heights, iou], as: number 3, in: [buildings, plan]}
+  iouLarge: {from: [E08_buildings, results, flair-large + heights, iou], as: number 3}
   largeGain: {from: [E08_buildings, large_minus_small, iou], as: points 1, in: [buildings, modes]}
   largeGainLow: {from: [E08_buildings, large_minus_small, ci95, 0], as: points 1, in: [buildings, modes]}
   largeGainHigh: {from: [E08_buildings, large_minus_small, ci95, 1], as: points 1, in: [buildings, modes]}
@@ -276,7 +275,7 @@ constants:
     "95%": certainty for PASS and FAIL, coverage promised by M4, confidence level of the intervals
     "5%": false alarms allowed per kind of check
   limits:
-    "15%": how far two sources may differ and still agree (tests/integration/test_real_footprints.py)
+    "15%": how far two sources may differ and still agree (backend/tests/integration/test_real_footprints.py)
   slides:
     "3.0": version of Swiss Dwellings
     "2.70": axis of the example
@@ -294,16 +293,6 @@ constants:
     "76%": entrance doors listed more than once in Swiss Dwellings (research/notes/10_rooms_to_flats.md)
   demo:
     "3.30": height typed in the demo
-  readme:
-    "2.90": measured distance in the example
-    "3.00": required distance in the example
-  models:
-    "82.4%": building overlap of the small photo model, published by IGN
-    "84.0%": the same for the large model
-    "2.4": size of the network in MB
-    "1.8": size of the boosted trees in MB
-    "1.4": size of the floor model in MB
-    "0.001": largest difference that the conversion accepts (compute/fetch.py)
   rule:
     "2.90": example
     "3.00": example
@@ -315,7 +304,7 @@ constants:
     "100%": shares have to sum to this
   flats:
     "50%": below this the site calls a proposed flat probably wrong (FlatFinder.jsx)
-    "76%": entrance doors listed more than once in Swiss Dwellings (counted once; research branch, notes/10_rooms_to_flats.md)
+    "76%": entrance doors listed more than once in Swiss Dwellings (counted once; research/notes/10_rooms_to_flats.md)
   buildings:
     "2.5": lowest building in metres (building_extraction.py)
   ids:
@@ -330,8 +319,8 @@ constants:
   plan:
     "3%": carpet area, model sale agreement of Maharashtra
   decisions:
-    "1.2": true overlap in m³ in the test of A22 (tests/regression)
-    "5.6": what the old code reported for it (research branch, research/audit, A22)
+    "1.2": true overlap in m³ in the test of A22 (backend/tests/regression)
+    "5.6": what the old code reported for it (research/audit, A22)
     "5.2": what the old code reported for flats that only touch (the same)
 
 # Versions and licences, no measurements

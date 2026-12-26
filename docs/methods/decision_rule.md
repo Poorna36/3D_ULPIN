@@ -1,6 +1,6 @@
 # M1: a decision rule that knows its limits
 
-Code: `src/ulpin3d/validation/decision.py`. Measured in E3 and E4.
+Code: `backend/ulpin3d/validation/decision.py`. Measured in E3 and E4.
 
 ## Problem
 

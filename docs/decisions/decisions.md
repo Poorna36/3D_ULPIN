@@ -24,4 +24,5 @@ What was decided, why, and what would make us change our mind. Older decisions a
 | 15 | The ranking of findings starts to learn after 200 decisions | With 50 it was worse than sorting by severity (E9) | Real decisions exist |
 | 16 | Old measurements were withdrawn | No script produced them | – |
 | 17 | `backend/api/main.py` stays as a small forwarding file | The hosted server starts from that path | The start command there is changed |
+| 17b | The main branch holds only code, data and models, in `backend/`, `frontend/` and `ml/`. Papers and documents have this branch of their own | Asked for by the team: the main branch is easier to read, and a download no longer needs 46 MB of papers | Documents and code drift apart although CI compares them |
 | 18 | Tunnels, elevated corridors and airspace are "assumed" | We found no law that lets them be registered on their own | A lawyer or a new Act says otherwise |

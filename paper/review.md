@@ -20,7 +20,7 @@ Done on 26 December 2026, before anyone outside the team has seen the paper. A r
 |---|---|---|
 | **Nothing is measured on an Indian building** | True. It is the largest gap, and the paper says so in the abstract | One building with an approved plan, a survey and a measured drawing |
 | Surveys are simulated with normal errors and always find the same corners | True. The survival of the key is an upper bound | Two real surveys of the same flats |
-| The tests of the rule use four kinds of violation that we chose; the average over sizes from 5 cm to 2 m depends on that choice | True. The curves for each kind are in `results/E03_defects.json` | Violations from real cases |
+| The tests of the rule use four kinds of violation that we chose; the average over sizes from 5 cm to 2 m depends on that choice | True. The curves for each kind are in `ml/results/E03_defects.json` | Violations from real cases |
 | The invented storeys come from our own program, and a part of them helped to choose the share of the two models | True. Those in the test were drawn later, but by the same program. They show another style, not another country | Plans from other builders |
 | The simple rules are weak opponents for the flats | They are the best we could think of, tuned on validation homes. We found no published method to compare with | A second team, or a shared benchmark |
 | Five and three trainings are few, and each kind of plan has only one test set | True. The ranges are what we saw, not limits | More trainings; averaging several networks should also make the result steadier |

@@ -9,7 +9,7 @@ them. It does not decide who owns what, and its IDs are not official.
 2. **No number without an error.** A measurement whose error is unknown can never end in a pass.
 3. **Datum before geometry.** Heights are compared only when both sides say what they refer to, or when the difference cancels.
 4. **Models propose, rules decide, people sign.** No model output reaches a verdict or the registry on its own.
-5. **No claim without a result file.** `docs/claims.yaml` ties the numbers in the documents to `results/`; CI fails when they differ.
+5. **No claim without a result file.** `docs/claims.yaml` and `ml/claims.yaml` tie the numbers in the documents to `ml/results/`; CI fails when they differ.
 
 ## Workflow
 
@@ -46,8 +46,10 @@ The compute mode (Normal or High-end) can only influence stage 4.
 
 ## Code
 
+On the main branch, next to `frontend/` and `ml/`:
+
 ```
-src/ulpin3d/
+backend/ulpin3d/
   identity/        IDs, natural key, address, continuity, registry, checkpoints
   evidence/        readers, source labels, coordinate systems, measurement errors
   compute/         GPU modes, hardware detection, model loading

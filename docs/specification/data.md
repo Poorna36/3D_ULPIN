@@ -15,12 +15,12 @@
 
 | Folder | Content | Label |
 |---|---|---|
-| `data/reference/pilot_footprints_overture.geojson` | Outlines of the pilot buildings from Overture Maps, ODbL | REAL |
-| `data/reference/statutes.yaml` | Laws behind the object classes, with source, date and how far we read them | – |
-| `data/reference/policy.yaml` | Limits of the checks and their reasons | – |
-| `data/proxy/` | Pilot zones and metro lines, drawn by hand by the team | PROXY |
-| `data/synthetic/` | The two demonstration towers and placeholder outlines | SYNTHETIC |
-| `data/metadata/` | Notes about portals; no data | – |
+| `backend/data/reference/pilot_footprints_overture.geojson` | Outlines of the pilot buildings from Overture Maps, ODbL | REAL |
+| `backend/data/reference/statutes.yaml` | Laws behind the object classes, with source, date and how far we read them | – |
+| `backend/data/reference/policy.yaml` | Limits of the checks and their reasons | – |
+| `backend/data/proxy/` | Pilot zones and metro lines, drawn by hand by the team | PROXY |
+| `backend/data/synthetic/` | The two demonstration towers and placeholder outlines | SYNTHETIC |
+| `backend/data/metadata/` | Notes about portals; no data | – |
 
 The buildings on the site are demonstrations. Real names appear with real outlines, but they carry no rights, approvals or findings.
 
@@ -34,7 +34,7 @@ The buildings on the site are demonstrations. Real names appear with real outlin
 | [AHN](https://www.ahn.nl) heights and [BAG](https://www.pdok.nl) outlines, Netherlands | E8 | CC0 | 24 squares of 300 m |
 | Aerial photos, Beeldmateriaal Nederland, via PDOK | E8 | CC BY 4.0 | the same squares |
 
-Scripts fetch or read them from `data/external/`, which is never committed.
+Scripts fetch or read them from `ml/data/`, which is never committed.
 
 ## Datasheet of what we derived
 
