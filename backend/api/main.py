@@ -7,6 +7,6 @@ import pathlib
 import sys
 
 os.environ.setdefault("ULPIN_READ_ONLY", "1")
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from ulpin3d.api.main import app  # noqa: E402,F401

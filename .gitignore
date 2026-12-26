@@ -49,19 +49,16 @@ specialist_branch/
 .venv/
 .cache/
 .tmp/
-docs/perf-compare/
 
 # Photogrammetry job folders (photos, ODM products, results)
 runs/
 
-# Downloaded datasets and models: fetched by script, never committed
-data/external/
-
-# Files that LaTeX leaves behind, and the anonymous version, which has to be built fresh
-paper/*.blg
-paper/*.log
-paper/main.pdf
-paper/anonymous.pdf
+# Downloaded datasets: fetched by script, never committed
+ml/data/
 
 # Large models: fetched and converted by `ulpin3d-models`
-models/photo/
+ml/models/photo/
+
+# Downloads from before the folders were moved into backend/ and ml/
+/data/
+/models/
