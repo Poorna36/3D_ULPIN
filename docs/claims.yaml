@@ -207,8 +207,8 @@ results:
   drawnPlainShapes: {from: [E07_units, invented_storeys, results, shapes only, "network, Swiss plans only + optimiser", flats_recovered], as: percent 1}
   repM: {from: [E07_repeat, trainings, M3], as: count}
   repPlain: {from: [E07_repeat, trainings, "network, Swiss plans only + optimiser"], as: count}
-  repMHomeBothLow: {from: [E07_repeat, results, M3, real homes, labels and doors, lowest], as: points 1, in: [flats, models]}
-  repMHomeBothHigh: {from: [E07_repeat, results, M3, real homes, labels and doors, highest], as: points 1, in: [flats, models]}
+  repMHomeBothLow: {from: [E07_repeat, results, M3, real homes, labels and doors, lowest], as: points 1, in: [readme, flats, models]}
+  repMHomeBothHigh: {from: [E07_repeat, results, M3, real homes, labels and doors, highest], as: points 1, in: [readme, flats, models]}
   repMHomeLabelsLow: {from: [E07_repeat, results, M3, real homes, labels only, lowest], as: points 1}
   repMHomeLabelsHigh: {from: [E07_repeat, results, M3, real homes, labels only, highest], as: points 1}
   repMHomeDoorsLow: {from: [E07_repeat, results, M3, real homes, doors only, lowest], as: points 1}
@@ -294,7 +294,9 @@ constants:
     "76%": entrance doors listed more than once in Swiss Dwellings (research/notes/10_rooms_to_flats.md)
   demo:
     "3.30": height typed in the demo
-  readme: {}
+  readme:
+    "2.90": measured distance in the example
+    "3.00": required distance in the example
   models:
     "82.4%": building overlap of the small photo model, published by IGN
     "84.0%": the same for the large model

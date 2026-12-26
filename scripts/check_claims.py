@@ -54,9 +54,9 @@ def slides(path: Path) -> str:
 
 
 def prose(path: Path) -> str:
-    """The text of a document without code, link targets and comments."""
+    """The text of a document without code, link targets, comments and HTML tags."""
     text = slides(path) if path.suffix == ".pptx" else path.read_text(encoding="utf-8")
-    for pattern, new in (("−", "-"), (r"```.*?```", " "), (r"<!--.*?-->", " "), (r"`[^`\n]*`", " "), (r"\]\([^)]*\)", "]"), (r"https?://\S+", " ")):
+    for pattern, new in (("−", "-"), (r"```.*?```", " "), (r"<!--.*?-->", " "), (r"</?[a-z][^<>]*>", " "), (r"`[^`\n]*`", " "), (r"\]\([^)]*\)", "]"), (r"https?://\S+", " ")):
         text = re.sub(pattern, new, text, flags=re.S)
     return text
 
