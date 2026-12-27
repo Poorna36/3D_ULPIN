@@ -5,8 +5,8 @@
 # - A building needs an outline of its own in OpenStreetMap, and a floor count in OpenStreetMap or Wikipedia. Otherwise it is not shown.
 # - Heights, in this order:
 #   1. stated: [metres, who, link], or a height in OpenStreetMap or Wikipedia. OpenStreetMap comes first.
-#   2. what Google estimated from satellite pictures of June 2023 (<city>_heights.json), if that is clear and below 85 m. Compared with 43
-#      buildings of 15 to 60 m, it was typically 4 to 7 m off (experiment E12).
+#   2. what Google estimated from satellite pictures of June 2023 (<city>_heights.json), if that is clear and below 85 m. Compared with 48
+#      buildings of 15 to 85 m, it was typically 4 to 11 m off, more so for tall ones (experiment E12).
 #   3. floors times storey_height_m, but not less than the satellite saw. The record says "assumed".
 # - `take: [floors, height]` says where Wikipedia is used instead of OpenStreetMap, `take: [also]` where the floors come from the third source, and
 #   `take: [satellite]` where the satellite is used instead of a stated height. `satellite: middle` takes the median instead of the upper value. `why` gives the reason, and also explains why a stated height stays although the satellite saw something else.

@@ -94,7 +94,7 @@ Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>
 | Does the key of a flat survive a new survey with 5 cm error? | 86.5%. Rounded coordinates: 0.04% | 2,700 real flat outlines, simulated surveys (E2) |
 | Can flats be found from the rooms of a plan? | 93.0% exactly right; trained again, 91.5 to 93.3 percent. Best simple rule: 54.3% | 10,066 real Swiss flats (E7) |
 | Can floors be counted from outside? | New York: the range holds the truth in 95.8% of cases. **India: only 84.2%** | 117,143 and 374 buildings (E5, E6) |
-| What is a height estimated from space worth in India? | Typically 3.7 m off at 15 to 30 m and 6.8 m at 30 to 60 m. Towers above 85 m come out far too low | 83 buildings with a height in OpenStreetMap (E12) |
+| What is a height estimated from space worth in India? | Typically 3.7 m off at 15 to 30 m, 6.8 m at 30 to 60 m and 11.3 m at 60 to 85 m, mostly too low. Above that it is only a lower limit | 83 buildings with a height in OpenStreetMap (E12) |
 
 > [!WARNING]
 > **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md) before you rely on any of this.

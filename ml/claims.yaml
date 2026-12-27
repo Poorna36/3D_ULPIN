@@ -35,6 +35,7 @@ results:
   # E12, heights from space
   spaceLow: {from: [E12_measured_heights, heights, 15 to 30 m, high, typical_error], as: number 1, in: [readme]}
   spaceHigh: {from: [E12_measured_heights, heights, 30 to 60 m, high, typical_error], as: number 1, in: [readme]}
+  spaceTall: {from: [E12_measured_heights, heights, 60 to 85 m, high, typical_error], as: number 1, in: [readme]}
   spaceFloorsLow: {from: [E12_measured_heights, floors, "bengaluru, as it is", range_holds_truth], as: percent 1, in: [models]}
   spaceFloorsHigh: {from: [E12_measured_heights, floors, "hyderabad, as it is", range_holds_truth], as: percent 1, in: [models]}
 

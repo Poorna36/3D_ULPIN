@@ -83,14 +83,14 @@ def survey(page, first):
 
     in_window(page, "Add a survey")
     window.locator("input[type=number]").nth(2).fill("3.30")
-    window.locator("select").select_option("phone")
+    window.locator("select").first.select_option("phone")
     in_window(page, "Compare what the survey saw with the registered shape")
     top = window.locator("details > div", has_text="T3_TOP_HEIGHT")
     expect(top).to_contain_text("UNVERIFIABLE")
     top.scroll_into_view_if_needed()
     yield f"{first + 1} Phone: cannot tell", expect(top).to_contain_text("Smallest violation it could prove: 41 cm"), 6
 
-    window.locator("select").select_option("scan")
+    window.locator("select").first.select_option("scan")
     in_window(page, "Compare what the survey saw with the registered shape")
     top.scroll_into_view_if_needed()
     yield f"{first + 2} Laser scan: proven", expect(top).to_contain_text("FAIL"), 6
