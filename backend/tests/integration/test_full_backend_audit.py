@@ -92,9 +92,9 @@ class TestLegacyBuildings:
 # =============================================================================
 class TestBuildingById:
     def test_get_known_bengaluru_building(self):
-        r = client.get("/api/buildings/BLR-BLD-00001")
+        r = client.get("/api/buildings/BLR-BLD-00002")
         assert r.status_code == 200
-        assert r.json()["building_id"] == "BLR-BLD-00001"
+        assert r.json()["building_id"] == "BLR-BLD-00002"
 
     def test_get_known_mumbai_building(self):
         r = client.get("/api/buildings/MUM-BLD-00001")
@@ -155,7 +155,7 @@ class TestParcels:
 # =============================================================================
 class TestLegacyValidation:
     def test_validation_for_known_building(self):
-        r = client.get("/api/validation/BLR-BLD-00001")
+        r = client.get("/api/validation/BLR-BLD-00002")
         assert r.status_code == 200
         data = r.json()
         assert isinstance(data, list)

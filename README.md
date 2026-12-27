@@ -55,7 +55,8 @@ The building did not change. The evidence did.
 - **A key computed from the shape** that recognises the same flat in a new, slightly different survey.
 - **Checks with three answers**, PASS, FAIL or UNVERIFIABLE, for data, geometry, overlaps, plan against survey, and rights.
 - **Flats from floor plans.** Two small models propose which rooms belong together. A person has to approve by name.
-- **Drone photos to 3D buildings** with OpenDroneMap, and floor levels from point clouds.
+- **Drone photos to 3D buildings** with OpenDroneMap, and storeys from a laser scan of the inside, compared with the plan.
+- **An order for the examiner.** The findings that matter most come first. After 200 decisions the order is learned from them.
 - **A registry that shows tampering**, with versions, a hash-chained log and signed checkpoints, and export to CityJSON, IFC and LADM classes.
 
 The website, called Tesseract, puts all of this on a 3D globe:
@@ -79,6 +80,9 @@ The website, called Tesseract, puts all of this on a 3D globe:
   </tr>
 </table>
 
+Also on the globe: Rotterdam, Bengaluru, Mumbai, Hyderabad and a college campus in Bengaluru (DSCE). In India every outline, floor count and height names its open source,
+and no floor count is guessed.
+
 <sub>City picture: Google, Airbus, Data SIO, NOAA, U.S. Navy, NGA, GEBCO, IBCAO, Landsat / Copernicus; © Microsoft, Maxar, CNES, Mapbox, Earthstar Geographics, USGS, CGIAR-CSI; shown with Cesium ion.
 Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>
 
@@ -90,11 +94,12 @@ Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>
 | Does the key of a flat survive a new survey with 5 cm error? | 86.5%. Rounded coordinates: 0.04% | 2,700 real flat outlines, simulated surveys (E2) |
 | Can flats be found from the rooms of a plan? | 93.0% exactly right; trained again, 91.5 to 93.3 percent. Best simple rule: 54.3% | 10,066 real Swiss flats (E7) |
 | Can floors be counted from outside? | New York: the range holds the truth in 95.8% of cases. **India: only 84.2%** | 117,143 and 374 buildings (E5, E6) |
+| What is a height estimated from space worth in India? | Typically 3.7 m off at 15 to 30 m, 6.8 m at 30 to 60 m and 11.3 m at 60 to 85 m, mostly too low. Above that it is only a lower limit | 83 buildings with a height in OpenStreetMap (E12) |
 
 > [!WARNING]
 > **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md) before you rely on any of this.
 
-All eleven experiments are in [results.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number on this page with the result files.
+All twelve experiments are in [results.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number on this page with the result files.
 
 ## Quick start
 
@@ -193,9 +198,9 @@ All eleven stages, with the module behind each: [architecture.md](https://github
 backend/    ulpin3d/       Python package: identity, evidence, reconstruction, delineation, validation, rights, simulation, server
             data/          Reference data with source, licence and label
             tests/         Unit, integration, conformance and regression tests
-            scripts/       Tools: check the live demo, fetch building outlines
+            scripts/       Tools: check the live demo, fetch outlines and heights of buildings
 frontend/                  Website: React, CesiumJS, Three.js
-ml/         experiments/   One script for each question, E1 to E11
+ml/         experiments/   One script for each question, E1 to E12
             models/        Small trained models with their cards
             results/       One result file for each experiment
 ```

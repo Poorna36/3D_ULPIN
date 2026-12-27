@@ -74,10 +74,20 @@ const CITY_INFO = {
     desc: 'Indian validation — vertical density & complex parcel relationships',
     color: '#e5e5e5',
   },
+  hyderabad: {
+    label: 'Hyderabad', country: 'India',
+    desc: 'Financial District — outlines and floors from OpenStreetMap',
+    color: '#d4d4d4',
+  },
   netherlands: {
     label: 'Rotterdam', country: 'Netherlands',
     desc: 'Geospatial benchmark — BAG/AHN4 LiDAR, mixed-use cityscape',
     color: '#d4d4d4',
+  },
+  dsce: {
+    label: 'DSCE campus', country: 'Bengaluru, India',
+    desc: 'Dayananda Sagar College of Engineering — real outlines, invented rooms',
+    color: '#ffffff',
   },
   singapore: {
     label: 'Singapore', country: 'Singapore',

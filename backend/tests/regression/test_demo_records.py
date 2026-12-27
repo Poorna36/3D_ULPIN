@@ -35,7 +35,7 @@ def test_every_record_is_labelled_unverified_and_not_assessed():
     assert {p["data_provenance"] for ps in PARCELS_DB.values() for p in ps} == {"PROXY"}
 
 
-@pytest.mark.parametrize("city", BUILDINGS_DB)
+@pytest.mark.parametrize("city", ["netherlands", "singapore"])     # the others: tests/integration/test_campus.py and test_india_cities.py
 def test_site_and_server_hold_the_same_records(city):
     text = (SITE / "mock" / f"{city}_buildings.js").read_text(encoding="utf-8")
     site = json.loads(re.search(r"= (\[.*\]);\n\nexport default", text, re.S).group(1))
@@ -94,4 +94,4 @@ def test_exports_hold_real_geometry_or_are_refused():
         assert mesh.is_watertight and mesh.is_winding_consistent, b["name"]
         assert mesh.volume == pytest.approx(summary["volume_m3"], rel=0.01), b["name"]
         exported += 1
-    assert (exported, refused) == (68, 25)
+    assert (exported - len(BUILDINGS_DB["dsce"]), refused) == (109, 20)

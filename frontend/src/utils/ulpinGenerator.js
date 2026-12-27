@@ -16,9 +16,25 @@ import {
 export const CITY_PREFIXES = {
   bengaluru:   { code: 'IN-KA-BLR', name: 'Bengaluru',   state: 'KA', country: 'IN' },
   mumbai:      { code: 'IN-MH-MUM', name: 'Mumbai',      state: 'MH', country: 'IN' },
+  hyderabad:   { code: 'IN-TS-HYD', name: 'Hyderabad',   state: 'TS', country: 'IN' },
   netherlands: { code: 'NL-ZH-RTD', name: 'Rotterdam',   state: 'ZH', country: 'NL' },
   singapore:   { code: 'SG-SG-SIN', name: 'Singapore',   state: 'SG', country: 'SG' },
+  dsce:        { code: 'IN-KA-DSC', name: 'DSCE campus', state: 'KA', country: 'IN' },
 };
+
+/**
+ * The building's own five characters, the same in the ID of the building and of all its floors. Records without an ID take the number of
+ * their record; underground structures are counted separately there, so they get a 9 in front.
+ */
+function buildingSequence(building, fallbackIndex = 1) {
+  const fromId = building.bld_seq || building.canonical_rid?.split('-').at(-3);
+  if (fromId) return fromId;
+  const digits = String(building.building_id?.match(/\d+/)?.[0] || fallbackIndex).slice(-4);
+  return /-INF-/.test(building.building_id) ? `B9${digits.slice(-3).padStart(3, '0')}` : `B${digits.padStart(4, '0')}`;
+}
+
+/** Ground floor 00001, first floor 00002; first basement 0B001. Every storey of a building needs another number. */
+const floorSequence = (level) => (level < 0 ? `0B${String(-level).padStart(3, '0')}` : String(level + 1).padStart(5, '0'));
 
 /**
  * Ensures any building object has a complete, valid 3D ULPIN identity.
@@ -44,11 +60,7 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
   parentUlpin = parentUlpin.padEnd(14, '0').slice(0, 14).toUpperCase();
 
   // 2. Building sequence (5 chars: B0001, B0002...)
-  let bldSeq = building.bld_seq;
-  if (!bldSeq) {
-    const rawNum = building.building_id?.match(/\d+/)?.[0] || String(fallbackIndex);
-    bldSeq = `B${String(rawNum).slice(-4).padStart(4, '0')}`;
-  }
+  const bldSeq = buildingSequence(building, fallbackIndex);
 
   // 3. Object Class
   const isUnderground = Boolean(building.is_underground);
@@ -75,8 +87,7 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
 
   // 9. Floor Strata ULPINs
   const floors = (building.floors || []).map((f, fi) => {
-    const floorSeq = String(fi + 1).padStart(5, '0');
-    const floorUlpin = f.canonical_rid || f.ulpin || formatRID(parentUlpin, bldSeq, 'L', floorSeq);
+    const floorUlpin = f.canonical_rid || f.ulpin || formatRID(parentUlpin, bldSeq, 'L', floorSequence(f.level_index ?? fi));
     return {
       ...f,
       canonical_rid: floorUlpin,
@@ -108,9 +119,9 @@ export function ensureBuildingULPIN(building, fallbackIndex = 1) {
 }
 
 /**
- * Prototype ID, with check character, for one floor (class L)
+ * Prototype ID, with check character, for one floor (class L). `level` is 0 for the ground floor and negative below it.
  */
-export function getFloorULPIN(building, floorIndex = 0) {
+export function getFloorULPIN(building, level = 0) {
   if (!building) return 'IN-KA-BLR-0000-B0001-L00001-K';
   const cityKey = (building.city || 'bengaluru').toLowerCase();
   const cityInfo = CITY_PREFIXES[cityKey] || CITY_PREFIXES.bengaluru;
@@ -123,14 +134,7 @@ export function getFloorULPIN(building, floorIndex = 0) {
   }
   parentUlpin = parentUlpin.padEnd(14, '0').slice(0, 14).toUpperCase();
 
-  let bldSeq = building.bld_seq;
-  if (!bldSeq) {
-    const rawNum = building.building_id?.match(/\d+/)?.[0] || '1';
-    bldSeq = `B${String(rawNum).slice(-4).padStart(4, '0')}`;
-  }
-
-  const floorSeq = String(Math.max(0, floorIndex) + 1).padStart(5, '0');
-  return formatRID(parentUlpin, bldSeq, 'L', floorSeq);
+  return formatRID(parentUlpin, buildingSequence(building), 'L', floorSequence(level));
 }
 
 /**
@@ -165,7 +169,9 @@ export function searchBuildingsQuery(buildings = [], query = '', options = {}) {
         const name = (b.name || '').toLowerCase();
         if (category === 'supertall' && !(b.height >= 100 || b.floor_count >= 30)) return false;
         if (category === 'underground' && !b.is_underground) return false;
-        if (category === 'commercial' && !/commercial|office|tower|center|centre|trade/.test(name)) return false;
+        if ((category === 'homes' || category === 'hotel') && b.use !== category) return false;
+        if (category === 'government' && !/government|municipal|authority|court|ministry|post office|public utility|library/.test(name)) return false;
+        if (category === 'commercial' && !(b.use ? b.use === 'office' : /commercial|office|tower|center|centre|trade/.test(name))) return false;
         if (category === 'tech' && !/tech|infosys|wipro|tcs|campus|park|ecospace|it/.test(name)) return false;
         if (category === 'financial' && !/bank|financial|capital|exchange|bkc|rbi|nse/.test(name)) return false;
       }

@@ -6,11 +6,13 @@
     python backend/scripts/demo_check.py --offline            the same with the internet cut off
     python backend/scripts/demo_check.py --record FOLDER      the same, saved as a video without the loading pauses, and one picture per step
     python backend/scripts/demo_check.py --pictures .github/images   the same, and takes the pictures of the README again
+    python backend/scripts/demo_check.py --route campus           the short route through a college campus instead
 
 Needs `pip install playwright` and `playwright install chromium`.
 """
 import argparse
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -25,6 +27,10 @@ from playwright.sync_api import expect, sync_playwright
 SLOW = 8.0  # seconds after which an audience gets restless
 LOCAL = ("127.0.0.1", "localhost", None)
 SIZE = {"width": 1440, "height": 810}
+CAMPUS_BLOCK = "DSC-BLD-00026"
+GOOGLE_ABOVE_TERRAIN = """([lon, lat]) => { const s = window.__CESIUM_VIEWER__.scene, c = { longitude: lon * Math.PI / 180, latitude: lat * Math.PI / 180, height: 0 };
+  for (let i = 0; i < s.primitives.length; i++) { const p = s.primitives.get(i); const h = p.show && String(p.resource?.url || '').includes('googleapis') ? p.getHeight(c, s) : undefined;
+    if (h !== undefined) return h - s.globe.getHeight(c); } return null; }"""
 # The pictures of the README. A map picture has to show the credits of the map, so "city" is never cropped.
 PICTURES = {"1": "city.jpg", "3": "building.png", "4": "walk.png", "5": "flats.png", "10": "survey.png"}
 LOADED = """() => { const s = window.__CESIUM_VIEWER__.scene, t = [...Array(s.primitives.length).keys()].map(i => s.primitives.get(i));
@@ -64,7 +70,86 @@ def picture(page, step, folder):
     page.set_viewport_size(SIZE)
 
 
-def route(page, online):
+def in_window(page, name):
+    page.locator(".modal-container").get_by_role("button", name=name, exact=True).click()
+
+
+def survey(page, first):
+    """A flat 3 m high is measured 30 cm too high: a phone scan cannot tell, a laser scan proves it."""
+    window = page.locator(".modal-container")
+    in_window(page, "Register")
+    in_window(page, "Allocate an ID")
+    yield f"{first} A flat 3.00 m high", expect(window.get_by_text("201 CREATED")).to_be_visible(), 3
+
+    in_window(page, "Add a survey")
+    window.locator("input[type=number]").nth(2).fill("3.30")
+    window.locator("select").first.select_option("phone")
+    in_window(page, "Compare what the survey saw with the registered shape")
+    top = window.locator("details > div", has_text="T3_TOP_HEIGHT")
+    expect(top).to_contain_text("UNVERIFIABLE")
+    top.scroll_into_view_if_needed()
+    yield f"{first + 1} Phone: cannot tell", expect(top).to_contain_text("Smallest violation it could prove: 41 cm"), 6
+
+    window.locator("select").first.select_option("scan")
+    in_window(page, "Compare what the survey saw with the registered shape")
+    top.scroll_into_view_if_needed()
+    yield f"{first + 2} Laser scan: proven", expect(top).to_contain_text("FAIL"), 6
+
+
+def turn(page, degrees):
+    """Look to the right by dragging with the mouse, as in FirstPersonWalk.jsx: 0.0022 radians for each pixel."""
+    pixels = math.radians(degrees) / 0.0022
+    page.mouse.move(720 - pixels / 2, 420)
+    page.mouse.down()
+    page.mouse.move(720 + pixels / 2, 420, steps=25)
+    page.mouse.up()
+    page.wait_for_timeout(500)
+
+
+def walk(page, seconds):
+    page.keyboard.down("w")
+    page.wait_for_timeout(1000 * seconds)
+    page.keyboard.up("w")
+
+
+def campus(page, online, server):
+    """From space to a classroom of a college whose outlines are real and whose rooms are invented."""
+    yield "0 Start page", expect(page.locator("#landing-launch-btn")).to_be_visible()
+
+    page.locator("#landing-launch-btn").click()
+    page.get_by_role("tab", name="DSCE").first.click()
+    yield "1 Campus", expect(page.get_by_text("Back to Earth Orbit")).to_be_visible(), 11
+    if online:
+        expect(page.locator("#map-credits")).to_contain_text("OpenStreetMap")
+        above = page.evaluate(GOOGLE_ABOVE_TERRAIN, [77.56733, 12.90828])
+        if above is not None and not -1 < above < 3:
+            sys.exit(f"Google's ground lies {above:.1f} m above the terrain, so the blocks sink or float. Change GOOGLE_GROUND in CesiumViewer.jsx.")
+
+    block = page.request.get(f"{server}/api/buildings/{CAMPUS_BLOCK}").json()
+    page.get_by_text(block["name"], exact=True).first.click()
+    yield "2 Block", expect(page.get_by_text("Not checked yet").first).to_be_visible(), 6
+
+    page.get_by_role("button", name="Walk Inside").first.click()
+    yield "3 Both floors", expect(page.get_by_text("INVENTED ROOMS, NOT A SURVEY").first).to_be_visible(), 5
+
+    page.get_by_role("button", name="First Person").first.click()
+    yield "4 Corridor", expect(page.get_by_text("Stairs · walk up, or")).to_be_visible(), 3
+
+    walk(page, 1.28)
+    turn(page, -90)
+    walk(page, 1.2)
+    turn(page, 100)
+    yield "5 Classroom", expect(page.get_by_text("Classroom A").first).to_be_visible(), 4
+
+    page.keyboard.press("PageUp")
+    yield "6 One floor up", expect(page.get_by_text("First Floor").first).to_be_visible(), 4
+
+    page.get_by_role("button", name="Back to City Map").first.click()
+    page.get_by_role("button", name="OpenAPI").first.click()
+    yield from survey(page, 7)
+
+
+def route(page, online, server):
     """The steps of talk/demo.md. Each yields its name once the page shows what the text promises, and how long to look at it."""
     window = page.locator(".modal-container")
 
@@ -114,23 +199,7 @@ def route(page, online):
     window.get_by_role("button", name="Approve and register").first.click()
     yield "7 Registered with a name", expect(window.get_by_text("public ID")).to_be_visible(), 3
 
-    tab("Register")
-    tab("Allocate an ID")
-    yield "8 A flat 3.00 m high", expect(window.get_by_text("201 CREATED")).to_be_visible(), 3
-
-    tab("Add a survey")
-    window.locator("input[type=number]").nth(2).fill("3.30")
-    window.locator("select").select_option("phone")
-    tab("Compare what the survey saw with the registered shape")
-    top = window.locator("details > div", has_text="T3_TOP_HEIGHT")
-    expect(top).to_contain_text("UNVERIFIABLE")
-    top.scroll_into_view_if_needed()
-    yield "9 Phone: cannot tell", expect(top).to_contain_text("Smallest violation it could prove: 41 cm"), 6
-
-    window.locator("select").select_option("scan")
-    tab("Compare what the survey saw with the registered shape")
-    top.scroll_into_view_if_needed()
-    yield "10 Laser scan: proven", expect(top).to_contain_text("FAIL"), 6
+    yield from survey(page, 8)
 
 
 def main():
@@ -138,6 +207,7 @@ def main():
     ap.add_argument("--site", default="http://127.0.0.1:5181")
     ap.add_argument("--server", default="http://127.0.0.1:8031")
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--route", choices=("talk", "campus"), default="talk")
     ap.add_argument("--record", type=pathlib.Path)
     ap.add_argument("--pictures", type=pathlib.Path)
     ap.add_argument("--wait", type=int, default=100, help="seconds on the start page, where the cities load in advance")
@@ -173,14 +243,14 @@ def main():
         page.set_default_timeout(90000)      # slow is reported, only wrong is an error
         expect.set_options(timeout=90000)
         start = time.time()
-        for name, _, *hold in route(page, not args.offline):
+        for name, _, *hold in (campus if args.route == "campus" else route)(page, not args.offline, args.server):
             shown = time.time()
             took = shown - start
             print(f"{took:5.1f} s  {'SLOW' if took > SLOW else 'ok  '}  {name}", flush=True)
             page.wait_for_timeout(1000 * (hold[0] if hold else 3))
             if args.record:
                 page.screenshot(path=args.record / f"{name.split()[0].zfill(2)}.png")
-            if args.pictures and name.split()[0] in PICTURES:
+            if args.pictures and args.route == "talk" and name.split()[0] in PICTURES:
                 args.pictures.mkdir(parents=True, exist_ok=True)
                 picture(page, name.split()[0], args.pictures)
             scenes.append((start - filming, shown - filming, time.time() - filming))

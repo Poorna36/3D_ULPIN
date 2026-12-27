@@ -13,6 +13,13 @@ These files are in the repository but keep the terms of their owners, or are not
 
   backend/data/reference/pilot_footprints_overture.geojson
                                       Overture Maps Foundation, (c) OpenStreetMap contributors and others, ODbL 1.0.
+  backend/data/reference/{bengaluru,mumbai,hyderabad}_osm.geojson, frontend/src/mock/{bengaluru,mumbai,hyderabad}_buildings.js,
+  frontend/src/mock/india_sites.js    Outlines, floors and heights, (c) OpenStreetMap contributors, ODbL 1.0.
+  backend/data/reference/{bengaluru,mumbai,hyderabad,dsce}_heights.json, and the heights called "satellite" in the files above and below
+                                      Google Open Buildings 2.5D Temporal, CC BY 4.0,
+                                      https://sites.research.google/gr/open-buildings/temporal/
+  backend/data/reference/dsce_campus_osm.geojson, frontend/src/mock/dsce_buildings.js
+                                      Outlines of a college campus, (c) OpenStreetMap contributors, ODbL 1.0.
   frontend/src/data/exampleStoreys.js The storey named REAL is from Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0,
                                       https://doi.org/10.5281/zenodo.7788422
   frontend/public/earth-blue-marble.jpg

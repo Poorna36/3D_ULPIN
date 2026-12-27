@@ -1,5 +1,6 @@
 """
-Attach real building outlines from Overture Maps to the pilot buildings.
+Attach real building outlines from Overture Maps to the pilot buildings of Rotterdam and Singapore.
+The Indian cities have outlines of their own, see fetch_city.py and fetch_campus.py.
 
     pip install overturemaps            # data-prep only, not an API dependency
     python backend/scripts/fetch_pilot_footprints.py [--workers 6]
@@ -28,10 +29,10 @@ from pathlib import Path
 from shapely.geometry import Point, mapping, shape
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "backend"))
 from ulpin3d.api.demo.store import BUILDINGS_DB  # noqa: E402
 
-OUT = REPO / "data" / "reference" / "pilot_footprints_overture.geojson"
+OUT = REPO / "backend" / "data" / "reference" / "pilot_footprints_overture.geojson"
 HALF_BOX_DEG = 0.0006          # ~65 m each way
 MAX_DISTANCE_M = 15.0
 
@@ -107,7 +108,7 @@ def main() -> int:
         raise SystemExit("overturemaps CLI not found: pip install overturemaps")
     previous = json.loads(OUT.read_text())["features"] if OUT.exists() else []
     done = {f["properties"]["building_id"] for f in previous}
-    buildings = [b for bs in BUILDINGS_DB.values() for b in bs
+    buildings = [b for city in ("netherlands", "singapore") for b in BUILDINGS_DB[city]
                  if "lat" in b and "lon" in b and b["building_id"] not in done]
     with tempfile.TemporaryDirectory() as tmpdir, ThreadPoolExecutor(args.workers) as pool:
         results = list(pool.map(lambda b: fetch(cli, b, Path(tmpdir)), buildings))

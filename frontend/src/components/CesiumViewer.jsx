@@ -1,17 +1,20 @@
 import { ACTIVE_QUALITY, applyQualityToViewer, setActiveQuality } from '../utils/graphicsQuality.js';
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
+import { heightText } from '../utils/heightText.js';
+import { OSM_WAYS, OUTLINES } from '../mock/dsce_buildings.js';
+import { DRAWN_WAYS, SITES } from '../mock/india_sites.js';
 import { ensureBuildingULPIN, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import {
   Viewer, Ion, Credit, ArcGisMapServerImageryProvider, Cartesian3, Cartographic, Color, HeightReference,
   VerticalOrigin, HorizontalOrigin, LabelStyle, Cartesian2,
   ScreenSpaceEventHandler, ScreenSpaceEventType,
   createOsmBuildingsAsync, createGooglePhotorealistic3DTileset,
-  Cesium3DTileset,
+  Cesium3DTileset, Cesium3DTileStyle,
   ClassificationType,
   Math as CesiumMath, NearFarScalar,
   PolygonHierarchy, ConstantProperty, ColorMaterialProperty,
-  ShadowMode, EasingFunction, ImageryLayer,
+  ShadowMode, EasingFunction, JulianDate, ImageryLayer,
   Terrain, IonWorldImageryStyle,
   BoundingSphere, HeadingPitchRange,
   sampleTerrainMostDetailed, RequestScheduler,
@@ -66,38 +69,74 @@ const MB = 1024 * 1024;
 
 // ── Cinematic city viewpoints ────────────────────────────────────────────────
 // Low-altitude street & mid-tower perspective (380-480m) giving majestic architectural scale
+// The start page loads them in advance in this order, the places of the two demo routes first.
 const CITY_POSITIONS = {
-  bengaluru: {
-    // Oblique architectural viewpoint over CBD / UB City & MG Road (Ground elevation is 920m AMSL)
-    lon: 77.5946, lat: 12.9716, height: 1370,
-    pitchDeg: -24, headingDeg: 22,
-  },
-  mumbai: {
-    // Oblique architectural viewpoint over Worli / Lower Parel supertall cluster & Arabian Sea
-    lon: 72.8270, lat: 18.9990, height: 490,
-    pitchDeg: -22, headingDeg: 28,
-  },
-  netherlands: {
-    // Oblique architectural viewpoint on Kop van Zuid across Erasmusbrug & Nieuwe Maas
-    lon: 4.4871, lat: 51.9038, height: 440,
-    pitchDeg: -22, headingDeg: 14,
+  dsce: {
+    // The whole campus from the south, over the sports ground
+    lon: 77.5678, lat: 12.9037, height: 1130,
+    pitchDeg: -34, headingDeg: 0,
   },
   singapore: {
     // Oblique architectural viewpoint across Marina Bay waterfront towards MBFC & Raffles Place
     lon: 103.8560, lat: 1.2810, height: 460,
     pitchDeg: -22, headingDeg: -32,
   },
+  bengaluru: {
+    // UB City and the towers around Cubbon Park, from the south
+    lon: 77.5935, lat: 12.9640, height: 1290,
+    pitchDeg: -22, headingDeg: 22,
+  },
+  mumbai: {
+    // Lower Parel from the south: World Towers, Lodha Park behind them, Worli and the sea on the left
+    lon: 72.8262, lat: 18.9925, height: 640,
+    pitchDeg: -22, headingDeg: 11,
+  },
+  hyderabad: {
+    // Financial District from the south, over Prestige High Fields
+    lon: 78.3405, lat: 17.4030, height: 1230,
+    pitchDeg: -22, headingDeg: 8,
+  },
+  netherlands: {
+    // Oblique architectural viewpoint on Kop van Zuid across Erasmusbrug & Nieuwe Maas
+    lon: 4.4871, lat: 51.9038, height: 440,
+    pitchDeg: -22, headingDeg: 14,
+  },
 };
+
+// Google has no 3D buildings in India, only the sharpest photo: that of Cesium ends at about 30 cm per pixel. So we draw our own
+// buildings there, and the neighbourhood comes from OpenStreetMap without them.
+// Google's ground lies above Cesium's terrain (`lower`, in metres, the least at any of our buildings). Everything of ours stands on the
+// terrain, so Google's tiles are lowered while the place is shown. backend/scripts/demo_check.py --route campus checks it at the campus.
+const GOOGLE_GROUND = {
+  dsce:      { lon: 77.5667, lat: 12.9080, lower: 19 },
+  hyderabad: { lon: 78.3430, lat: 17.4180, lower: 17 },
+  bengaluru: { lon: 77.5960, lat: 12.9720, lower: 19 },
+  mumbai:    { lon: 72.8280, lat: 19.0010, lower: 14 },
+};
+// On a campus the buildings nobody told us the floors of are shown too, as grey bodies or outlines.
+const CAMPUSES = new Set(['dsce']);
+// Whether Google's tiles may be loaded in advance is not settled, so newer places do without them on the start page.
+const NOT_IN_ADVANCE = new Set(['dsce', 'hyderabad']);
+const DRAWN = `^(${[...OSM_WAYS, ...Object.values(DRAWN_WAYS).flat()].join('|')})$`;
+function placeGoogle(tileset, city) {
+  const shift = GOOGLE_GROUND[city];
+  const up = shift && Cartesian3.normalize(Cartesian3.fromDegrees(shift.lon, shift.lat), new Cartesian3());
+  tileset.modelMatrix = shift ? Matrix4.fromTranslation(Cartesian3.multiplyByScalar(up, -shift.lower, new Cartesian3())) : Matrix4.clone(Matrix4.IDENTITY);
+  tileset.enableCollision = !shift;      // Cesium would put our things on the ground as it was before it was lowered
+}
+const citySse = (city) => (CAMPUSES.has(city) ? Q.globeSseCity / 2 : Q.globeSseCity);   // where Google is off, load the photo at its full detail
+const showsOsm = (wanted, city, googleOk) => city in GOOGLE_GROUND || (wanted ?? Q.osmDefault) || googleOk === false;
 
 // ── Interactive Pilot City Pins on Earth Space Orbit View ────────────────────
 const PILOT_PINS = [
   { id: 'bengaluru',   name: 'Bengaluru',      country: 'India',       code: 'BLR', lon: 77.5946,  lat: 12.9716, color: '#ffffff' },
   { id: 'mumbai',      name: 'Mumbai',         country: 'India',       code: 'BOM', lon: 72.8270,  lat: 18.9990, color: '#e5e5e5' },
+  { id: 'hyderabad',   name: 'Hyderabad',      country: 'India',       code: 'HYD', lon: 78.3430,  lat: 17.4180, color: '#d4d4d4' },
   { id: 'netherlands', name: 'Rotterdam (NL)', country: 'Netherlands', code: 'RTM', lon: 4.4871,   lat: 51.9038, color: '#d4d4d4' },
   { id: 'singapore',   name: 'Singapore',      country: 'Singapore',   code: 'SIN', lon: 103.8540, lat: 1.2800,  color: '#c2c2c2' },
 ];
 
-// ── Preemptive Preloader: Pilot Cities (Bengaluru, Mumbai, Rotterdam, Singapore) ──
+// ── Preemptive Preloader: Pilot Cities ──
 // Without internet Cesium draws no globe at all: it waits for terrain and imagery. After a failure, or when nothing has
 // come for a while, the ground becomes smooth and shows the small world map that CesiumJS brings along. Both give way
 // if the real ones still arrive.
@@ -124,7 +163,7 @@ function preloadPilotCities(viewer, baseLayer) {
 
   const pilotPositions = PILOT_PINS.map(p => Cartographic.fromDegrees(p.lon, p.lat));
 
-  // 1. Preemptively fetch terrain elevation LODs for the 4 cities
+  // 1. Preemptively fetch terrain elevation LODs for the cities
   try {
     const tp = viewer.terrainProvider;
     if (tp && typeof sampleTerrainMostDetailed === 'function') {
@@ -504,7 +543,7 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
           });
         } else if (isSelected) {
           // Surface ULPIN building: When SELECTED, expand into interactive multi-storey architectural form showing individual floors!
-          const floorCount = Math.min(Math.max(b.floor_count || Math.round(absH / 3.6), 2), 40);
+          const floorCount = Math.min(Math.max(b.floor_count || Math.round(absH / 3.6), 2), 100);
           const floorH = absH / floorCount;
 
           for (let fi = 0; fi < floorCount; fi++) {
@@ -558,7 +597,8 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
               extrudedHeight:          absH,
               heightReference:         HeightReference.RELATIVE_TO_GROUND,
               extrudedHeightReference: HeightReference.RELATIVE_TO_GROUND,
-              material:                new ColorMaterialProperty(architecturalColor),
+              // See-through: not finished yet
+              material:                new ColorMaterialProperty(b.unfinished ? architecturalColor.withAlpha(0.35) : architecturalColor),
               outline:                 true,
               outlineColor:            outlineColor,
               outlineWidth:            2.0,
@@ -607,9 +647,11 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
         // ── Cadastral Identifier Label: Name + 3D ULPIN / RID ──────────
         if (layers.buildings) {
           const ulpinCode = b.canonical_rid || b.ulpin || b.prototype_3d_id || 'ULPIN-CADASTRE';
+          // From afar the IDs of towers that stand close together would hide the towers. The list beside the map has them all.
+          const site = (SITES[b.city] || []).find(s => b.name.startsWith(`${s.name}, `));
           const labelText = isSelected
-            ? `${b.name}\n${ulpinCode}\n${isUnderground ? `Subsurface · -${absH.toFixed(0)}m` : `${absH.toFixed(0)} m · ${b.floor_count} floors · ${b.validation_status}`}`
-            : `${b.name}\n${ulpinCode}`;
+            ? `${b.name}\n${ulpinCode}\n${isUnderground ? `Subsurface · -${absH.toFixed(0)}m` : `${heightText(b)} · ${b.floor_count} floors · ${b.unfinished ? 'not finished' : b.validation_status}`}`
+            : b.city in SITES ? b.name.slice(site ? site.name.length + 2 : 0) + (b.unfinished ? ' (not finished)' : '') : `${b.name}\n${ulpinCode}`;
 
           const labelHeight = isUnderground ? 6 : absH + 8;
           add({
@@ -774,7 +816,7 @@ export default function CesiumViewer({
 
     // Moderate globe LOD (SSE 2.0 is Cesium's default and loads ~4x more tiles
     // than SSE 4; it was being forced on permanently after the first flight).
-    const globeSSE = targetCity ? Q.globeSseCity : Q.globeSseOrbit;
+    const globeSSE = targetCity ? citySse(targetCity) : Q.globeSseOrbit;
     if (viewer.scene?.globe) {
       viewer.scene.globe.maximumScreenSpaceError = globeSSE;
     }
@@ -808,6 +850,11 @@ export default function CesiumViewer({
 
     const pos = CITY_POSITIONS[targetCity];
     if (!pos) { onFlightEnd(); return; }
+
+    // 3D buildings are lit by the sun of the clock and would be black in the evening. Always show ten in the morning.
+    const now = new Date();
+    viewer.clock.shouldAnimate = false;
+    viewer.clock.currentTime = JulianDate.fromDate(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 10) - (pos.lon / 15) * 3600e3));
 
     const curAlt = viewer.camera.positionCartographic?.height ?? 12500000;
     const isFromOrbit = curAlt > 2000000; // Orbit view is > 2,000 km (typically 12,500 km)
@@ -1067,6 +1114,7 @@ export default function CesiumViewer({
     });
 
     viewerRef.current = viewer;
+    viewer.creditDisplay.addStaticCredit(new Credit('Some building heights: <a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noreferrer">Google Open Buildings 2.5D Temporal</a>, CC BY 4.0', false));
     window.__CESIUM_VIEWER__ = viewer;
 
     // Preemptively pre-warm elevation and satellite tiles for Bengaluru, Mumbai, Rotterdam, Singapore
@@ -1332,6 +1380,7 @@ export default function CesiumViewer({
         googleTilesetRef.current = googleTileset;
         // Hyperrealistic Google 3D Tiles visible GLOBALLY across all views!
         googleTileset.show = layers.google3d ?? true;
+        placeGoogle(googleTileset, cityRef.current);
         googleOkRef.current = true;
         tileReadyRef.current = true;
 
@@ -1377,7 +1426,11 @@ export default function CesiumViewer({
       if (!ION_ENABLED) return;        // OSM Buildings are an ion asset
       try {
         const osmTileset = await createOsmBuildingsAsync({
-          defaultColor: Color.fromCssColorString('#ded8c4'),
+          style: new Cesium3DTileStyle({
+            color: "color('#c4c1b6')",        // one quiet colour, so that our own buildings stand out
+            // A piece of a building has its own number in `part#elementId`, and that of the building in `elementId`.
+            show: ['${elementId}', "${feature['part#elementId']}"].map(id => `!regExp('${DRAWN}').test(String(${id}))`).join(' && '),
+          }),
           showCreditsOnScreen: true,
         });
         if (isCancelled || viewer.isDestroyed() || !osmTileset) return;
@@ -1393,7 +1446,7 @@ export default function CesiumViewer({
         // top doubles the geometry. In `high`, OSM is shown by default (original
         // behaviour). In `balanced`, it is hidden unless the user turns it on,
         // or Google tiles failed to load.
-        osmTileset.show = (layers.tileset3d ?? Q.osmDefault) || googleOkRef.current === false;
+        osmTileset.show = showsOsm(layers?.tileset3d, cityRef.current, googleOkRef.current);
       } catch (err) {
         console.warn('OSM Buildings init:', err?.message);
       }
@@ -1606,7 +1659,12 @@ export default function CesiumViewer({
             roll: 0,
           },
         });
-        viewer.scene.globe.maximumScreenSpaceError = Q.globeSseCity;
+        viewer.scene.globe.maximumScreenSpaceError = citySse(id);
+        const layersOf = (where) => {
+          if (googleTilesetRef.current) googleTilesetRef.current.show = (layersRef.current?.google3d ?? true) && !NOT_IN_ADVANCE.has(where);
+          if (tilesetRef.current) tilesetRef.current.show = showsOsm(layersRef.current?.tileset3d, where, googleOkRef.current);
+        };
+        layersOf(id);
         const t0 = performance.now();
         // Loaded = terrain and every visible tileset idle, after they have
         // started loading for this view (right after the jump they can still
@@ -1630,6 +1688,7 @@ export default function CesiumViewer({
           const held = performance.now() - idleSince;
           if ((started && held > 600) || held > 4000) break;
         }
+        layersOf(cityRef.current);
         report.cities.push({ id, ms: Math.round(performance.now() - t0), altitude: Math.round(viewer.camera.positionCartographic.height) });
       }
       if (!stop) { report.status = 'done'; orbit(viewer); }
@@ -1649,10 +1708,10 @@ export default function CesiumViewer({
   // ── Reactive toggle for 3D tileset layers ──────────────────────────────────
   useEffect(() => {
     if (tilesetRef.current) {
-      tilesetRef.current.show = (layers.tileset3d ?? Q.osmDefault) || googleOkRef.current === false;
+      tilesetRef.current.show = showsOsm(layers?.tileset3d, city, googleOkRef.current);
       viewerRef.current?.scene?.requestRender();
     }
-  }, [layers.tileset3d]);
+  }, [layers?.tileset3d, city]);
 
   useEffect(() => {
     if (googleTilesetRef.current) {
@@ -1663,12 +1722,16 @@ export default function CesiumViewer({
     }
   }, [layers?.google3d]);
 
+  useEffect(() => {
+    if (googleTilesetRef.current) placeGoogle(googleTilesetRef.current, city);
+  }, [city]);
+
   // ── Graphics quality: apply a new preset without recreating the viewer ──────
   useEffect(() => {
     if (!quality) return;
     setActiveQuality(quality);
     applyQualityToViewer(viewerRef.current, Q, { googleTileset: googleTilesetRef.current, city });
-    if (tilesetRef.current && layers.tileset3d === undefined) tilesetRef.current.show = Q.osmDefault;
+    if (tilesetRef.current && layers.tileset3d === undefined) tilesetRef.current.show = showsOsm(layers?.tileset3d, city, googleOkRef.current);
   }, [quality]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Drone surveys: add new ones, drop removed ones, follow the layer toggle ──
@@ -1721,11 +1784,11 @@ export default function CesiumViewer({
       if (tilesetRef.current) tilesetRef.current.show = false;
       if (googleTilesetRef.current) googleTilesetRef.current.show = false;
     } else {
-      if (tilesetRef.current) tilesetRef.current.show = layers.tileset3d ?? Q.osmDefault;
-      if (googleTilesetRef.current) googleTilesetRef.current.show = layers.google3d ?? true;
+      if (tilesetRef.current) tilesetRef.current.show = showsOsm(layers?.tileset3d, city, googleOkRef.current);
+      if (googleTilesetRef.current) googleTilesetRef.current.show = layers?.google3d ?? true;
     }
     viewerRef.current?.scene?.requestRender();
-  }, [interiorMode, layers.tileset3d, layers.google3d]);
+  }, [interiorMode, layers?.tileset3d, layers?.google3d, city]);
 
   // Re-collect the city entity list after any entity change and request a frame
   const refreshCityEntities = useCallback((viewer) => {
@@ -1798,11 +1861,11 @@ export default function CesiumViewer({
 
           // Semi-transparent cadastral parcel polygon on ground
           viewer.entities.add({
-            name: `Cadastral Parcel: ${p.parcel_id}`,
+            name: p.name || `Cadastral Parcel: ${p.parcel_id}`,
             polygon: {
               hierarchy: new ConstantProperty(new PolygonHierarchy(coords)),
               classificationType: ClassificationType.BOTH,
-              material: new ColorMaterialProperty(Color.fromCssColorString('#ffffff').withAlpha(0.12)),
+              material: new ColorMaterialProperty(Color.fromCssColorString('#ffffff').withAlpha(CAMPUSES.has(city) ? 0.01 : 0.12)),
               heightReference: HeightReference.CLAMP_TO_GROUND,
               shadows: ShadowMode.DISABLED,
             },
@@ -1820,13 +1883,15 @@ export default function CesiumViewer({
             properties: { parcel_id: p.parcel_id, is_parcel: true }
           });
 
+          if (CAMPUSES.has(city)) return;        // the label would cover the blocks, and the banner names the campus
+
           // Floating parcel datum label
           const centerLon = p.coordinates.reduce((sum, c) => sum + c[0], 0) / p.coordinates.length;
           const centerLat = p.coordinates.reduce((sum, c) => sum + c[1], 0) / p.coordinates.length;
           viewer.entities.add({
             position: Cartesian3.fromDegrees(centerLon, centerLat, 3),
             label: {
-              text: `${p.parcel_id}\n[${p.source_parcel_id || 'source not recorded'}]`,
+              text: p.name || `${p.parcel_id}\n[${p.source_parcel_id || 'source not recorded'}]`,
               font: '700 9.5px Inter, monospace',
               fillColor: Color.fromCssColorString('#ebebeb'),
               outlineColor: Color.fromCssColorString('#0a0a0a'),
@@ -1846,6 +1911,33 @@ export default function CesiumViewer({
             properties: { parcel_id: p.parcel_id, is_parcel: true }
           });
         });
+    }
+
+    // Buildings of a campus whose floors nobody told us: a grey body as high as the satellite saw it, or only the outline on the ground.
+    if (CAMPUSES.has(city) && layers.buildings) {
+      OUTLINES.forEach(o => {
+        const ring = o.footprint.map(([lon, lat]) => Cartesian3.fromDegrees(lon, lat));
+        const name = /^Block/.test(o.name) ? `${o.number}` : o.name;
+        const known = o.height > 0;
+        viewer.entities.add({
+          name: known ? `${o.name}: about ${o.height.toFixed(0)} m, estimated from space in 2023, floors not known` : `${o.name}: height unknown`,
+          position: Cartesian3.fromDegrees(o.lon, o.lat, known ? o.height + 4 : 0),
+          polygon: known ? {
+            hierarchy: new PolygonHierarchy(ring), height: 0, extrudedHeight: o.height,
+            heightReference: HeightReference.RELATIVE_TO_GROUND, extrudedHeightReference: HeightReference.RELATIVE_TO_GROUND,
+            material: Color.fromCssColorString('#c4c4c4'), outline: true, outlineColor: Color.fromCssColorString('#f5f5f5'),
+            shadows: ShadowMode.DISABLED,
+          } : { hierarchy: new PolygonHierarchy(ring), material: Color.fromCssColorString('#d4d4d4').withAlpha(0.28), classificationType: ClassificationType.BOTH },
+          ...(known ? {} : { polyline: { positions: [...ring, ring[0]], clampToGround: true, width: 2, material: Color.fromCssColorString('#f5f5f5').withAlpha(0.9), classificationType: ClassificationType.BOTH } }),
+          label: {
+            text: known ? `${name} · ~${o.height.toFixed(0)} m` : name,
+            font: '600 11px Inter, sans-serif', fillColor: Color.WHITE,
+            showBackground: true, backgroundColor: Color.fromCssColorString('#0a0a0a').withAlpha(0.75), backgroundPadding: new Cartesian2(5, 3),
+            heightReference: known ? HeightReference.RELATIVE_TO_GROUND : HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            distanceDisplayCondition: new DistanceDisplayCondition(0, 1500),
+          },
+        });
+      });
     }
 
     // 3. Buildings: one tracked entity group per building, so a selection or
@@ -1960,9 +2052,11 @@ export default function CesiumViewer({
     const sphereRadius = Math.max(absH * 0.65, 50);
     const sphere = new BoundingSphere(center, sphereRadius);
 
-    // Far enough back to show the whole height, and steep enough to look over the neighbours in a dense city.
+    // Far enough back to show the whole height and width, and steep enough to look over the neighbours in a dense city.
     const rangeMultiplier = b.is_underground ? 1.2 : 2.3;
-    const range = Math.max(absH * rangeMultiplier, 180);
+    const kx = 111320 * Math.cos(CesiumMath.toRadians(b.lat));
+    const halfWidth = Math.max(0, ...(b.footprint || []).map(([lon, lat]) => Math.hypot((lon - b.lon) * kx, (lat - b.lat) * 110574)));
+    const range = Math.max(absH * rangeMultiplier, halfWidth * 4, 180);
     const offset = new HeadingPitchRange(
       CesiumMath.toRadians(32),   // heading: camera is SSW of building, looking NNE
       CesiumMath.toRadians(-42),

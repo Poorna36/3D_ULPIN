@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { allocateULPIN, verifyCandidateGeometry, getLineage, validateObject, addSurvey } from '../mock/api.js';
+import { allocateULPIN, verifyCandidateGeometry, getLineage, validateObject, addSurvey, findLevels } from '../mock/api.js';
 import { OBJECT_CLASSES } from '../utils/grammar.js';
 import { boxSolid } from '../utils/geometry.js';
 import { failureName } from '../utils/registryClient.js';
 import { READ_ONLY_NOTE, useReadOnly } from '../utils/useReadOnly.js';
 import { FlatFinder } from './FlatFinder.jsx';
-import { SurveyForm, Tier } from './SurveyCheck.jsx';
+import { ScanForm, SurveyForm, Tier } from './SurveyCheck.jsx';
 
 const label = { fontSize: '11px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' };
 const input = { width: '100%', fontSize: '12px', padding: '6px 10px' };
@@ -76,6 +76,7 @@ export default function OpenAPISandboxModal({ onClose }) {
   const lineage = useRequest(getLineage);
   const checks = useRequest(validateObject);
   const survey = useRequest(addSurvey);
+  const scan = useRequest(findLevels);
   const allocated = allocate.data?.rid;
   const target = rid || allocated || '';
 
@@ -212,6 +213,8 @@ export default function OpenAPISandboxModal({ onClose }) {
               <SurveyForm rid={target} onSubmit={survey.run} loading={survey.loading} box={box} onBox={setBox} BoxFields={BoxFields} />
               <Failure error={survey.error} />
               {survey.data && <Tier tier={survey.data.tier_result} open />}
+              <ScanForm onSubmit={scan.run} loading={scan.loading} answer={scan.data} disabled={readOnly} />
+              <Failure error={scan.error} />
             </>
           )}
 

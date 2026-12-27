@@ -1,9 +1,11 @@
 // CitySelector — multi-city tab switcher for real Earth pilots
 const EARTH_CITIES = [
   { id: 'bengaluru',   label: 'Bengaluru',      code: 'BLR', desc: 'Primary Indian Pilot — High-rise urban cadastre' },
-  { id: 'netherlands', label: 'Rotterdam (NL)', code: 'RTM', desc: 'European Geospatial Benchmark — BAG 3D & AHN4 LiDAR' },
   { id: 'mumbai',      label: 'Mumbai',         code: 'BOM', desc: 'Indian Validation City — Vertical density' },
+  { id: 'hyderabad',   label: 'Hyderabad',      code: 'HYD', desc: 'Financial District, outlines and floors from open data' },
+  { id: 'netherlands', label: 'Rotterdam',      code: 'RTM', desc: 'European Geospatial Benchmark — BAG 3D & AHN4 LiDAR' },
   { id: 'singapore',   label: 'Singapore',      code: 'SIN', desc: 'International Strata Benchmark' },
+  { id: 'dsce',        label: 'DSCE',           code: 'DSC', desc: 'College campus in Bengaluru, real outlines' },
 ];
 
 export default function CitySelector({ city, onChange }) {
@@ -93,6 +95,9 @@ export default function CitySelector({ city, onChange }) {
           background: rgba(255, 255, 255, 0.18);
           color: #ffffff;
         }
+        /* Six tabs and the buttons beside them need the room on a laptop or projector. */
+        @media (max-width: 1640px) { .city-code-tag { display: none; } .city-tab { padding: 5px 10px; } }
+        @media (max-width: 1400px) { .realm-tag { display: none; } }
         .city-active-dot {
           width: 5px; height: 5px; border-radius: 50%;
           background: #e5e5e5;

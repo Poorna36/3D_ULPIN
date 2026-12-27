@@ -39,7 +39,7 @@ export default function WorkbenchCockpit({
         background: 'rgba(0, 0, 0, 0.75)',
         backdropFilter: 'blur(16px)',
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        userSelect: 'none',
+        userSelect: 'none', whiteSpace: 'nowrap',
       }}>
         {/* Left: Brand + Pilot Selection Tabs */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>

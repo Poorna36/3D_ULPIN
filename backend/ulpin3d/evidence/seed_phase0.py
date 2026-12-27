@@ -420,8 +420,38 @@ index = [
         "datum": "WGS84",
         "license": "ODbL-1.0 (OSM-derived) / CDLA-Permissive-2.0 / per-feature sources",
         "url_or_ref": "Overture Maps Foundation, buildings theme (backend/scripts/fetch_pilot_footprints.py)",
-        "notes": "Real outlines matched to pilot buildings (point inside or within 15 m)"
-    }
+        "notes": "Real outlines matched to pilot buildings of Rotterdam and Singapore (point inside or within 15 m)"
+    },
+    {
+        "file_path": "backend/data/reference/dsce_campus_osm.geojson",
+        "source_id": "dsce_campus_osm",
+        "data_provenance": "REAL",
+        "crs": "EPSG:4326",
+        "datum": "WGS84",
+        "license": "ODbL-1.0",
+        "url_or_ref": "OpenStreetMap, read on 2026-12-26 (backend/scripts/fetch_campus.py)",
+        "notes": "Outlines of a college campus. Floor counts in dsce_blocks.yaml were told by a person and are unverified"
+    },
+    *({
+        "file_path": f"backend/data/reference/{city}_osm.geojson",
+        "source_id": f"{city}_osm",
+        "data_provenance": "REAL",
+        "crs": "EPSG:4326",
+        "datum": "WGS84",
+        "license": "ODbL-1.0",
+        "url_or_ref": f"OpenStreetMap, read on 2026-12-{26 if city == 'hyderabad' else 27} (backend/scripts/fetch_city.py)",
+        "notes": "Outlines of demonstration buildings and sites. Floors and heights were entered by volunteers and are unverified"
+    } for city in ("bengaluru", "mumbai", "hyderabad")),
+    *({
+        "file_path": f"backend/data/reference/{place}_heights.json",
+        "source_id": f"{place}_heights",
+        "data_provenance": "UNVERIFIED",
+        "crs": "EPSG:4326",
+        "datum": "height above the ground",
+        "license": "CC-BY-4.0",
+        "url_or_ref": "Google Open Buildings 2.5D Temporal, June 2023, read on 2026-12-27 (backend/scripts/fetch_heights.py)",
+        "notes": "Heights that a model estimated from satellite pictures. A second opinion, not a survey"
+    } for place in ("bengaluru", "mumbai", "hyderabad", "dsce"))
 ]
 
 with open("backend/data/PROVENANCE_INDEX.json", "w", encoding="utf-8") as f:

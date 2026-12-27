@@ -15,7 +15,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 def test_attached_footprints_are_valid_and_attributed():
     if not (DATA / "reference" / "pilot_footprints_overture.geojson").exists():
         pytest.skip("footprint file not generated")
-    attached = [b for bs in store.BUILDINGS_DB.values() for b in bs if b.get("footprint_source")]
+    attached = [b for city in ("netherlands", "singapore") for b in store.BUILDINGS_DB[city] if b.get("footprint_source")]
     assert len(attached) == store.FOOTPRINTS_ATTACHED > 0
     for b in attached:
         poly = Polygon(b["footprint"])

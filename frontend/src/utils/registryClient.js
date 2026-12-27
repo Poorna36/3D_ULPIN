@@ -21,18 +21,19 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 800) {
 }
 
 /**
- * Returns `call(path, body?)`: GET without a body, POST with one. Resolves with the server's answer,
+ * Returns `call(path, body?)`: GET without a body, POST with one (as JSON, or as it is when it is a form with a file). Resolves with the server's answer,
  * or throws a RegistryError. It never returns a substitute answer.
  */
 export function createRegistry(baseUrl, timeoutMs = 10000) {
   return async function call(path, body) {
     let res;
     try {
-      res = await fetchWithTimeout(`${baseUrl}${path}`, body === undefined ? {} : {
+      const form = typeof FormData !== 'undefined' && body instanceof FormData;
+      res = await fetchWithTimeout(`${baseUrl}${path}`, body === undefined ? {} : form ? { method: 'POST', body } : {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-      }, timeoutMs);
+      }, form ? Math.max(timeoutMs, 300000) : timeoutMs);
     } catch {
       throw new RegistryError('The registry server is not reachable, so nothing was computed.', 0);
     }

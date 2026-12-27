@@ -2,8 +2,10 @@
 3D ULPIN REST API Service
 The requests are described in docs/specification/api.md on the branch papers-and-docs.
 """
-import os
 import logging
+import math
+import os
+import re
 
 from shapely.geometry import Polygon
 
@@ -21,9 +23,10 @@ except ImportError:  # python-dotenv is in requirements.txt; tolerate its absenc
 import trimesh
 import numpy as np
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from typing import Optional, List, Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query, Path, status
+from fastapi import FastAPI, File, Form, HTTPException, Query, Path, UploadFile, status
 from fastapi.responses import RedirectResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -35,7 +38,8 @@ from ulpin3d.api.schemas import (
     VerifyRequest, VerifyResponse, ObserveRequest, ObserveResponse,
     LineageResponse, VersionRecord, LineageEdge,
     CoverResponse, CoverFeature, GeoJSON3DFeature, GeoJSON3DProperties,
-    ValidateResponse, TierResult, EvidenceSufficiency, GeometryModel
+    ValidateResponse, TierResult, EvidenceSufficiency, GeometryModel, FindingFacts, OrderRequest, OrderResponse,
+    LevelsResponse
 )
 from ulpin3d.compute.models import PHOTO_MODELS
 from ulpin3d.compute.modes import MODES, detect_hardware, resolve, why_not_high
@@ -47,6 +51,7 @@ from ulpin3d.identity.ict import ict_evaluate
 from ulpin3d.identity.allocator import AlreadyRegistered, ULPIN3DAllocator
 from ulpin3d.identity.natural_key import VERSION, compute_nk
 from ulpin3d.identity.placement import placed_mesh
+from ulpin3d.reconstruction.level_inferencer import find_storeys, read_heights
 from ulpin3d.rights.cityjson import export_record
 from ulpin3d.rights.export import CLASS_NAME, ExportBuilding, to_cityjson, to_ifc, to_ladm
 from ulpin3d.rights.rrr_model import RRRStore
@@ -55,6 +60,8 @@ from ulpin3d.solids import SolidError, to_solid
 from ulpin3d.validation.decision import overall
 from ulpin3d.validation.explain import ExplainObject
 from ulpin3d.validation.service import TIERS, ObjectChecker
+from ulpin3d.validation.t3_reconciliation import T3ReconciliationValidator
+from ulpin3d.validation.triage import FACTS, facts, from_facts, order
 
 
 from collections import OrderedDict
@@ -226,6 +233,7 @@ class ExaminerActionRequest(BaseModel):
     note: str = Field("", max_length=2000)
     finding_id: Optional[str] = Field(None, max_length=200)
     tier: Optional[str] = Field(None, max_length=8)
+    facts: Optional[FindingFacts] = Field(None, description="What was decided on. The server knows it already for a finding of /validate")
 
 
 @app.post("/api/examiner/actions", status_code=201, summary="Record an examiner decision on a finding")
@@ -234,15 +242,24 @@ def record_examiner_action(req: ExaminerActionRequest):
     if req.action == "OVERRIDE" and len(req.note.strip()) < 10:
         raise HTTPException(status_code=422, detail="A statutory override needs a justification of at least 10 characters")
     store = get_registry_store()
+    payload = {"note": req.note.strip(), "tier": req.tier}
+    own = _known_finding(req.finding_id) if req.finding_id else None
+    if own or req.facts:
+        payload["facts"] = own or req.facts.model_dump()
     this_hash = store.append_audit_log(
-        rid=req.building_id, action=f"EXAMINER_{req.action}", actor=req.examiner.strip(),
-        payload={"note": req.note.strip(), "tier": req.tier}, finding_id=req.finding_id)
+        rid=req.building_id, action=f"EXAMINER_{req.action}", actor=req.examiner.strip(), payload=payload, finding_id=req.finding_id)
     return store.list_audit_entries(req.building_id, "EXAMINER_", limit=1)[0] | {"this_hash": this_hash}
 
 
 @app.get("/api/examiner/actions", summary="Examiner decisions recorded for a building")
 def list_examiner_actions(building_id: str = Query(..., min_length=1, max_length=120)):
     return get_registry_store().list_audit_entries(building_id, "EXAMINER_")
+
+
+@app.post("/api/findings/order", response_model=OrderResponse, summary="Which finding should an examiner look at first?")
+def order_findings(req: OrderRequest):
+    """Sorted by severity, or by what examiners confirmed once there are enough decisions. Nothing is stored and no verdict changes."""
+    return order([from_facts(f.model_dump(), f.finding_id) for f in req.findings], get_registry_store().list_decisions())
 
 
 @app.get("/api/compute", summary="Normal or High-end mode: what this server has and what it would use")
@@ -280,7 +297,7 @@ def health_check():
 
 if HAS_LEGACY_STORE:
     @app.get("/api/buildings")
-    def get_buildings(city: str = Query("bengaluru", description="City code (bengaluru, mumbai, netherlands, singapore)")):
+    def get_buildings(city: str = Query("bengaluru", description="City code (bengaluru, mumbai, hyderabad, netherlands, singapore) or dsce, a college campus")):
         normalized_city = city.lower()
         return BUILDINGS_DB.get(normalized_city, [])
 
@@ -541,6 +558,14 @@ def get_explain_finding(finding_id: str = Path(..., description="Finding ID")):
     raise HTTPException(status_code=404, detail=f"Finding '{finding_id}' not found")
 
 
+def _known_finding(finding_id: str) -> Optional[dict]:
+    """The facts of a finding that this server made itself. They count more than what a client says."""
+    if finding_id in _FINDINGS_CACHE:
+        return facts(_FINDINGS_CACHE[finding_id])
+    entry = get_registry_store().get_audit_log_finding(finding_id)
+    return {k: entry["payload"].get(k) for k in FACTS} if entry and entry["payload"].get("predicate") else None
+
+
 def _tier_result(result: dict) -> TierResult:
     return TierResult(tier=result["tier"], status=result["status"], findings=[f.to_dict() for f in result["findings"]])
 
@@ -570,7 +595,8 @@ def validate_rid(
                 store.save_validation(rid, version, result["overall_status"], {t["tier"]: t["status"] for t in result["tier_results"]})
     return ValidateResponse(rid=rid, overall_status=result["overall_status"],
                             tier_results=[_tier_result(t) for t in result["tier_results"]],
-                            evidence_sufficiency=EvidenceSufficiency(**result["evidence_sufficiency"]))
+                            evidence_sufficiency=EvidenceSufficiency(**result["evidence_sufficiency"]),
+                            look_first=order(findings, store.list_decisions()))
 
 
 @app.post("/observe/{rid}", response_model=ObserveResponse, status_code=201, summary="Add survey evidence for an object")
@@ -589,6 +615,52 @@ def observe(req: ObserveRequest, rid: str = Path(..., description="The registere
     findings = ObjectChecker(store, get_rrr_store(), rid).t3(number)
     return ObserveResponse(observation_id=number, rid=rid, tier_result=_tier_result(
         {"tier": "T3", "status": overall(f.status for f in findings), "findings": findings}))
+
+
+MAX_SCAN_MB = int(os.environ.get("ULPIN_MAX_SCAN_MB", "200"))
+
+
+def _planned_heights(text: str) -> list[float]:
+    try:
+        heights = [float(v) for v in re.split(r"[\s;,]+", text.strip()) if v]
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Write the planned floor heights as numbers in metres, for example: 0, 3.0, 6.0")
+    if len(heights) > 200 or any(not math.isfinite(h) or b - h < 1.5 for h, b in zip(heights, heights[1:] + [math.inf])):
+        raise HTTPException(status_code=422, detail="Planned floor heights have to rise by at least 1.5 m from floor to floor, up to 200 floors")
+    return heights
+
+
+@app.post("/levels/find", response_model=LevelsResponse, summary="Storeys in a laser scan, and whether they are where the plan has them")
+def find_levels(
+    scan: UploadFile = File(..., description="LAS or LAZ file of the inside of one building, in metres"),
+    height_error_m: float = Form(..., gt=0, le=1, description="Standard error of a height within the scan"),
+    reference_error_m: Optional[float] = Form(None, ge=0, le=5, description="Standard error of the height reference, which moves all levels together"),
+    planned: str = Form("", max_length=4000, description="Planned floor heights in metres, for example: 0, 3.0, 6.0"),
+):
+    """Reads the scan, answers, and forgets it. A floor without an error is one where the scan could not separate the slab from the ceiling below."""
+    heights = _planned_heights(planned)
+    if (scan.size or 0) > MAX_SCAN_MB * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"The scan is larger than {MAX_SCAN_MB} MB. Thin it out first: 1 point per 5 cm is plenty")
+    try:
+        points = read_heights(scan.file)
+    except Exception:
+        raise HTTPException(status_code=422, detail="This is not a readable LAS or LAZ file")
+    found = find_storeys(points, height_error_m)
+    floors = found.floors
+    if found.reason:
+        return LevelsResponse(levels=[asdict(v) for v in found.levels], note=f"Cannot tell. {found.reason}")
+    tier = None
+    if heights:
+        base = floors[0].z - heights[0]                     # a scan rarely knows its height above sea level, so the lowest floors are put together
+        _, findings = T3ReconciliationValidator.match_levels(
+            [(f"L{k}", h) for k, h in enumerate(heights)], [v.z - base for v in floors], [v.sigma for v in floors], reference_error_m,
+            building_rid="SCAN", data_provenance="UNVERIFIED")
+        findings = [f for f in findings if f.predicate != "T3_BUILDING_OFFSET"]
+        tier = _tier_result({"tier": "T3", "status": overall(f.status for f in findings), "findings": findings})
+    note = f"{len(floors)} floors found." if len(floors) != 1 else "1 floor found."
+    if heights:
+        note += " The lowest floor of the scan was put on the lowest planned floor, so the height of the whole building was not checked."
+    return LevelsResponse(floors=len(floors), levels=[asdict(v) for v in found.levels], note=note, tier_result=tier)
 
 
 @app.get("/export/{ulpin14}/{building_seq}", summary="A registered building as CityJSON 2.0, IFC 4.3 or LADM classes")

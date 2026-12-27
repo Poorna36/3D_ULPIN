@@ -73,3 +73,30 @@ def indoor_scan(levels: Sequence[float], rng: np.random.Generator, points_per_le
     other = rng.uniform(min(levels), max(levels) + storey, int(clutter * len(floors)))
     z = np.concatenate([floors, other])
     return np.column_stack([rng.uniform(0, 20, len(z)), rng.uniform(0, 15, len(z)), z])
+
+
+def scan_of_storeys(floors: Sequence[float], rng: np.random.Generator, storey: float = 3.0, slab: float = 0.15, noise: float = 0.02,
+                    per_m2: float = 60.0, size: Tuple[float, float] = (20.0, 12.0), tables: float = 0.12, stairwell: float = 18.0) -> np.ndarray:
+    """Points of a scan of all storeys from inside: floor, ceiling, walls, tables 75 cm high on a share of the floor, and the walls of a
+    stairwell (`stairwell` metres around) that run through all storeys.
+
+    `slab` is everything the scanner cannot see between a ceiling and the next floor, so 1 m stands for a suspended ceiling.
+    """
+    w, d = size
+    parts = []
+    for k, z in enumerate(floors):
+        top = (floors[k + 1] if k + 1 < len(floors) else z + storey) - slab
+        n = int(w * d * per_m2)
+        flat = np.column_stack([rng.uniform(0, w, 2 * n), rng.uniform(0, d, 2 * n), np.repeat([z, top], n)])
+        m = int(2 * (w + d) * (top - z) * per_m2)
+        along = rng.uniform(0, 2 * (w + d), m)
+        x = np.select([along < w, along < w + d, along < 2 * w + d], [along, w, along - w - d], 0.0)
+        y = np.select([along < w, along < w + d, along < 2 * w + d], [0.0, along - w, d], along - 2 * w - d)
+        t = int(n * tables)
+        parts += [flat, np.column_stack([x, y, rng.uniform(z, top, m)]),
+                  np.column_stack([rng.uniform(1, 1 + 0.35 * w, t), rng.uniform(1, 1 + 0.35 * d, t), np.full(t, z + 0.75)])]
+    bottom, height = floors[0], floors[-1] + storey - slab - floors[0]
+    m = int(stairwell * height * per_m2)
+    parts.append(np.column_stack([rng.uniform(w - 3, w, m), rng.uniform(d - 6, d, m), bottom + rng.uniform(0, height, m)]))
+    points = np.concatenate(parts)
+    return points + rng.normal(0, noise, points.shape)

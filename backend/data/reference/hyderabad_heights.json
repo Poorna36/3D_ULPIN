@@ -1,0 +1,39 @@
+{
+ "source": "Google Open Buildings 2.5D Temporal, CC BY 4.0",
+ "link": "https://sites.research.google/gr/open-buildings/temporal/",
+ "seen_in": "June 2023",
+ "read_on": "2026-12-27",
+ "sheets": [
+  "v1/geotiffs/3bcbc_2023_06_30/tile_0PX-jEEaiBo.tif"
+ ],
+ "meaning": "middle: median inside the outline, high: 90% are lower, both in metres above the ground; presence: how sure the model is",
+ "heights": {
+  "HYD-BLD-00001": {"middle": 3.5, "high": 8.5, "presence": 0.16, "area_m2": 2344.8},
+  "HYD-BLD-00002": {"middle": 90.5, "high": 94.5, "presence": 0.74, "area_m2": 1438.0},
+  "HYD-BLD-00003": {"middle": 90.0, "high": 96.0, "presence": 0.7, "area_m2": 1438.0},
+  "HYD-BLD-00004": {"middle": 87.0, "high": 96.0, "presence": 0.64, "area_m2": 1434.9},
+  "HYD-BLD-00005": {"middle": 94.0, "high": 97.5, "presence": 0.73, "area_m2": 1778.4},
+  "HYD-BLD-00006": {"middle": 90.0, "high": 93.5, "presence": 0.67, "area_m2": 1092.6},
+  "HYD-BLD-00007": {"middle": 86.5, "high": 89.5, "presence": 0.77, "area_m2": 1092.3},
+  "HYD-BLD-00008": {"middle": 88.5, "high": 95.0, "presence": 0.81, "area_m2": 1438.0},
+  "HYD-BLD-00009": {"middle": 94.5, "high": 97.5, "presence": 0.73, "area_m2": 1804.2},
+  "HYD-BLD-00010": {"middle": 81.5, "high": 90.0, "presence": 0.64, "area_m2": 1438.0},
+  "HYD-BLD-00011": {"middle": 93.5, "high": 97.5, "presence": 0.73, "area_m2": 1804.2},
+  "HYD-BLD-00012": {"middle": 88.5, "high": 92.0, "presence": 0.62, "area_m2": 5377.7},
+  "HYD-BLD-00013": {"middle": 91.0, "high": 95.0, "presence": 0.69, "area_m2": 1327.4},
+  "HYD-BLD-00014": {"middle": 92.0, "high": 96.0, "presence": 0.73, "area_m2": 2221.4},
+  "HYD-BLD-00015": {"middle": 90.0, "high": 95.5, "presence": 0.64, "area_m2": 3092.2},
+  "HYD-BLD-00016": {"middle": 90.0, "high": 94.0, "presence": 0.56, "area_m2": 4457.4},
+  "HYD-BLD-00017": {"middle": 79.5, "high": 94.0, "presence": 0.68, "area_m2": 5684.1},
+  "HYD-BLD-00018": {"middle": 72.0, "high": 85.0, "presence": 0.48, "area_m2": 9003.4},
+  "HYD-BLD-00019": {"middle": 86.0, "high": 92.5, "presence": 0.47, "area_m2": 5631.9},
+  "HYD-BLD-00020": {"middle": 73.0, "high": 89.0, "presence": 0.66, "area_m2": 5144.4},
+  "HYD-BLD-00021": {"middle": 66.0, "high": 77.0, "presence": 0.63, "area_m2": 3032.1},
+  "HYD-BLD-00022": {"middle": 76.0, "high": 85.0, "presence": 0.75, "area_m2": 3365.4},
+  "HYD-BLD-00023": {"middle": 60.0, "high": 67.5, "presence": 0.72, "area_m2": 2225.1},
+  "HYD-BLD-00024": {"middle": 36.5, "high": 48.5, "presence": 0.58, "area_m2": 4689.8},
+  "HYD-BLD-00025": {"middle": 64.5, "high": 78.5, "presence": 0.5, "area_m2": 17293.7},
+  "HYD-BLD-00026": {"middle": 72.5, "high": 85.0, "presence": 0.56, "area_m2": 13788.7},
+  "HYD-BLD-00027": {"middle": 52.5, "high": 70.0, "presence": 0.5, "area_m2": 2965.9}
+ }
+}

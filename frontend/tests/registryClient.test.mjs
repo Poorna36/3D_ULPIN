@@ -57,3 +57,18 @@ test('a failure gets a short name', () => {
   assert.equal(failureName({ status: 403 }), 'READ-ONLY');
   assert.equal(failureName({ status: 422 }), 'HTTP 422');
 });
+
+test('a form with a file is sent as it is', async () => {
+  const before = globalThis.fetch;
+  let sent;
+  globalThis.fetch = async (url, options) => { sent = options; return { ok: true, json: async () => ({}) }; };
+  try {
+    const form = new FormData();
+    form.append('planned', '0 3');
+    await createRegistry('http://x')('/levels/find', form);
+    assert.equal(sent.body, form);
+    assert.equal(sent.headers, undefined);            // the browser adds the boundary itself
+  } finally {
+    globalThis.fetch = before;
+  }
+});
