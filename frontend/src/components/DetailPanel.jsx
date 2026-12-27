@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { OBJECT_CLASSES, formatRID } from '../utils/grammar.js';
 import { searchBuildingsQuery, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
+import { heightText } from '../utils/heightText.js';
 
 // ── Building Type Classifier ────────────────────────────────────────────────
 // Derives visual identity from building name using keyword matching.
@@ -268,7 +269,7 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
           borderRadius: '4px',
           flexShrink: 0,
         }}>
-          {building.floor_count}F · {building.height}m
+          {building.floor_count}F · {heightText(building)}
         </span>
       </div>
 
@@ -278,7 +279,7 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
         <span style={{ color: '#52525b' }}>•</span>
         <span>{CITY_META[building.city]?.label ?? building.city}</span>
         <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#a1a1aa', fontWeight: 500 }}>
-          {building.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
+          {building.unfinished ? 'Not finished · ' : ''}{building.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
         </span>
       </div>
 
@@ -1062,7 +1063,7 @@ export default function DetailPanel({
               <div>
                 <div style={{ fontSize: '9px', color: '#71717a' }}>Building Height</div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: '#f4f4f5', marginTop: '2px' }}>
-                  {building.height} m AGL
+                  {heightText(building)}
                 </div>
               </div>
               <div>
@@ -1090,7 +1091,8 @@ export default function DetailPanel({
             </div>
             {building.footprint_source?.osm ? (
               <div style={{ fontSize: '10px', color: '#a1a1aa', marginTop: '6px', lineHeight: 1.45 }}>
-                {building.source}. © OpenStreetMap contributors
+                {building.source}. © OpenStreetMap contributors{/satellite/i.test(building.source) && '. Satellite heights: Google Open Buildings 2.5D Temporal, CC BY 4.0'}
+                {building.links?.map(l => <span key={l.url}> · <a href={l.url} target="_blank" rel="noreferrer" style={{ color: '#d4d4d8' }}>{l.who}</a></span>)}
               </div>
             ) : building.footprint_source && (
               <div style={{ fontSize: '10px', color: '#71717a', marginTop: '6px' }}

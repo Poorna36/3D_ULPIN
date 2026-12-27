@@ -28,14 +28,24 @@ def test_the_outlines_name_their_source_and_licence():
     assert [f["properties"]["number"] for f in MAP["features"]] == list(range(1, len(MAP["features"]) + 1))
 
 
-def test_only_blocks_with_known_floors_get_a_height():
+def test_only_blocks_with_known_floors_get_floors_and_an_id():
     known = {n for n, block in TOLD.items() if block.get("floors")}
     assert {int(b["building_id"][-5:]) for b in DATA["buildings"]} == known
     assert {o["number"] for o in DATA["outlines"]} == {f["properties"]["number"] for f in MAP["features"]} - known
-    assert {o["height"] for o in DATA["outlines"]} <= {None}
+    assert not any(k in o for o in DATA["outlines"] for k in ("floors", "floor_count", "canonical_rid", "prototype_3d_id"))
     for b in DATA["buildings"]:
         assert b["floor_count"] == len(b["floors"]) == TOLD[int(b["building_id"][-5:])]["floors"]
         assert "assumed" in b["source"] and "not measured" in b["source"]
+
+
+def test_the_other_blocks_have_the_height_of_the_satellite_or_none():
+    seen = json.loads((campus.REFERENCE / "dsce_heights.json").read_text(encoding="utf-8"))
+    assert "CC BY 4.0" in seen["source"]
+    for o in DATA["outlines"]:
+        m = seen["heights"][str(o["number"])]
+        assert o["height"] == (m["high"] if m["area_m2"] >= 150 and m["presence"] >= 0.5 else None)
+    flat = {o["number"] for o in DATA["outlines"] if o["height"] is None}
+    assert flat == {2, 3, 4, 8, 9, 22, 23}                   # sheds and small houses
 
 
 def test_records_are_unverified_and_have_a_valid_prototype_id():

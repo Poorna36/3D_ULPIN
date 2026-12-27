@@ -2,7 +2,7 @@
  "type": "FeatureCollection",
  "source": "OpenStreetMap, https://www.openstreetmap.org",
  "licence": "ODbL 1.0, (c) OpenStreetMap contributors",
- "read_on": "2026-12-26",
+ "read_on": "2026-12-27",
  "features": [
   {
    "type": "Feature",
@@ -1542,40 +1542,40 @@
     "coordinates": [
      [
       [
-       77.6100495,
-       12.9738625
+       77.6097905,
+       12.9741396
       ],
       [
-       77.6100564,
-       12.9735898
+       77.6097934,
+       12.9740227
       ],
       [
-       77.6095844,
-       12.9735785
+       77.609852,
+       12.9740241
       ],
       [
-       77.6095815,
-       12.9736953
+       77.6098536,
+       12.9739616
       ],
       [
-       77.6097997,
-       12.9737005
+       77.6099588,
+       12.973964
       ],
       [
-       77.6098453,
-       12.9737016
+       77.6099573,
+       12.9740265
       ],
       [
-       77.6099319,
-       12.9737037
+       77.6100246,
+       12.974028
       ],
       [
-       77.609928,
-       12.9738596
+       77.6100218,
+       12.9741449
       ],
       [
-       77.6100495,
-       12.9738625
+       77.6097905,
+       12.9741396
       ]
      ]
     ]
@@ -1583,19 +1583,18 @@
    "properties": {
     "id": "BLR-BLD-00033",
     "kind": "building",
-    "osm": "way/1301240315",
-    "osm_version": 2,
-    "osm_changed": "2024-07-14",
+    "osm": "way/340235833",
+    "osm_version": 8,
+    "osm_changed": "2024-10-20",
     "osm_tags": {
-     "alt_name": "Nethaji Subhash Chandra Bose Building",
-     "building": "commercial",
-     "name": "Public Utility Building",
-     "official_name": "Subhash Chandra Bose Public Utility Building",
-     "operator": "BBMP",
-     "start_date": "1973",
-     "wikidata": "Q7257656",
-     "wikimedia_commons": "Category:Public Utility Building, Bangalore",
-     "wikipedia": "en:Public Utility Building, Bangalore"
+     "building:colour": "#e7d28f",
+     "building:levels": "25",
+     "building:part": "commercial",
+     "height": "106",
+     "min_height": "10",
+     "roof:colour": "#c0c0c0",
+     "roof:shape": "flat",
+     "start_date": "1973"
     },
     "data_provenance": "REAL",
     "also_drawn": []

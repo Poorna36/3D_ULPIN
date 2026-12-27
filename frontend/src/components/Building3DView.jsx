@@ -1,3 +1,4 @@
+import { heightText } from '../utils/heightText.js';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -646,7 +647,7 @@ export default function Building3DView({
           <div style={{ fontSize: 16, fontWeight: 700, color: '#fafafa', marginTop: 3 }}>
             {building.name}
             <span style={{ fontSize: 11, fontWeight: 500, color: '#a3a3a3', marginLeft: 10 }}>
-              {totalFloors} Floors · {building.height}m Height
+              {totalFloors} Floors · {heightText(building)}
             </span>
           </div>
         </div>

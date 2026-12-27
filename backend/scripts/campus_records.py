@@ -22,9 +22,10 @@ def text() -> str:
     d = campus.load()
     dump = {k: json.dumps(v, indent=1, ensure_ascii=False) for k, v in d.items()}
     return f"""// A college campus. Written by backend/scripts/campus_records.py; do not edit. Same content as backend/ulpin3d/api/demo/campus.py.
-// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Floors were told by a person who knows the campus, heights are assumed.
+// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Floors were told by a person who knows the campus, their heights are assumed.
 
-// Buildings nobody told us the floors of. Only the outline is known.
+// Buildings nobody told us the floors of. `height` was estimated by Google from satellite pictures of June 2023 (Open Buildings 2.5D
+// Temporal, CC BY 4.0). It is null where the building is too small or the estimate not clear.
 export const OUTLINES = {dump["outlines"]};
 
 // Every building of the campus in OpenStreetMap, so that the map layer of the neighbourhood can leave them out.
@@ -44,7 +45,8 @@ def city_text(city: str) -> str:
     for pattern in (r'\{\s+("floor_id".*?)\s+\}', r'\[\s+(-?[\d.]+,)\s+(-?[\d.]+)\s+\]'):
         records = re.sub(pattern, lambda m: ("{ %s }" if len(m.groups()) == 1 else "[%s]") % re.sub(r"\s*\n\s*", " ", " ".join(m.groups())), records, flags=re.S)
     return f"""// {city.capitalize()}. Written by backend/scripts/campus_records.py; do not edit. Same content as backend/ulpin3d/api/demo/cities.py.
-// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Every record names the source of its floors and height.
+// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Some heights: Google Open Buildings 2.5D Temporal, CC BY 4.0. Every record names the
+// source of its floors and height.
 
 const {city}Buildings = {records};
 

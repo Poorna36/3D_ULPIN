@@ -1,6 +1,7 @@
 import { ACTIVE_QUALITY, applyQualityToViewer, setActiveQuality } from '../utils/graphicsQuality.js';
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
+import { heightText } from '../utils/heightText.js';
 import { OSM_WAYS, OUTLINES } from '../mock/dsce_buildings.js';
 import { DRAWN_WAYS, SITES } from '../mock/india_sites.js';
 import { ensureBuildingULPIN, getFloorULPIN } from '../utils/ulpinGenerator.js';
@@ -105,14 +106,14 @@ const CITY_POSITIONS = {
 // Google has no 3D buildings in India, only the sharpest photo: that of Cesium ends at about 30 cm per pixel. So we draw our own
 // buildings there, and the neighbourhood comes from OpenStreetMap without them.
 // Google's ground lies above Cesium's terrain (`lower`, in metres, the least at any of our buildings). Everything of ours stands on the
-// terrain, so Google's tiles are lowered while the place is shown. scripts/demo_check.py --route campus checks it at the campus.
+// terrain, so Google's tiles are lowered while the place is shown. backend/scripts/demo_check.py --route campus checks it at the campus.
 const GOOGLE_GROUND = {
   dsce:      { lon: 77.5667, lat: 12.9080, lower: 19 },
   hyderabad: { lon: 78.3430, lat: 17.4180, lower: 17 },
   bengaluru: { lon: 77.5960, lat: 12.9720, lower: 19 },
   mumbai:    { lon: 72.8280, lat: 19.0010, lower: 14 },
 };
-// On a campus the buildings nobody told us the height of are shown too, as outlines.
+// On a campus the buildings nobody told us the floors of are shown too, as grey bodies or outlines.
 const CAMPUSES = new Set(['dsce']);
 // Whether Google's tiles may be loaded in advance is not settled, so newer places do without them on the start page.
 const NOT_IN_ADVANCE = new Set(['dsce', 'hyderabad']);
@@ -596,7 +597,8 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
               extrudedHeight:          absH,
               heightReference:         HeightReference.RELATIVE_TO_GROUND,
               extrudedHeightReference: HeightReference.RELATIVE_TO_GROUND,
-              material:                new ColorMaterialProperty(architecturalColor),
+              // See-through: not finished yet
+              material:                new ColorMaterialProperty(b.unfinished ? architecturalColor.withAlpha(0.35) : architecturalColor),
               outline:                 true,
               outlineColor:            outlineColor,
               outlineWidth:            2.0,
@@ -648,8 +650,8 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
           // From afar the IDs of towers that stand close together would hide the towers. The list beside the map has them all.
           const site = (SITES[b.city] || []).find(s => b.name.startsWith(`${s.name}, `));
           const labelText = isSelected
-            ? `${b.name}\n${ulpinCode}\n${isUnderground ? `Subsurface · -${absH.toFixed(0)}m` : `${absH.toFixed(0)} m · ${b.floor_count} floors · ${b.validation_status}`}`
-            : b.city in SITES ? b.name.slice(site ? site.name.length + 2 : 0) : `${b.name}\n${ulpinCode}`;
+            ? `${b.name}\n${ulpinCode}\n${isUnderground ? `Subsurface · -${absH.toFixed(0)}m` : `${heightText(b)} · ${b.floor_count} floors · ${b.unfinished ? 'not finished' : b.validation_status}`}`
+            : b.city in SITES ? b.name.slice(site ? site.name.length + 2 : 0) + (b.unfinished ? ' (not finished)' : '') : `${b.name}\n${ulpinCode}`;
 
           const labelHeight = isUnderground ? 6 : absH + 8;
           add({
@@ -1112,6 +1114,7 @@ export default function CesiumViewer({
     });
 
     viewerRef.current = viewer;
+    viewer.creditDisplay.addStaticCredit(new Credit('Some building heights: <a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noreferrer">Google Open Buildings 2.5D Temporal</a>, CC BY 4.0', false));
     window.__CESIUM_VIEWER__ = viewer;
 
     // Preemptively pre-warm elevation and satellite tiles for Bengaluru, Mumbai, Rotterdam, Singapore
@@ -1910,20 +1913,27 @@ export default function CesiumViewer({
         });
     }
 
-    // Buildings of a campus whose height nobody told us: only the outline, on the ground.
+    // Buildings of a campus whose floors nobody told us: a grey body as high as the satellite saw it, or only the outline on the ground.
     if (CAMPUSES.has(city) && layers.buildings) {
       OUTLINES.forEach(o => {
         const ring = o.footprint.map(([lon, lat]) => Cartesian3.fromDegrees(lon, lat));
+        const name = /^Block/.test(o.name) ? `${o.number}` : o.name;
+        const known = o.height > 0;
         viewer.entities.add({
-          name: `${o.name}: height unknown`,
-          position: Cartesian3.fromDegrees(o.lon, o.lat),
-          polygon: { hierarchy: new PolygonHierarchy(ring), material: Color.fromCssColorString('#d4d4d4').withAlpha(0.28), classificationType: ClassificationType.BOTH },
-          polyline: { positions: [...ring, ring[0]], clampToGround: true, width: 2, material: Color.fromCssColorString('#f5f5f5').withAlpha(0.9), classificationType: ClassificationType.BOTH },
+          name: known ? `${o.name}: about ${o.height.toFixed(0)} m, estimated from space in 2023, floors not known` : `${o.name}: height unknown`,
+          position: Cartesian3.fromDegrees(o.lon, o.lat, known ? o.height + 4 : 0),
+          polygon: known ? {
+            hierarchy: new PolygonHierarchy(ring), height: 0, extrudedHeight: o.height,
+            heightReference: HeightReference.RELATIVE_TO_GROUND, extrudedHeightReference: HeightReference.RELATIVE_TO_GROUND,
+            material: Color.fromCssColorString('#c4c4c4').withAlpha(0.92), outline: true, outlineColor: Color.fromCssColorString('#f5f5f5'),
+            shadows: ShadowMode.DISABLED,
+          } : { hierarchy: new PolygonHierarchy(ring), material: Color.fromCssColorString('#d4d4d4').withAlpha(0.28), classificationType: ClassificationType.BOTH },
+          ...(known ? {} : { polyline: { positions: [...ring, ring[0]], clampToGround: true, width: 2, material: Color.fromCssColorString('#f5f5f5').withAlpha(0.9), classificationType: ClassificationType.BOTH } }),
           label: {
-            text: /^Block/.test(o.name) ? `${o.number}` : o.name,
+            text: known ? `${name} · ~${o.height.toFixed(0)} m` : name,
             font: '600 11px Inter, sans-serif', fillColor: Color.WHITE,
             showBackground: true, backgroundColor: Color.fromCssColorString('#0a0a0a').withAlpha(0.75), backgroundPadding: new Cartesian2(5, 3),
-            heightReference: HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            heightReference: known ? HeightReference.RELATIVE_TO_GROUND : HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
             distanceDisplayCondition: new DistanceDisplayCondition(0, 1500),
           },
         });

@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import yaml
 from shapely.geometry import Polygon
 
+from ulpin3d.evidence.satellite_heights import Measured
 from ulpin3d.identity.grammar import compute_check_symbol
 from ulpin3d.paths import REFERENCE
 
@@ -47,10 +48,45 @@ def _choose(what: str, unit: str, osm: Optional[float], wiki: Optional[float], e
     return value[first], f"{what.capitalize()}: {value[first]:g}{unit} ({first}{other})"
 
 
+def about(metres: float) -> str:
+    """Rounded like the site rounds it."""
+    return f"{int(metres + 0.5)} m"
+
+
+def satellite(city: str) -> Dict[str, Measured]:
+    """What Google estimated for our buildings from satellite pictures of June 2023. Only what is clear."""
+    file = json.loads((REFERENCE / f"{city}_heights.json").read_text(encoding="utf-8"))
+    return {k: m for k, v in file["heights"].items() if (m := Measured(**v)).clear}
+
+
+def _height(entry: Dict[str, Any], tags: Dict[str, str], floors: float, storey: float, seen: Optional[Measured]) -> Tuple[float, str, str]:
+    """(metres, basis, sentence). The rules are at the top of the list. The basis is stated, satellite or assumed."""
+    wiki = (entry.get("wp") or [None, None])[1]
+    osm = entry.get("height") or _number(tags.get("height"))
+    if entry.get("unfinished"):
+        seen = None                              # it was not there yet, or lower than today
+    saw = "" if seen is None else f"Satellite, June 2023: {'at least ' if seen.only_a_lower_limit else 'about '}{about(seen.high)}"
+    if entry.get("stated"):
+        value, who, _ = entry["stated"]
+        text = f"Height: {value:g} m ({who})"
+    else:
+        value, text = _choose("height", " m", osm, wiki, entry)
+    if value is not None and "satellite" not in entry.get("take", []):
+        return value, "stated", ". ".join(filter(None, [text, saw]))
+    if seen is not None and not seen.only_a_lower_limit:
+        other = ", ".join(f"{who}: {v:g} m" for who, v in ((OSM, osm), (WIKIPEDIA, wiki)) if v is not None)
+        metres = seen.middle if entry.get("satellite") == "middle" else seen.high
+        return metres, "satellite", f"Height: about {about(metres)}, estimated by Google from satellite pictures of June 2023" + (f" ({other})" if other else "")
+    height, lowest = round(floors * storey, 1), seen.high if seen else 0
+    if lowest > height:
+        return lowest, "assumed", f"Height: at least {about(lowest)}, estimated by Google from satellite pictures of June 2023; {storey} m per floor would give less"
+    return height, "assumed", ". ".join(filter(None, [f"Height: {height:g} m, assumed with {storey} m per floor", saw]))
+
+
 def load(city: str) -> Dict[str, List[dict]]:
     """`buildings` and `parcels`. The parcels are the outlines of real sites, not land parcels."""
     everything = listed()
-    here, storey, page = everything[city], everything["storey_height_m"], everything["wikipedia"][city]
+    here, storeys, page, seen = everything[city], everything["storey_height_m"], everything["wikipedia"][city], satellite(city)
     file = json.loads((REFERENCE / f"{city}_osm.geojson").read_text(encoding="utf-8"))
     outlines = {f["properties"]["id"]: f for f in file["features"]}
     ground, buildings, sequence = here["ground_m"], [], here["first_new_sequence"]
@@ -63,15 +99,21 @@ def load(city: str) -> Dict[str, List[dict]]:
         lon, lat = round(middle.x, 6), round(middle.y, 6)
         wiki = entry.get("wp") or [None, None]
         floors, floors_from = _choose("floors", "", _number(tags.get("building:levels")), wiki[0], entry)
-        height, height_from = _choose("height", " m", entry.get("height") or _number(tags.get("height")), wiki[1], entry)
         if not floors:
             raise ValueError(f"{ident} has no floor count in its sources")
-        if height is None:
-            height = round(floors * storey, 1)
-            height_from = f"Height: {height:g} m, assumed with {storey} m per floor"
+        if entry.get("also"):
+            count, who, _ = entry["also"]
+            if "also" in entry.get("take", []):
+                floors, floors_from = count, f"Floors: {count} ({who}; {floors_from[8:].replace(' (', ' in ', 1)}"
+            else:
+                floors_from = f"{floors_from[:-1]}; {who}: {count})"
+        height, basis, height_from = _height(entry, tags, floors, storeys[entry["use"]], seen.get(ident))
         cited = f"Wikipedia: {entry.get('page') or page}" if entry.get("wp") else ""
-        why = entry.get("why", "")
-        source = ". ".join(filter(None, [f"Outline: OpenStreetMap {entry['osm']}", floors_from, height_from, why[:1].upper() + why[1:], cited]))
+        links = [{"who": entry[k][1], "url": entry[k][2]} for k in ("also", "stated") if entry.get(k)]
+        why, state = entry.get("why", ""), entry.get("unfinished", "")
+        moved = " (moved)" if entry.get("moved_m") else ""
+        source = ". ".join(filter(None, [f"Outline: OpenStreetMap {entry['osm']}{moved}", floors_from, height_from, why[:1].upper() + why[1:],
+                                         state and f"Not finished: {state}", cited]))
 
         n, step = int(floors), height / floors
         # The old buildings keep their number, which is also in their ID. New ones continue behind the numbers that were ever used.
@@ -84,7 +126,8 @@ def load(city: str) -> Dict[str, List[dict]]:
         buildings.append({
             "building_id": ident, "name": entry["name"], "city": city, "lat": lat, "lon": lon,
             "ground_elevation": ground, "roof_elevation": round(ground + height, 1), "height": height, "floor_count": n,
-            "source": source, "confidence": "UNVERIFIED", "validation_status": "NOT_ASSESSED", "data_label": "UNVERIFIED",
+            "height_basis": basis, **({"unfinished": state} if state else {}),
+            "source": source, **({"links": links} if links else {}), "confidence": "UNVERIFIED", "validation_status": "NOT_ASSESSED", "data_label": "UNVERIFIED",
             "prototype_3d_id": f"3D-IN-{here['code']}-{int(ident[-5:]):05d}",
             "provenance": {"source_dataset": "OpenStreetMap, ODbL 1.0", "crs": "EPSG:4326", "status": "UNVERIFIED"},
             "floors": [{"floor_id": f"{ident}-F{k:02d}", "level_index": k, "label": f"Floor {k}" if k else "Ground Floor",

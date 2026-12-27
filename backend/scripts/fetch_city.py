@@ -5,15 +5,18 @@
     python backend/scripts/fetch_city.py hyderabad
 
 Writes backend/data/reference/<city>_osm.geojson. Run backend/scripts/campus_records.py afterwards. `also_drawn` names the pieces that OpenStreetMap has
-inside an outline, such as the floors of a stepped tower. The map layer of the neighbourhood has to leave them out as well.
+inside an outline, such as the floors of a stepped tower. The map layer of the neighbourhood has to leave them out as well. `moved_m` in the
+list moves an outline that OpenStreetMap has in the wrong place, in metres east and north; the list says why.
 """
 import argparse
 import json
+import math
 import sys
 import time
 
 import yaml
 from fetch_campus import ROOT, ask, feature, header, outline
+from shapely.affinity import translate
 from shapely.geometry import Polygon
 
 REFERENCE = ROOT / "backend" / "data" / "reference"
@@ -62,7 +65,12 @@ def main() -> None:
             shape = outline(found[entry["osm"]])
             if not shape.is_valid:
                 sys.exit(f"{city}: the outline of {entry['name']} crosses itself.")
-            features.append(feature(shape, found[entry["osm"]], id=entry["id"], kind=kind))
+            moved = {}
+            if entry.get("moved_m"):
+                east, north = entry["moved_m"]
+                shape = translate(shape, east / 111_320 / math.cos(math.radians(shape.centroid.y)), north / 110_574)
+                moved = {"moved_m": entry["moved_m"]}
+            features.append(feature(shape, found[entry["osm"]], id=entry["id"], kind=kind, **moved))
             if kind == "building":
                 shapes[entry["id"]] = shape
         time.sleep(5)

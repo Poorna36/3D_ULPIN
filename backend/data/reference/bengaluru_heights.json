@@ -1,0 +1,37 @@
+{
+ "source": "Google Open Buildings 2.5D Temporal, CC BY 4.0",
+ "link": "https://sites.research.google/gr/open-buildings/temporal/",
+ "seen_in": "June 2023",
+ "read_on": "2026-12-27",
+ "sheets": [
+  "v1/geotiffs/3bae4_2023_06_30/tile_Eu0nZz8ihm4.tif",
+  "v1/geotiffs/3bae4_2023_06_30/tile_hXqKtZuLh78.tif",
+  "v1/geotiffs/3bae4_2023_06_30/tile_ydbp6MFK7Vw.tif"
+ ],
+ "meaning": "middle: median inside the outline, high: 90% are lower, both in metres above the ground; presence: how sure the model is",
+ "heights": {
+  "BLR-BLD-00002": {"middle": 67.0, "high": 74.0, "presence": 0.7, "area_m2": 864.8},
+  "BLR-BLD-00003": {"middle": 40.0, "high": 46.0, "presence": 0.72, "area_m2": 2669.4},
+  "BLR-BLD-00004": {"middle": 88.0, "high": 93.0, "presence": 0.64, "area_m2": 1017.3},
+  "BLR-BLD-00017": {"middle": 77.0, "high": 93.0, "presence": 0.52, "area_m2": 3047.4},
+  "BLR-BLD-00019": {"middle": 27.5, "high": 36.5, "presence": 0.62, "area_m2": 11395.7},
+  "BLR-BLD-00022": {"middle": 54.0, "high": 72.0, "presence": 0.39, "area_m2": 3833.3},
+  "BLR-BLD-00023": {"middle": 60.0, "high": 90.0, "presence": 0.41, "area_m2": 2781.6},
+  "BLR-BLD-00024": {"middle": 88.5, "high": 92.5, "presence": 0.7, "area_m2": 567.9},
+  "BLR-BLD-00025": {"middle": 68.0, "high": 83.0, "presence": 0.63, "area_m2": 1267.5},
+  "BLR-BLD-00026": {"middle": 61.0, "high": 69.0, "presence": 0.53, "area_m2": 2168.3},
+  "BLR-BLD-00027": {"middle": 36.0, "high": 46.5, "presence": 0.59, "area_m2": 1802.3},
+  "BLR-BLD-00028": {"middle": 88.5, "high": 93.0, "presence": 0.73, "area_m2": 1761.0},
+  "BLR-BLD-00029": {"middle": 83.5, "high": 95.5, "presence": 0.47, "area_m2": 1747.7},
+  "BLR-BLD-00030": {"middle": 86.0, "high": 94.0, "presence": 0.53, "area_m2": 1205.1},
+  "BLR-BLD-00031": {"middle": 92.5, "high": 97.5, "presence": 0.42, "area_m2": 1343.8},
+  "BLR-BLD-00032": {"middle": 76.0, "high": 88.5, "presence": 0.7, "area_m2": 2825.5},
+  "BLR-BLD-00033": {"middle": 51.0, "high": 61.5, "presence": 0.74, "area_m2": 404.0},
+  "BLR-BLD-00034": {"middle": 53.0, "high": 58.5, "presence": 0.7, "area_m2": 1433.4},
+  "BLR-BLD-00035": {"middle": 42.0, "high": 52.0, "presence": 0.8, "area_m2": 660.2},
+  "BLR-BLD-00036": {"middle": 63.0, "high": 72.0, "presence": 0.76, "area_m2": 446.0},
+  "BLR-BLD-00037": {"middle": 66.0, "high": 75.5, "presence": 0.7, "area_m2": 926.2},
+  "BLR-BLD-00038": {"middle": 48.0, "high": 51.5, "presence": 0.83, "area_m2": 935.9},
+  "BLR-BLD-00039": {"middle": 50.5, "high": 54.5, "presence": 0.78, "area_m2": 1374.9}
+ }
+}

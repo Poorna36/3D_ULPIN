@@ -21,6 +21,8 @@ CITIES = cities.names()
 FILES = {c: json.loads((REFERENCE / f"{c}_osm.geojson").read_text(encoding="utf-8")) for c in CITIES}
 OSM = {f["properties"]["id"]: f["properties"] for file in FILES.values() for f in file["features"]}
 ENTRY = {e["id"]: e for c in CITIES for e in LISTED[c]["buildings"]}
+HEIGHTS = {c: json.loads((REFERENCE / f"{c}_heights.json").read_text(encoding="utf-8")) for c in CITIES}
+SEEN = {k: v for file in HEIGHTS.values() for k, v in file["heights"].items()}
 RECORDS = [b for c in CITIES for b in cities.load(c)["buildings"]]
 client = TestClient(app)
 
@@ -33,27 +35,64 @@ def test_the_cities_and_their_licence():
 
 @pytest.mark.parametrize("b", RECORDS, ids=lambda b: b["building_id"])
 def test_every_number_is_the_one_its_source_gives(b):
-    entry, tags = ENTRY[b["building_id"]], OSM[b["building_id"]]["osm_tags"]
-    source, floors, height = b["source"], *(re.search(rf"{what}: ([\d.]+)( m)?[ ,]", b["source"]) for what in ("Floors", "Height"))
-    assert f"OpenStreetMap {entry['osm']}." in source and int(floors[1]) == b["floor_count"] and float(height[1]) == b["height"]
-    wiki = entry.get("wp") or [None, None]
-    assert b["floor_count"] in {int(tags.get("building:levels", 0)), wiki[0]}
-    if "assumed" in source:
-        assert "height" not in tags and wiki[1] is None and b["height"] == round(b["floor_count"] * LISTED["storey_height_m"], 1)
-    elif "height" not in entry:
-        assert b["height"] in {float(tags.get("height", 0)), wiki[1]}
+    entry, tags, seen = ENTRY[b["building_id"]], OSM[b["building_id"]]["osm_tags"], SEEN.get(b["building_id"])
+    source, take = b["source"], entry.get("take", [])
+    wiki, also, stated = (entry.get(k) or [None, None] for k in ("wp", "also", "stated"))
+    floors = re.search(r"Floors: (\d+) \(", source)
+    assert re.search(rf"OpenStreetMap {entry['osm']}( \(moved\))?\.", source) and int(floors[1]) == b["floor_count"]
+    assert b["floor_count"] in {int(tags.get("building:levels", 0)), wiki[0], also[0] if "also" in take else None}
+    # The height, by the rules at the top of the list
+    named = {v for v in (stated[0], entry.get("height"), float(tags.get("height", 0)) or None, wiki[1]) if v}
+    clear = seen and seen["presence"] >= 0.5 and seen["area_m2"] >= 150 and not entry.get("unfinished")
+    if b["height_basis"] == "stated":
+        assert b["height"] in named
+    elif b["height_basis"] == "satellite":
+        assert clear and seen["high"] < 85 and (not named or "satellite" in take)
+        assert b["height"] == seen["middle" if entry.get("satellite") == "middle" else "high"] and "Google" in source
+    else:
+        lowest = seen["high"] if clear else 0
+        assert not named and (lowest == 0 or lowest >= 85)
+        assert b["height"] == max(round(b["floor_count"] * LISTED["storey_height_m"][entry["use"]], 1), lowest)
+        assert "assumed" in source or "at least" in source
     if entry.get("wp"):
         assert re.search(r"Wikipedia: .+, revision \d+$", source)
-    # Whoever departs from OpenStreetMap says why.
-    if entry.get("take") or "height" in entry:
+    assert [x["url"] for x in b.get("links", [])] == [v[2] for v in (also, stated) if v[0]]
+    # Whoever departs from the usual order says why.
+    if take or "height" in entry or "satellite" in entry or "moved_m" in entry:
         assert entry["why"]
+
+
+def test_a_height_that_differs_clearly_from_the_satellite_is_explained():
+    """The satellite cannot see more than about 85 m, and it sees unfinished towers too low."""
+    for b in RECORDS:
+        entry, seen = ENTRY[b["building_id"]], SEEN[b["building_id"]]
+        too_low = b["height"] < seen["high"] - max(8, 0.15 * b["height"])
+        too_high = seen["high"] < 85 and b["height"] > seen["high"] + max(8, 0.15 * b["height"])
+        if (too_low or too_high) and not entry.get("unfinished"):
+            assert entry.get("why"), f"{b['name']}: {b['height']} m, the satellite saw {seen['high']} m"
+
+
+def test_storeys_have_a_believable_height():
+    odd = {b["name"]: round(b["height"] / b["floor_count"], 1) for b in RECORDS if not 2.8 <= b["height"] / b["floor_count"] <= 5.8}
+    assert odd == {"Antilia": 6.3, "Du Parc Trinity": 5.8}            # known for its high rooms; explained in its record
+
+
+def test_unfinished_towers_say_so():
+    unfinished = {b["name"]: b for b in RECORDS if b.get("unfinished")}
+    assert set(unfinished) == {"Yoo Hyderabad", "Palais Royale", "Lodha Adrina"}
+    assert all("Not finished: " in b["source"] and "Satellite" not in b["source"] for b in unfinished.values())
+
+
+def test_the_satellite_heights_name_their_source():
+    for file in HEIGHTS.values():
+        assert "Google Open Buildings 2.5D Temporal, CC BY 4.0" == file["source"] and file["link"].startswith("https://") and file["seen_in"] == "June 2023"
 
 
 def test_two_sources_that_disagree_are_both_named():
     for b in RECORDS:
         levels, wiki = OSM[b["building_id"]]["osm_tags"].get("building:levels"), (ENTRY[b["building_id"]].get("wp") or [None])[0]
         if levels and wiki and int(levels) != wiki:
-            assert re.search(r"Floors: (\d+) \((OpenStreetMap; Wikipedia|Wikipedia; OpenStreetMap): (?!\1\))\d+\)", b["source"]), b["name"]
+            assert re.search(r"Floors: (\d+) \((OpenStreetMap; Wikipedia|Wikipedia; OpenStreetMap): (?!\1\b)\d+", b["source"]), b["name"]
 
 
 def test_records_are_unverified_and_stand_on_their_outline():

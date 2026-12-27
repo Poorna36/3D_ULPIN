@@ -3,14 +3,21 @@
 #
 # Rules
 # - A building needs an outline of its own in OpenStreetMap, and a floor count in OpenStreetMap or Wikipedia. Otherwise it is not shown.
-# - OpenStreetMap comes first. `take: [floors, height]` says where Wikipedia is used instead, and `why` gives the reason.
-# - wp: [floors, height in metres] as Wikipedia gives them. The record names both numbers.
-# - No height in either source: floors times storey_height_m, and the record says "assumed".
+# - Heights, in this order:
+#   1. stated: [metres, who, link], or a height in OpenStreetMap or Wikipedia. OpenStreetMap comes first.
+#   2. what Google estimated from satellite pictures of June 2023 (<city>_heights.json), if that is clear and below 85 m. Compared with 43
+#      buildings of 15 to 60 m, it was typically 4 to 7 m off (experiment E12).
+#   3. floors times storey_height_m, but not less than the satellite saw. The record says "assumed".
+# - `take: [floors, height]` says where Wikipedia is used instead of OpenStreetMap, `take: [also]` where the floors come from the third source, and
+#   `take: [satellite]` where the satellite is used instead of a stated height. `satellite: middle` takes the median instead of the upper value. `why` gives the reason, and also explains why a stated height stays although the satellite saw something else.
+# - wp: [floors, height in metres] as Wikipedia gives them. also: [floors, who, link] is one more source. The record names all numbers.
+# - unfinished: the building is not finished; the map draws it see-through.
+# - moved_m: metres east and north by which the outline was moved.
 # - was: what the site showed until December 2026, from a source nobody had recorded: [floors, height, lat, lon]. IDs stay.
 # - ground_m: height above sea level, one value for the city: Cesium World Terrain at some of the buildings, converted with EGM96. The
 #   ground differs by several metres. The globe draws every building on the terrain itself.
-# Neither source is official, so every record stays UNVERIFIED.
-storey_height_m: 3.6
+# No source is official, so every record stays UNVERIFIED.
+storey_height_m: {homes: 3.5, office: 4.3, hotel: 3.5}      # medians of E12: 1,021 homes and 99 offices of 4 to 24 floors. Hotels: all 2,093 buildings
 wikipedia:
   mumbai: "List of tallest buildings in Mumbai, revision 1393394883"
   bengaluru: "List of tallest buildings in Bengaluru, revision 1389267718"
@@ -23,9 +30,9 @@ mumbai:
   first_new_sequence: 25          # 1 to 24 are taken, also those of removed buildings
   buildings:
     - {id: MUM-BLD-00001, osm: way/507222815, name: Lodha World One, use: homes, wp: [76, 280.2], was: [117, 441.5, 18.9986, 72.8306]}
-    - {id: MUM-BLD-00002, osm: way/507476383, name: Lodha World View, use: homes, wp: [73, 277.6], was: [73, 277.6, 18.9992, 72.8315]}
+    - {id: MUM-BLD-00002, osm: way/507476383, name: Lodha World View, use: homes, wp: [73, 277.6], moved_m: [42, -38], why: "OpenStreetMap has the outline 57 m too far north-west; moved to the tower on the satellite height map and photo", was: [73, 277.6, 18.9992, 72.8315]}
     - {id: MUM-BLD-00003, osm: way/354448282, name: Lodha World Crest, use: homes, wp: [57, 223], was: [57, 223, 18.998, 72.8298]}
-    - {id: MUM-BLD-00004, osm: way/1466936024, name: Palais Royale, use: homes, wp: [84, 297.5], take: [floors, height], why: "3 floors cannot be 320 m high; under construction, topped out in 2018", was: [88, 320, 18.9942, 72.8265]}
+    - {id: MUM-BLD-00004, osm: way/1466936024, name: Palais Royale, use: homes, wp: [84, 297.5], take: [floors, height], why: "3 floors cannot be 320 m high", unfinished: "topped out, to be finished in 2026 (Wikipedia)", was: [88, 320, 18.9942, 72.8265]}
     - {id: MUM-BLD-00006, osm: way/794831498, name: Lodha Kiara (The Park), use: homes, wp: [78, 267], was: [78, 268, 19.0068, 72.8228]}
     - {id: MUM-BLD-00007, osm: way/564618851, name: Indiabulls Sky Forest, use: homes, wp: [52, 220], was: [60, 281, 18.9965, 72.829]}
     - {id: MUM-BLD-00008, osm: way/353799786, name: One Avighna Park, use: homes, wp: [64, 260], was: [64, 246, 19.0018, 72.8395]}
@@ -38,7 +45,7 @@ mumbai:
     - {id: MUM-BLD-00019, osm: way/358470268, name: Air India Building, use: office, wp: [23, 105], page: "Air India Building, revision 1369009661", was: [23, 108, 18.9288, 72.8236]}
     - {id: MUM-BLD-00020, osm: way/356173966, name: Express Towers, use: office, wp: [25, 105], page: "Express Towers, revision 1388000084", was: [25, 105, 18.9272, 72.8228]}
     - {id: MUM-BLD-00021, osm: way/794831496, name: Lodha Trump Tower, use: homes, wp: [79, 266.3]}
-    - {id: MUM-BLD-00022, osm: way/923901193, name: Lodha Adrina, use: homes, wp: [78, 268]}
+    - {id: MUM-BLD-00022, osm: way/923901193, name: Lodha Adrina, use: homes, wp: [78, 268], unfinished: "topped out, not marked as finished yet (Wikipedia)"}
     - {id: MUM-BLD-00023, osm: way/794831499, name: Lodha Parkside, use: homes, wp: [81, 266.3]}
     - {id: MUM-BLD-00024, osm: way/354294913, name: Lodha Allura, use: homes, wp: [81, 266.3]}
     - {id: MUM-BLD-00025, osm: way/923901186, name: Lodha Marquise, use: homes, wp: [77, 264]}
@@ -46,7 +53,7 @@ mumbai:
     - {id: MUM-BLD-00027, osm: way/506962024, name: "Omkar 1973, Middle Tower", use: homes, wp: [73, 267]}
     - {id: MUM-BLD-00028, osm: way/410893125, name: Planet Godrej, use: homes, wp: [51, 181]}
     - {id: MUM-BLD-00029, osm: way/1467124198, name: Four Seasons Private Residences, use: homes, wp: [55, 250]}
-    - {id: MUM-BLD-00030, osm: way/1419074939, name: One Lodha Place, use: office, wp: [38, 180]}
+    - {id: MUM-BLD-00030, osm: way/1419074939, name: One Lodha Place, use: office, wp: [38, 180], take: [floors], why: "27 floors would be 6.8 m high each"}
     - {id: MUM-BLD-00031, osm: way/358473243, name: Marathon Futurex, use: office, wp: [38, 170]}
     - {id: MUM-BLD-00032, osm: way/635488341, name: The St. Regis Mumbai, use: hotel}
   removed:
@@ -68,26 +75,26 @@ bengaluru:
   first_new_sequence: 24          # 1 to 23 are taken, also those of removed buildings
   buildings:
     - {id: BLR-BLD-00002, osm: way/325773309, name: Prestige Khoday Tower, use: office, was: [15, 45, 12.9832, 77.59391]}
-    - {id: BLR-BLD-00003, osm: way/52058543, name: Bangalore General Post Office, use: office, was: [6, 40, 12.98205, 77.59539]}
+    - {id: BLR-BLD-00003, osm: way/52058543, name: Bangalore General Post Office, use: office, was: [6, 40, 12.98205, 77.59539], why: "The satellite would mean 8 m per floor"}
     - {id: BLR-BLD-00004, osm: way/668612932, name: Mantri Pinnacle, use: homes, wp: [46, 153], was: [34, 120, 12.9245, 77.6234]}
     - {id: BLR-BLD-00017, osm: way/775660994, name: "Prestige Falcon City, Tower 1", use: homes, was: [32, 120, 12.8812, 77.5746]}
     - {id: BLR-BLD-00019, osm: way/135262280, name: The Leela Palace, use: hotel, was: [19, 70, 12.9622, 77.6472]}
-    - {id: BLR-BLD-00022, osm: way/149418884, name: World Trade Center Bangalore, use: office, wp: [32, 128]}
+    - {id: BLR-BLD-00022, osm: way/149418884, name: World Trade Center Bangalore, use: office, wp: [32, 128], why: "Both sources and the floors agree, and the satellite sees towers of this height too low"}
     - {id: BLR-BLD-00023, osm: way/1241266325, name: The Presidential Tower, use: homes, wp: [50, 161]}
     - {id: BLR-BLD-00024, osm: way/340236135, name: "UB City, UB Tower", use: office, wp: [20, 123], height: 90, take: [floors], why: "height of the highest part in OpenStreetMap"}
-    - {id: BLR-BLD-00025, osm: way/373431282, name: "UB City, Concorde", use: office, wp: [20, 115]}
-    - {id: BLR-BLD-00026, osm: way/1125334910, name: "UB City, Canberra", use: office}
-    - {id: BLR-BLD-00027, osm: way/364528078, name: "UB City, Comet", use: office}
+    - {id: BLR-BLD-00025, osm: way/373431282, name: "UB City, Concorde", use: office, wp: [20, 115], take: [satellite], why: "OpenStreetMap gives the same 60 m for three different towers"}
+    - {id: BLR-BLD-00026, osm: way/1125334910, name: "UB City, Canberra", use: office, take: [satellite], why: "OpenStreetMap gives the same 60 m for three different towers"}
+    - {id: BLR-BLD-00027, osm: way/364528078, name: "UB City, Comet", use: office, take: [satellite], why: "OpenStreetMap gives the same 60 m for three different towers"}
     - {id: BLR-BLD-00028, osm: way/775169703, name: One Trade Tower, use: office, wp: [27, 115]}
     - {id: BLR-BLD-00029, osm: way/1512666762, name: Prestige Kingfisher Towers, use: homes, wp: [34, 122]}
     - {id: BLR-BLD-00030, osm: way/775442588, name: "SNN Clermont, Tower 1", use: homes, wp: [40, 135]}
     - {id: BLR-BLD-00031, osm: way/554240955, name: "Karle Zenith, West Tower", use: homes, wp: [34, 115]}
     - {id: BLR-BLD-00032, osm: way/775664767, name: Sobha Indraprastha, use: homes, wp: [37, 130]}
-    - {id: BLR-BLD-00033, osm: way/1301240315, name: Public Utility Building, use: office, wp: [25, 106], page: "Public Utility Building, Bengaluru, revision 1364620002"}
+    - {id: BLR-BLD-00033, osm: way/340235833, name: Public Utility Building, use: office, wp: [25, 106], page: "Public Utility Building, Bengaluru, revision 1364620002", why: "Both sources and the floors agree, and the satellite sees narrow towers too low"}
     - {id: BLR-BLD-00034, osm: way/327534043, name: Barton Centre, use: office}
     - {id: BLR-BLD-00035, osm: way/411044705, name: Brigade Towers, use: office}
     - {id: BLR-BLD-00036, osm: way/999665470, name: Vayudooth Chambers, use: office}
-    - {id: BLR-BLD-00037, osm: way/377247413, name: Du Parc Trinity, use: office}
+    - {id: BLR-BLD-00037, osm: way/377247413, name: Du Parc Trinity, use: office, why: "5.8 m per floor is a lot, so the floor count may be too low"}
     - {id: BLR-BLD-00038, osm: way/331538351, name: HMG Ambassador, use: office}
     - {id: BLR-BLD-00039, osm: way/296169221, name: Embassy Heights, use: office}
   removed:
@@ -119,33 +126,33 @@ hyderabad:
   parent: IN-TS-HYD
   first_new_sequence: 1
   buildings:
-    - {id: HYD-BLD-00001, osm: way/1498580056, name: Yoo Hyderabad, use: homes, wp: [59, 201.1], why: "Wikipedia expects it to be finished in 2027"}
-    - {id: HYD-BLD-00002, osm: way/1249557149, name: "Prestige High Fields, Tower 1", use: homes}
-    - {id: HYD-BLD-00003, osm: way/1249557150, name: "Prestige High Fields, Tower 2", use: homes}
-    - {id: HYD-BLD-00004, osm: way/1249557151, name: "Prestige High Fields, Tower 3", use: homes}
-    - {id: HYD-BLD-00005, osm: way/1249557156, name: "Prestige High Fields, Tower 4", use: homes}
-    - {id: HYD-BLD-00006, osm: way/1249557155, name: "Prestige High Fields, Tower 5", use: homes}
-    - {id: HYD-BLD-00007, osm: way/1249557154, name: "Prestige High Fields, Tower 6", use: homes}
-    - {id: HYD-BLD-00008, osm: way/1249557153, name: "Prestige High Fields, Tower 7", use: homes}
-    - {id: HYD-BLD-00009, osm: way/1249557152, name: "Prestige High Fields, Tower 8", use: homes}
-    - {id: HYD-BLD-00010, osm: way/1204139329, name: "Prestige High Fields, Tower 9", use: homes}
-    - {id: HYD-BLD-00011, osm: way/1204139330, name: "Prestige High Fields, Tower 10", use: homes}
+    - {id: HYD-BLD-00001, osm: way/1498580056, name: Yoo Hyderabad, use: homes, wp: [59, 201.1], unfinished: "topped out, to be finished in 2027 (Wikipedia, Skyscraper Center)"}
+    - {id: HYD-BLD-00002, osm: way/1249557149, name: "Prestige High Fields, Tower 1", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00003, osm: way/1249557150, name: "Prestige High Fields, Tower 2", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00004, osm: way/1249557151, name: "Prestige High Fields, Tower 3", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00005, osm: way/1249557156, name: "Prestige High Fields, Tower 4", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00006, osm: way/1249557155, name: "Prestige High Fields, Tower 5", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00007, osm: way/1249557154, name: "Prestige High Fields, Tower 6", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00008, osm: way/1249557153, name: "Prestige High Fields, Tower 7", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00009, osm: way/1249557152, name: "Prestige High Fields, Tower 8", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00010, osm: way/1204139329, name: "Prestige High Fields, Tower 9", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
+    - {id: HYD-BLD-00011, osm: way/1204139330, name: "Prestige High Fields, Tower 10", use: homes, also: [34, "Homznspace", "https://www.homznspace.com/prestige-high-fields-hyderabad-reviews/"]}
     - {id: HYD-BLD-00012, osm: way/1133473145, name: Sumadhura Acropolis, use: homes}
-    - {id: HYD-BLD-00013, osm: way/626328379, name: "Golf Edge, Tower A", use: homes}
-    - {id: HYD-BLD-00014, osm: way/1235238469, name: "Golf Edge, Tower B", use: homes}
-    - {id: HYD-BLD-00015, osm: way/1235251874, name: Vamsiram SD Tech Park, use: office}
+    - {id: HYD-BLD-00013, osm: way/626328379, name: "Golf Edge, Tower A", use: homes, also: [30, "Deccan Herald", "https://www.deccanherald.com/business/phoenix-kicks-off-rs2000-crore-infrastructure-projects-162575.html"]}
+    - {id: HYD-BLD-00014, osm: way/1235238469, name: "Golf Edge, Tower B", use: homes, also: [30, "Deccan Herald", "https://www.deccanherald.com/business/phoenix-kicks-off-rs2000-crore-infrastructure-projects-162575.html"]}
+    - {id: HYD-BLD-00015, osm: way/1235251874, name: Vamsiram SD Tech Park, use: office, also: [32, "GharPe", "https://gharpe.com/hyderabad/vamsiram-suvarna-durga-tech-park"]}
     - {id: HYD-BLD-00016, osm: way/1212211122, name: One West - Terminus, use: office}
-    - {id: HYD-BLD-00017, osm: way/1222803959, name: Vamsiram Jyothi Techpark, use: office}
+    - {id: HYD-BLD-00017, osm: way/1222803959, name: Vamsiram Jyothi Techpark, use: office, also: [23, "Houssed", "https://houssed.com/commercial/hyderabad/vamsiram-builders/vamsiram-jyothi-tech-park-149576"]}
     - {id: HYD-BLD-00018, osm: way/1235249271, name: Phoenix Centaurus, use: office}
     - {id: HYD-BLD-00019, osm: way/1235251873, name: "BSR Tech Park, Block 1", use: office}
     - {id: HYD-BLD-00020, osm: way/1235251875, name: "BSR Tech Park, Block 2", use: office}
-    - {id: HYD-BLD-00021, osm: way/625519246, name: Kapil Towers, use: office}
+    - {id: HYD-BLD-00021, osm: way/625519246, name: Kapil Towers, use: office, also: [20, "Houssed", "https://houssed.com/commercial/hyderabad/kapil-properties/kapil-towers-139867"]}
     - {id: HYD-BLD-00022, osm: way/1133394530, name: Sohini Tech Park, use: office}
     - {id: HYD-BLD-00023, osm: way/1251536289, name: Northstar District 1, use: office}
-    - {id: HYD-BLD-00024, osm: way/386897463, name: Waverock Tower 1, use: office}
+    - {id: HYD-BLD-00024, osm: way/386897463, name: Waverock Tower 1, use: office, also: [10, "Business Standard, 2010", "https://www.business-standard.com/article/economy-policy/cm-to-open-waverock-phase-i-today-110060100085_1.html"], take: [also], why: "10 floors fit the height, 16 do not"}
     - {id: HYD-BLD-00025, osm: way/860328529, name: ICICI Bank Hyderabad, use: office}
-    - {id: HYD-BLD-00026, osm: way/859668203, name: Amazon Development Center, use: office}
-    - {id: HYD-BLD-00027, osm: way/342252954, name: Sheraton Hotel, use: hotel}
+    - {id: HYD-BLD-00026, osm: way/859668203, name: Amazon Development Center, use: office, also: [15, "Amazon", "https://www.aboutamazon.in/news/workplace/amazons-largest-office-building-is-in-hyderabad"], stated: [86, "AFP, 2019", "https://www.ibtimes.com/amazon-bets-big-india-mega-office-2825107"]}
+    - {id: HYD-BLD-00027, osm: way/342252954, name: Sheraton Hotel, use: hotel, satellite: middle, why: "Its taller neighbour runs into the edge of the outline, so the middle of the building counts"}
   removed: []
   sites:
     - {id: HYD-PRC-301, osm: way/1120726071, name: Prestige High Fields}

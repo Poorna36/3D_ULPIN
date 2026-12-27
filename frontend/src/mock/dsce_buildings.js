@@ -1,7 +1,8 @@
 // A college campus. Written by backend/scripts/campus_records.py; do not edit. Same content as backend/ulpin3d/api/demo/campus.py.
-// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Floors were told by a person who knows the campus, heights are assumed.
+// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Floors were told by a person who knows the campus, their heights are assumed.
 
-// Buildings nobody told us the floors of. Only the outline is known.
+// Buildings nobody told us the floors of. `height` was estimated by Google from satellite pictures of June 2023 (Open Buildings 2.5D
+// Temporal, CC BY 4.0). It is null where the building is too small or the estimate not clear.
 export const OUTLINES = [
  {
   "number": 1,
@@ -43,7 +44,7 @@ export const OUTLINES = [
     12.9083492
    ]
   ],
-  "height": null
+  "height": 18.5
  },
  {
   "number": 2,
@@ -163,7 +164,7 @@ export const OUTLINES = [
     12.9085356
    ]
   ],
-  "height": null
+  "height": 12.5
  },
  {
   "number": 6,
@@ -197,7 +198,7 @@ export const OUTLINES = [
     12.9086285
    ]
   ],
-  "height": null
+  "height": 35.0
  },
  {
   "number": 7,
@@ -291,7 +292,7 @@ export const OUTLINES = [
     12.90912
    ]
   ],
-  "height": null
+  "height": 20.0
  },
  {
   "number": 8,
@@ -369,7 +370,7 @@ export const OUTLINES = [
     12.9091105
    ]
   ],
-  "height": null
+  "height": 9.5
  },
  {
   "number": 11,
@@ -435,7 +436,7 @@ export const OUTLINES = [
     12.9087354
    ]
   ],
-  "height": null
+  "height": 12.0
  },
  {
   "number": 12,
@@ -461,7 +462,7 @@ export const OUTLINES = [
     12.9084602
    ]
   ],
-  "height": null
+  "height": 8.0
  },
  {
   "number": 13,
@@ -535,7 +536,7 @@ export const OUTLINES = [
     12.9087694
    ]
   ],
-  "height": null
+  "height": 22.0
  },
  {
   "number": 14,
@@ -561,7 +562,7 @@ export const OUTLINES = [
     12.9089348
    ]
   ],
-  "height": null
+  "height": 20.5
  },
  {
   "number": 15,
@@ -619,7 +620,7 @@ export const OUTLINES = [
     12.9082713
    ]
   ],
-  "height": null
+  "height": 29.5
  },
  {
   "number": 16,
@@ -645,7 +646,7 @@ export const OUTLINES = [
     12.9077378
    ]
   ],
-  "height": null
+  "height": 14.0
  },
  {
   "number": 17,
@@ -679,7 +680,7 @@ export const OUTLINES = [
     12.9083658
    ]
   ],
-  "height": null
+  "height": 13.0
  },
  {
   "number": 18,
@@ -713,7 +714,7 @@ export const OUTLINES = [
     12.9081296
    ]
   ],
-  "height": null
+  "height": 8.5
  },
  {
   "number": 19,
@@ -747,7 +748,7 @@ export const OUTLINES = [
     12.9074101
    ]
   ],
-  "height": null
+  "height": 20.5
  },
  {
   "number": 20,
@@ -781,7 +782,7 @@ export const OUTLINES = [
     12.9077737
    ]
   ],
-  "height": null
+  "height": 18.5
  },
  {
   "number": 21,
@@ -807,7 +808,7 @@ export const OUTLINES = [
     12.9077088
    ]
   ],
-  "height": null
+  "height": 19.0
  },
  {
   "number": 22,
@@ -885,7 +886,7 @@ export const OUTLINES = [
     12.9075414
    ]
   ],
-  "height": null
+  "height": 9.5
  },
  {
   "number": 25,
@@ -911,7 +912,7 @@ export const OUTLINES = [
     12.9082778
    ]
   ],
-  "height": null
+  "height": 40.0
  },
  {
   "number": 27,
@@ -989,7 +990,7 @@ export const OUTLINES = [
     12.9076939
    ]
   ],
-  "height": null
+  "height": 32.0
  },
  {
   "number": 28,
@@ -1015,7 +1016,7 @@ export const OUTLINES = [
     12.9084006
    ]
   ],
-  "height": null
+  "height": 8.5
  },
  {
   "number": 29,
@@ -1041,7 +1042,7 @@ export const OUTLINES = [
     12.9078445
    ]
   ],
-  "height": null
+  "height": 15.0
  },
  {
   "number": 30,
@@ -1067,7 +1068,7 @@ export const OUTLINES = [
     12.9079646
    ]
   ],
-  "height": null
+  "height": 8.5
  },
  {
   "number": 31,
@@ -1101,7 +1102,7 @@ export const OUTLINES = [
     12.9082572
    ]
   ],
-  "height": null
+  "height": 9.0
  },
  {
   "number": 32,
@@ -1127,7 +1128,7 @@ export const OUTLINES = [
     12.9080686
    ]
   ],
-  "height": null
+  "height": 7.0
  },
  {
   "number": 33,
@@ -1177,7 +1178,7 @@ export const OUTLINES = [
     12.9072901
    ]
   ],
-  "height": null
+  "height": 15.0
  },
  {
   "number": 34,
@@ -1203,7 +1204,7 @@ export const OUTLINES = [
     12.9071927
    ]
   ],
-  "height": null
+  "height": 8.0
  },
  {
   "number": 35,
@@ -1273,7 +1274,7 @@ export const OUTLINES = [
     12.9073589
    ]
   ],
-  "height": null
+  "height": 16.5
  },
  {
   "number": 36,
@@ -1299,7 +1300,7 @@ export const OUTLINES = [
     12.9068172
    ]
   ],
-  "height": null
+  "height": 30.5
  },
  {
   "number": 37,
@@ -1337,7 +1338,7 @@ export const OUTLINES = [
     12.9066294
    ]
   ],
-  "height": null
+  "height": 16.5
  }
 ];
 
@@ -1494,7 +1495,7 @@ const dsceBuildings = [
   "roof_elevation": 917.2,
   "height": 7.2,
   "floor_count": 2,
-  "source": "Outline: OpenStreetMap way/347591751. Floors: told by a person who knows the campus, not measured. Height: 3.6 m per floor, assumed",
+  "source": "Outline: OpenStreetMap way/347591751. Floors: told by a person who knows the campus, not measured. Height: 3.6 m per floor, assumed. Satellite, June 2023: about 9 m",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
