@@ -1,5 +1,5 @@
 # Tesseract Startup Script for PowerShell
-#   .\run.ps1 [-Compute auto|normal|high]     which mode to use, see docs/guides/gpu_modes.md
+#   .\run.ps1 [-Compute auto|normal|high]     which mode to use
 param([ValidateSet("auto", "normal", "high")][string]$Compute = "auto")
 $env:ULPIN_COMPUTE = $Compute
 Write-Host "===================================================" -ForegroundColor Cyan
@@ -7,7 +7,7 @@ Write-Host " Starting Tesseract System (Backend + Frontend)" -ForegroundColor Gr
 Write-Host "===================================================" -ForegroundColor Cyan
 
 Write-Host "`n[1/2] Starting FastAPI Backend on http://127.0.0.1:8000 ..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -m uvicorn --app-dir src ulpin3d.api.main:app --host 127.0.0.1 --port 8000"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -m uvicorn --app-dir backend ulpin3d.api.main:app --host 127.0.0.1 --port 8000"
 
 Write-Host "[2/2] Starting React + Vite Frontend on http://127.0.0.1:5173 ..." -ForegroundColor Yellow
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location frontend; npm run dev -- --host 127.0.0.1 --port 5173"

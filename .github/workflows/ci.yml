@@ -20,15 +20,11 @@ jobs:
             requirements.txt
             pyproject.toml
       - run: python -m pip install -e ".[dev]"
-      - run: python -m ruff check src tests scripts experiments
-      - run: python scripts/check_docs.py
-      - name: Numbers in the documents and the paper match the result files
-        run: python scripts/results_page.py --check && python scripts/check_claims.py
-      - name: Every source of the paper is in the table of checked citations
-        run: python research/tools/check_quotes.py
+      - run: python -m ruff check backend ml .github/scripts
+      - run: python .github/scripts/check_docs.py
+      - name: Numbers in the README and the model cards match the result files
+        run: python ml/check_claims.py
       - run: python -m pytest -q
-      - name: Locked documents are unchanged
-        run: sha256sum --check docs/problem/SHA256SUMS
   site:
     runs-on: ubuntu-latest
     defaults:

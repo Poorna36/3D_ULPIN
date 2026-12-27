@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-    <img src="docs/images/logo-light.svg" alt="" width="88">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/logo-dark.svg">
+    <img src=".github/images/logo-light.svg" alt="" width="88">
   </picture>
 </p>
 
@@ -24,12 +24,12 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#results">Results</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="paper/draft.pdf">Paper</a> ·
+  <a href="https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/README.md">Documentation</a> ·
+  <a href="https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/paper/draft.pdf">Paper</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
-![A tower in 3D: every floor is a slab of its own, and the panel shows the proposed ID of the chosen floor](docs/images/building.png)
+![A tower in 3D: every floor is a slab of its own, and the panel shows the proposed ID of the chosen floor](.github/images/building.png)
 <p align="center"><sub>Every floor gets its own proposed ID. The rooms in this view are invented, as the badge says.</sub></p>
 
 > [!IMPORTANT]
@@ -62,16 +62,16 @@ The website, called Tesseract, puts all of this on a 3D globe:
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/city.jpg" alt="Singapore on the globe, with demonstration buildings and their proposed IDs"></td>
-    <td width="50%" valign="top"><img src="docs/images/walk.png" alt="First-person view inside a flat on floor 9, with a small floor plan in the corner"></td>
+    <td width="50%" valign="top"><img src=".github/images/city.jpg" alt="Singapore on the globe, with demonstration buildings and their proposed IDs"></td>
+    <td width="50%" valign="top"><img src=".github/images/walk.png" alt="First-person view inside a flat on floor 9, with a small floor plan in the corner"></td>
   </tr>
   <tr>
     <td valign="top"><b>City.</b> Search a building and see the proposed ID of each floor.</td>
     <td valign="top"><b>First-person walk.</b> Go through every floor. The rooms are invented.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/flats.png" alt="A real floor plan of 29 rooms, grouped into flats by the model, with a confidence for each flat"></td>
-    <td width="50%" valign="top"><img src="docs/images/survey.png" alt="A laser scan is compared with the registered shape: the top height fails, the rest passes"></td>
+    <td width="50%" valign="top"><img src=".github/images/flats.png" alt="A real floor plan of 29 rooms, grouped into flats by the model, with a confidence for each flat"></td>
+    <td width="50%" valign="top"><img src=".github/images/survey.png" alt="A laser scan is compared with the registered shape: the top height fails, the rest passes"></td>
   </tr>
   <tr>
     <td valign="top"><b>Rooms to flats.</b> On this real Swiss plan the model gets 2 of 3 flats exactly right, and it is least sure about the two proposals that are wrong.</td>
@@ -92,9 +92,9 @@ Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>
 | Can floors be counted from outside? | New York: the range holds the truth in 95.8% of cases. **India: only 84.2%** | 117,143 and 374 buildings (E5, E6) |
 
 > [!WARNING]
-> **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](docs/evaluation/limitations.md) before you rely on any of this.
+> **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md) before you rely on any of this.
 
-All eleven experiments are in [results.md](docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number in the documents with the result files.
+All eleven experiments are in [results.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number on this page with the result files.
 
 ## Quick start
 
@@ -128,19 +128,19 @@ Then start it with `.\run.ps1`, or `run.bat` in the command prompt. CI does not 
 
 | Command | What it does |
 |---|---|
-| `./run.sh --demo` | A finished build with an empty registry, for showing it live ([route](talk/demo.md)) |
+| `./run.sh --demo` | A finished build with an empty registry, for showing it live ([route](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/talk/demo.md)) |
 | `./run.sh --odm` | Also starts the worker that turns drone photos into 3D (Docker) |
-| `./run.sh --odm --compute high` | Uses an NVIDIA card. See [GPU modes](docs/guides/gpu_modes.md) |
+| `./run.sh --odm --compute high` | Uses an NVIDIA card. See [GPU modes](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/guides/gpu_modes.md) |
 | `API_PORT=8031 WEB_PORT=5181 ./run.sh` | Other ports, for example beside an older copy |
 
 The globe works without any account, with flat terrain and without the 3D city. For those, put a free [Cesium ion](https://ion.cesium.com/tokens) token into `frontend/.env.local`; see
-[`.env.example`](frontend/.env.example). All settings: [configuration.md](docs/specification/configuration.md).
+[`.env.example`](frontend/.env.example). All settings: [configuration.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md).
 
 </details>
 
 ### Ask the decision rule
 
-A wall must stand at least 3.00 m from the boundary, and a survey measured 2.90 m. Save this as `example.py` and run it with `PYTHONPATH=src .venv/bin/python example.py`:
+A wall must stand at least 3.00 m from the boundary, and a survey measured 2.90 m. Save this as `example.py` and run it with `PYTHONPATH=backend .venv/bin/python example.py`:
 
 ```python
 from ulpin3d.validation.decision import decide
@@ -164,7 +164,7 @@ curl -s http://127.0.0.1:8000/allocate -H "Content-Type: application/json" \
   -d '{"parent_ulpin": "SYNTHETIC0002A", "cls": "U", "geometry": {"extents": [10, 8, 3]}}'
 ```
 
-The answer holds the new ID, `SYNTHETIC0002A-B0000-U00001-3`, a random public ID, and the key of the shape. All requests: [api.md](docs/specification/api.md).
+The answer holds the new ID, `SYNTHETIC0002A-B0000-U00001-3`, a random public ID, and the key of the shape. All requests: [api.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/api.md).
 
 ## How it works
 
@@ -185,39 +185,47 @@ flowchart LR
 3. **Every record says where it comes from:** real, proxy, synthetic or unverified.
 4. **Geometry from photos or scans is not proof of a legal boundary.**
 
-All eleven stages, with the module behind each: [architecture.md](docs/specification/architecture.md).
+All eleven stages, with the module behind each: [architecture.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/architecture.md).
 
 ## Finding your way
 
-| Folder | Content |
+```text
+backend/    ulpin3d/       Python package: identity, evidence, reconstruction, delineation, validation, rights, simulation, server
+            data/          Reference data with source, licence and label
+            tests/         Unit, integration, conformance and regression tests
+            scripts/       Tools: check the live demo, fetch building outlines
+frontend/                  Website: React, CesiumJS, Three.js
+ml/         experiments/   One script for each question, E1 to E11
+            models/        Small trained models with their cards
+            results/       One result file for each experiment
+```
+
+The papers and all longer documents are on a branch of their own, [`papers-and-docs`](https://github.com/piyushshukla11/3D_ULPIN/tree/papers-and-docs):
+
+| Folder there | Content |
 |---|---|
-| [`src/ulpin3d`](src/ulpin3d) | Python package: identity, evidence, reconstruction, delineation, validation, rights, simulation, server |
-| [`frontend`](frontend) | Website: React, CesiumJS, Three.js |
-| [`experiments`](experiments), [`results`](results) | One script and one result file for each question, E1 to E11 |
-| [`models`](models/README.md), [`data`](docs/specification/data.md) | Small models with their cards; data with source, licence and label |
-| [`docs`](docs/README.md) | Specification, methods, evaluation, guides, decisions |
-| [`research`](research/README.md) | Literature, law, datasets, similar projects, and an audit of this code |
-| [`paper`](paper/README.md), [`talk`](talk/README.md) | Draft of the paper; slides, live demo and likely questions |
-| [`tests`](docs/guides/testing.md) | Unit, integration, conformance and regression tests |
+| [`docs`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/README.md) | Specification, methods, evaluation, guides, decisions |
+| [`paper`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/paper/README.md), [`talk`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/talk/README.md) | Draft of the paper; slides, live demo and likely questions |
+| [`research`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/research/README.md) | Literature, law, datasets, similar projects, and an audit of this code |
 
 ## Roadmap
 
 - [ ] One Indian building with its approved plan, a drone survey and an indoor scan
 - [ ] High-end mode measured on an NVIDIA card
-- [ ] Review of the [statute register](data/reference/statutes.yaml) by a lawyer
+- [ ] Review of the [statute register](backend/data/reference/statutes.yaml) by a lawyer
 - [ ] Training on Indian floor plans, if the first step shows that it is needed
 - [ ] A trial with people who examine plans for a living
 - [ ] Accounts, encryption and backups, before any real record is stored
 
-What each step needs, and when it is done: [plan.md](docs/plan.md).
+What each step needs, and when it is done: [plan.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/plan.md).
 
 ## Contributing
 
-Help is welcome, most of all Indian floor plans or surveys that may be published, and knowledge of the law. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please follow the
-[code of conduct](CODE_OF_CONDUCT.md).
+Help is welcome, most of all Indian floor plans or surveys that may be published, and knowledge of the law. Start with [CONTRIBUTING.md](.github/CONTRIBUTING.md), and please follow the
+[code of conduct](.github/CODE_OF_CONDUCT.md).
 
 - Found a bug or have an idea? [Open an issue](https://github.com/Poorna36/3D_ULPIN/issues).
-- Found a security problem? Do not open an issue; see [SECURITY.md](SECURITY.md). **The server has no login**, so do not store real records in it.
+- Found a security problem? Do not open an issue; see [SECURITY.md](.github/SECURITY.md). **The server has no login**, so do not store real records in it.
 
 ## Citing
 
@@ -240,5 +248,5 @@ GitHub offers the same under *Cite this repository*, from [CITATION.cff](CITATIO
 
 ## Thanks
 
-This project answers problem statement [SIH26011](docs/problem/ps.md), *3D ULPIN Generation and Vertical Property Mapping System*. It builds on open data from Archilyse (Swiss Dwellings), the City of
+This project answers problem statement [SIH26011](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/problem/ps.md), *3D ULPIN Generation and Vertical Property Mapping System*. It builds on open data from Archilyse (Swiss Dwellings), the City of
 New York, IGN France (FLAIR-HUB), AHN, BAG and Beeldmateriaal Nederland, Overture Maps and OpenStreetMap, and on CesiumJS, Three.js, React, FastAPI, ONNX Runtime and OpenDroneMap.

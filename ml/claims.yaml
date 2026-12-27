@@ -1,0 +1,72 @@
+# Every number that the README and the model cards take from an experiment, and where it comes from.
+#
+#   name: {from: [result file, key, key, ...], as: how it is written, in: [documents that quote it]}
+#
+# ml/check_claims.py compares them, and it stops at any number that is listed nowhere. CI runs it.
+# The longer list for the documents, the paper and the slides is on the branch papers-and-docs.
+
+documents:
+  readme: README.md
+  models: ml/models/README.md
+
+# Documents that may quote any result below without being named there.
+free: []
+
+results:
+  # E2, natural key
+  keyFlats: {from: [E02_keys, flats], as: count, in: [readme]}
+  keyFive: {from: [E02_keys, results, "M2: 50 cm cells, offset per corner", survives_survey_error_m, "0.05", share], as: percent 1, in: [readme]}
+  keyRoundFive: {from: [E02_keys, results, "corners rounded to 10 cm", survives_survey_error_m, "0.05", share], as: percent 2, in: [readme]}
+
+  # E3, decision rule
+  oursAccusedTwo: {from: [E03_defects, summary, M1, "0.02", worst_false_alarm], as: percent 1, in: [readme]}
+  fixedAccusedFifty: {from: [E03_defects, summary, fixed limits, "0.5", worst_false_alarm], as: percent 1, in: [readme]}
+
+  # E5, floors in New York
+  floorTrain: {from: [E05_floors, buildings, train], as: count, in: [models]}
+  floorCalibration: {from: [E05_floors, buildings, calibration], as: count, in: [models]}
+  floorTest: {from: [E05_floors, buildings, test], as: count, in: [readme, models]}
+  floorHolds: {from: [E05_floors, results, all, range_holds_truth], as: percent 1, in: [readme, models]}
+
+  # E6, floors in India
+  indiaBuildings: {from: [E06_india, buildings, plausible], as: count, in: [readme]}
+  indiaHolds: {from: [E06_india, results, New York as it is, range_holds_truth], as: percent 1, in: [readme, models]}
+
+  # E7, rooms to flats
+  flatsTest: {from: [E07_units, flats], as: count, in: [readme, models]}
+  storeysTest: {from: [E07_units, storeys], as: count, in: [models]}
+  sitesTest: {from: [E07_units, sites], as: count, in: [models]}
+  storeysTrain: {from: [models/units/network_training.json, storeys, train], as: count, in: [models]}
+  flatsBoth: {from: [E07_units, results, labels and doors, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [readme, models]}
+  flatsLabels: {from: [E07_units, results, labels only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
+  flatsDoors: {from: [E07_units, results, doors only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
+  flatsShapes: {from: [E07_units, results, shapes only, "M3: both models + optimiser", flats_recovered], as: percent 1, in: [models]}
+  simpleBoth: {from: [E07_units, results, labels and doors, doors and openings, flats_recovered], as: percent 1, in: [readme]}
+  drawnStoreys: {from: [E07_units, invented_storeys, storeys], as: count, in: [models]}
+  drawnFlats: {from: [E07_units, invented_storeys, flats], as: count, in: [models]}
+  repMHomeBothLow: {from: [E07_repeat, results, M3, real homes, labels and doors, lowest], as: points 1, in: [readme, models]}
+  repMHomeBothHigh: {from: [E07_repeat, results, M3, real homes, labels and doors, highest], as: points 1, in: [readme, models]}
+  repMDrawnBothLow: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, lowest], as: points 1, in: [models]}
+  repMDrawnBothHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, highest], as: points 1, in: [models]}
+
+  # E8, buildings
+  iouSmall: {from: [E08_buildings, results, flair-tiny + heights, iou], as: number 3, in: [models]}
+  iouLarge: {from: [E08_buildings, results, flair-large + heights, iou], as: number 3, in: [models]}
+
+constants:
+  everywhere:
+    "95%": certainty for PASS and FAIL, coverage promised by M4, confidence level of the intervals
+    "5%": false alarms allowed per kind of check
+  readme:
+    "2.90": measured distance in the example
+    "3.00": required distance in the example
+  models:
+    "82.4%": building overlap of the small photo model, published by IGN
+    "84.0%": the same for the large model
+    "2.4": size of the network in MB
+    "1.8": size of the boosted trees in MB
+    "1.4": size of the floor model in MB
+    "0.001": largest difference that the conversion accepts (compute/fetch.py)
+
+# Versions and licences, no measurements
+phrases: ['CC BY 4\.0', 'Etalab 2\.0', '[vV]\d+(\.\d+)+', 'Python 3\.\d+', 'Node \d+\.\d+(, \d+\.\d+)?', 'CityJSON 2\.0', 'IFC 4\.3']

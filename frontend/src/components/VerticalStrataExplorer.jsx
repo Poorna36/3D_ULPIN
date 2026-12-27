@@ -7,7 +7,7 @@ export default function VerticalStrataExplorer({ building, onClose, onHighlightC
   if (!building) return null;
 
   const id = (cls, building_seq = building.bld_seq) => formatRID(building.parent_ulpin || '', building_seq, cls, '00001');
-  // Legal basis: data/reference/statutes.yaml. "Assumed" means that we found no law for it.
+  // Legal basis: backend/data/reference/statutes.yaml. "Assumed" means that we found no law for it.
   const strataLayers = [
     {
       cls: 'A',

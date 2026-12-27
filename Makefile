@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 export TMPDIR := $(CURDIR)/runs/.tmp
 
-.PHONY: slides setup setup-nvidia setup-intel test test-backend test-site lint run demo demo-check data models experiments tables reproduce
+.PHONY: setup setup-nvidia setup-intel test test-backend test-site lint run demo demo-check data models experiments reproduce
 setup:
 	test -x $(PY) || python3 -m venv .venv
 	$(PY) -m pip install -q -e ".[dev]"
@@ -9,9 +9,9 @@ setup:
 
 # The builds of ONNX Runtime replace each other; only one can be installed.
 setup-nvidia: setup
-	$(PY) scripts/nvidia_runtime.py
+	$(PY) backend/scripts/nvidia_runtime.py
 	$(PY) -m pip uninstall -q -y onnxruntime onnxruntime-openvino
-	$(PY) -m pip install -q "$$($(PY) scripts/nvidia_runtime.py)"
+	$(PY) -m pip install -q "$$($(PY) backend/scripts/nvidia_runtime.py)"
 
 setup-intel: setup
 	$(PY) -m pip uninstall -q -y onnxruntime onnxruntime-gpu
@@ -27,38 +27,36 @@ test-site:
 	cd frontend && npm test
 
 lint:
-	$(PY) -m ruff check src tests scripts experiments
-	$(PY) scripts/check_docs.py
-	$(PY) scripts/results_page.py --check
-	$(PY) scripts/check_claims.py
-	$(PY) research/tools/check_quotes.py
+	$(PY) -m ruff check backend ml .github/scripts
+	$(PY) .github/scripts/check_docs.py
+	$(PY) ml/check_claims.py
 	cd frontend && npm run lint
 
 run:
 	./run.sh
 
-# Showing the project live: talk/demo.md
+# For showing the project live: a finished build and an empty registry
 demo:
 	./run.sh --demo
 
 # In a second terminal, while `make demo` runs. OFFLINE=1 cuts the internet off.
 demo-check:
 	$(PY) -c "import playwright" 2>/dev/null || ($(PY) -m pip install -q -e ".[demo]" && $(PY) -m playwright install chromium)
-	$(PY) scripts/demo_check.py $(if $(OFFLINE),--offline --wait 5)
+	$(PY) backend/scripts/demo_check.py $(if $(OFFLINE),--offline --wait 5)
 
-# --- Repeating the experiments: docs/guides/reproduce.md ---------------------------------------------------------------
-# COMPUTE=high runs E8 and E11 on an NVIDIA card and writes to results/high/.
+# --- Repeating the experiments. Pages, figures and slides are made from the results on the branch papers-and-docs ---
+# COMPUTE=high runs E8 and E11 on an NVIDIA card and writes to ml/results/high/.
 COMPUTE ?= normal
-OPEN := data/external
-RUN := $(PY) -W ignore experiments
+OPEN := ml/data
+RUN := $(PY) -W ignore ml/experiments
 
 data:
-	$(PY) experiments/fetch.py
+	$(PY) ml/experiments/fetch.py
 
 models:
-	test -f models/photo/flair-tiny.onnx -a -f models/photo/flair-large.onnx || $(PY) -m pip install -q -e ".[convert]"
-	test -f models/photo/flair-tiny.onnx || $(PY) -m ulpin3d.compute.fetch fetch flair-tiny
-	test -f models/photo/flair-large.onnx || $(PY) -m ulpin3d.compute.fetch fetch flair-large
+	test -f ml/models/photo/flair-tiny.onnx -a -f ml/models/photo/flair-large.onnx || $(PY) -m pip install -q -e ".[convert]"
+	test -f ml/models/photo/flair-tiny.onnx || $(PY) -m ulpin3d.compute.fetch fetch flair-tiny
+	test -f ml/models/photo/flair-large.onnx || $(PY) -m ulpin3d.compute.fetch fetch flair-large
 
 experiments: data models
 	mkdir -p $(TMPDIR)
@@ -77,15 +75,5 @@ experiments: data models
 	$(RUN)/E10_speed/run.py
 	$(RUN)/E11_modes/run.py --mode $(COMPUTE)
 
-# Slides of the talk. Overwrites changes made in PowerPoint.
-slides:
-	$(PY) -c "import pptx" 2>/dev/null || $(PY) -m pip install -q -e ".[talk]"
-	$(PY) scripts/slides.py
-
-tables:
-	$(PY) scripts/results_page.py
-	$(PY) scripts/figures.py
-	$(PY) scripts/check_claims.py --paper
-
-reproduce: experiments tables
-	$(PY) scripts/check_claims.py
+reproduce: experiments
+	$(PY) ml/check_claims.py

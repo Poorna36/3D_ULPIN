@@ -6,7 +6,7 @@
 #   ./run.sh --compute auto|normal|high   which mode to use (default auto); with
 #                       --odm, high starts the NVIDIA worker
 #   ./run.sh --demo     for showing it live: a finished build of the site, an empty registry
-#                       and ports of its own (8031 and 5181), see talk/demo.md
+#                       and ports of its own (8031 and 5181)
 #   API_PORT=8031 WEB_PORT=5181 ./run.sh   other ports, for example beside an older copy
 # First run creates .venv and installs dependencies.
 set -euo pipefail
@@ -75,7 +75,7 @@ fi
 mkdir -p runs/.tmp
 export TMPDIR="${TMPDIR:-$PWD/runs/.tmp}"
 
-.venv/bin/python -m uvicorn --app-dir src ulpin3d.api.main:app --host 127.0.0.1 --port "$API_PORT" &
+.venv/bin/python -m uvicorn --app-dir backend ulpin3d.api.main:app --host 127.0.0.1 --port "$API_PORT" &
 API_PID=$!
 (cd frontend && exec "${WEB[@]}") &
 WEB_PID=$!
