@@ -74,6 +74,7 @@ experiments: data models
 	$(RUN)/E09_ranking/run.py
 	$(RUN)/E10_speed/run.py
 	$(RUN)/E11_modes/run.py --mode $(COMPUTE)
+	$(RUN)/E12_measured_heights/run.py $(OPEN)/osm/satellite_heights.csv
 
 reproduce: experiments
 	$(PY) ml/check_claims.py

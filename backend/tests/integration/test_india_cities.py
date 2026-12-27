@@ -135,7 +135,8 @@ def what_the_sources_say():
     both = [(int(levels), e["wp"][0]) for i, e in ENTRY.items() if e.get("wp") and (levels := OSM[i]["osm_tags"].get("building:levels"))]
     records, old = {b["building_id"]: b for b in RECORDS}, {i: e["was"] for i, e in ENTRY.items() if e.get("was")}
     moved = [math.hypot((records[i]["lon"] - lon) * 111_320 * math.cos(math.radians(lat)), (records[i]["lat"] - lat) * 110_574) for i, (_, _, lat, lon) in old.items()]
-    return {"buildings": len(ENTRY), "both sources": len(both), "of these different": sum(a != b for a, b in both), "old and kept": len(old),
+    basis = [b["height_basis"] for b in RECORDS]
+    return {"heights stated": basis.count("stated"), "heights from space": basis.count("satellite"), "heights assumed": basis.count("assumed"), "buildings": len(ENTRY), "both sources": len(both), "of these different": sum(a != b for a, b in both), "old and kept": len(old),
             "moved by at least m": round(min(moved)), "moved by at most km": round(max(moved) / 1000),
             "old with wrong floors": sum(records[i]["floor_count"] != was[0] for i, was in old.items())}
 

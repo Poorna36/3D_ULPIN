@@ -439,9 +439,19 @@ index = [
         "crs": "EPSG:4326",
         "datum": "WGS84",
         "license": "ODbL-1.0",
-        "url_or_ref": "OpenStreetMap, read on 2026-12-26 (backend/scripts/fetch_city.py)",
+        "url_or_ref": f"OpenStreetMap, read on 2026-12-{26 if city == 'hyderabad' else 27} (backend/scripts/fetch_city.py)",
         "notes": "Outlines of demonstration buildings and sites. Floors and heights were entered by volunteers and are unverified"
-    } for city in ("bengaluru", "mumbai", "hyderabad"))
+    } for city in ("bengaluru", "mumbai", "hyderabad")),
+    *({
+        "file_path": f"backend/data/reference/{place}_heights.json",
+        "source_id": f"{place}_heights",
+        "data_provenance": "UNVERIFIED",
+        "crs": "EPSG:4326",
+        "datum": "height above the ground",
+        "license": "CC-BY-4.0",
+        "url_or_ref": "Google Open Buildings 2.5D Temporal, June 2023, read on 2026-12-27 (backend/scripts/fetch_heights.py)",
+        "notes": "Heights that a model estimated from satellite pictures. A second opinion, not a survey"
+    } for place in ("bengaluru", "mumbai", "hyderabad", "dsce"))
 ]
 
 with open("backend/data/PROVENANCE_INDEX.json", "w", encoding="utf-8") as f:

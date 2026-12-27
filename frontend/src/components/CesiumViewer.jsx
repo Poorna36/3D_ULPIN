@@ -1925,7 +1925,7 @@ export default function CesiumViewer({
           polygon: known ? {
             hierarchy: new PolygonHierarchy(ring), height: 0, extrudedHeight: o.height,
             heightReference: HeightReference.RELATIVE_TO_GROUND, extrudedHeightReference: HeightReference.RELATIVE_TO_GROUND,
-            material: Color.fromCssColorString('#c4c4c4').withAlpha(0.92), outline: true, outlineColor: Color.fromCssColorString('#f5f5f5'),
+            material: Color.fromCssColorString('#c4c4c4'), outline: true, outlineColor: Color.fromCssColorString('#f5f5f5'),
             shadows: ShadowMode.DISABLED,
           } : { hierarchy: new PolygonHierarchy(ring), material: Color.fromCssColorString('#d4d4d4').withAlpha(0.28), classificationType: ClassificationType.BOTH },
           ...(known ? {} : { polyline: { positions: [...ring, ring[0]], clampToGround: true, width: 2, material: Color.fromCssColorString('#f5f5f5').withAlpha(0.9), classificationType: ClassificationType.BOTH } }),
@@ -2052,9 +2052,11 @@ export default function CesiumViewer({
     const sphereRadius = Math.max(absH * 0.65, 50);
     const sphere = new BoundingSphere(center, sphereRadius);
 
-    // Far enough back to show the whole height, and steep enough to look over the neighbours in a dense city.
+    // Far enough back to show the whole height and width, and steep enough to look over the neighbours in a dense city.
     const rangeMultiplier = b.is_underground ? 1.2 : 2.3;
-    const range = Math.max(absH * rangeMultiplier, 180);
+    const kx = 111320 * Math.cos(CesiumMath.toRadians(b.lat));
+    const halfWidth = Math.max(0, ...(b.footprint || []).map(([lon, lat]) => Math.hypot((lon - b.lon) * kx, (lat - b.lat) * 110574)));
+    const range = Math.max(absH * rangeMultiplier, halfWidth * 4, 180);
     const offset = new HeadingPitchRange(
       CesiumMath.toRadians(32),   // heading: camera is SSW of building, looking NNE
       CesiumMath.toRadians(-42),

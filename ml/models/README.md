@@ -28,7 +28,7 @@ Two models answer together: `network.onnx` and the pair `trees_same_flat.onnx`, 
 | Type | Boosted trees, 1.4 MB, with conformal calibration in `calibration.json` |
 | Training data | New York City [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) and [PLUTO](https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change), 405,265 buildings; 58,419 more for calibration |
 | Test | 117,143 buildings in other city blocks: the range holds the true count in 95.8% (`ml/results/E05_floors.json`) |
-| Limits | The promise **does not hold in India**: 84.2% on volunteer data from Mumbai and Bengaluru (`ml/results/E06_india.json`). Use `FloorCounter.adapt` with local buildings; above 5 floors expect "cannot tell" |
+| Limits | The promise **does not hold in India**: 84.2% on volunteer data from Mumbai and Bengaluru (`ml/results/E06_india.json`). Use `FloorCounter.adapt` with local buildings; above 5 floors expect "cannot tell". **Not used with heights estimated from space:** there the range holds the truth in only 60.5% to 79.6% of cases, and after tuning on other Indian cities it answers nothing (`ml/results/E12_measured_heights.json`) |
 
 ## photo/flair-tiny.onnx and photo/flair-large.onnx: buildings in aerial photos (H1)
 

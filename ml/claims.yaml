@@ -32,6 +32,12 @@ results:
   indiaBuildings: {from: [E06_india, buildings, plausible], as: count, in: [readme]}
   indiaHolds: {from: [E06_india, results, New York as it is, range_holds_truth], as: percent 1, in: [readme, models]}
 
+  # E12, heights from space
+  spaceLow: {from: [E12_measured_heights, heights, 15 to 30 m, high, typical_error], as: number 1, in: [readme]}
+  spaceHigh: {from: [E12_measured_heights, heights, 30 to 60 m, high, typical_error], as: number 1, in: [readme]}
+  spaceFloorsLow: {from: [E12_measured_heights, floors, "bengaluru, as it is", range_holds_truth], as: percent 1, in: [models]}
+  spaceFloorsHigh: {from: [E12_measured_heights, floors, "hyderabad, as it is", range_holds_truth], as: percent 1, in: [models]}
+
   # E7, rooms to flats
   flatsTest: {from: [E07_units, flats], as: count, in: [readme, models]}
   storeysTest: {from: [E07_units, storeys], as: count, in: [models]}

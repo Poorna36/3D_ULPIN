@@ -168,7 +168,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
                 <li key={f.finding_id} style={{ marginTop: '4px' }}>
                   <button className="btn btn-ghost" onClick={() => select(f, f.tier)}
                           style={{ fontSize: '12px', padding: '3px 8px', textAlign: 'left', whiteSpace: 'normal' }}>
-                    {f.tier} · {f.severity} · {f.finding_type}
+                    {f.tier} · {f.severity} · {f.finding_type === 'Not verifiable' ? f.message : f.finding_type}
                   </button>
                 </li>
               ))}
