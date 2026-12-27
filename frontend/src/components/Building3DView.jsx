@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { floorKind, getFloorRooms, typeColor } from '../utils/floorLayouts.js';
+import { floorKind, getFloorRooms, roomsNotice, typeColor } from '../utils/floorLayouts.js';
+import { plateOf } from '../utils/walkLayout.js';
 import { getFloorULPIN } from '../utils/ulpinGenerator.js';
 
 export default function Building3DView({
@@ -25,11 +26,13 @@ export default function Building3DView({
   const [ulpinCopied, setUlpinCopied] = useState(false);
 
   // Building geometry metrics in Three.js units (1 unit = 1 metre)
-  const BLDG_W = 38;
-  const BLDG_D = 26;
+  const { w: BLDG_W, d: BLDG_D } = plateOf(building);
   const SLAB_THICKNESS = 0.4;
   const ROOM_H = 2.2;
   const BASE_FLOOR_H = 3.6;
+
+  // A lift shaft is drawn only when a floor plan has one.
+  const hasLift = useMemo(() => floors.some((f, fi) => getFloorRooms(building, f, fi, totalFloors).some((r) => r.type === 'core')), [building, floors, totalFloors]);
 
   // Floor sampling for performance on skyscrapers with 50+ floors
   // Always include ground, rooftop, selected, and evenly distributed levels
@@ -71,7 +74,7 @@ export default function Building3DView({
     // 2. Camera
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 1200);
     cameraRef.current = camera;
-    const initialDist = Math.max(70, totalFloors * 2.8);
+    const initialDist = Math.max(1.52 * Math.hypot(BLDG_W, BLDG_D), totalFloors * 2.8);   // 70 m for the usual floor
     camera.position.set(initialDist * 0.9, initialDist * 0.75, initialDist * 1.15);
 
     // 3. Renderer
@@ -173,6 +176,7 @@ export default function Building3DView({
     scene.add(cab2);
 
     elevatorCabsRef.current = [cab1, cab2];
+    [coreMesh, coreLines, cab1, cab2].forEach((o) => { o.visible = hasLift; });
 
     // 8. Outer Glass Cuboid Shells (modes: cutaway, glass, wireframe)
     const shellH = bldgTotalH * 1.8;
@@ -297,7 +301,7 @@ export default function Building3DView({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [totalFloors]);
+  }, [totalFloors, BLDG_W, BLDG_D, hasLift]);
 
   // ── Update Auto-Rotate ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -382,7 +386,7 @@ export default function Building3DView({
       // 2. Interior Rooms Extrusion
       const rooms = getFloorRooms(building, f, fi, totalFloors);
       rooms.forEach((room) => {
-        // Map 2D floor plate (38m x 26m) coordinates to Three.js centered space
+        // Map floor plate coordinates to Three.js centered space
         const rX = room.x + room.w / 2 - BLDG_W / 2;
         const rZ = room.z + room.d / 2 - BLDG_D / 2;
         const rW = room.w * 0.94;
@@ -448,7 +452,7 @@ export default function Building3DView({
       scene.add(floorGroup);
       floorGroupsRef.current.push({ group: floorGroup, vIdx, totalV: renderedFloors.length, fi, f });
     });
-  }, [renderedFloors, clampedIdx, building, totalFloors]);
+  }, [renderedFloors, clampedIdx, building, totalFloors, BLDG_W, BLDG_D]);
 
   // ── Raycasting (Hover & Selection) ─────────────────────────────────────────
   const onPointerMove = (e) => {
@@ -635,7 +639,7 @@ export default function Building3DView({
               border: '1px solid rgba(229, 229, 229, 0.35)',
               fontWeight: 700,
             }}>
-              INVENTED ROOMS, NOT A SURVEY
+              {roomsNotice(building, floors)}
             </span>
           </div>
 

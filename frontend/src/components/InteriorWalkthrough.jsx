@@ -3,7 +3,8 @@ import Building3DView from './Building3DView.jsx';
 
 // Three.js walk scene, loaded when first opened.
 const FirstPersonWalk = lazy(() => import('./FirstPersonWalk.jsx'));
-import { floorKind, getFloorRooms, buildFullFloorList } from '../utils/floorLayouts.js';
+import { floorKind, getFloorRooms, buildFullFloorList, roomsNotice } from '../utils/floorLayouts.js';
+import { plateOf } from '../utils/walkLayout.js';
 import { getFloorULPIN } from '../utils/ulpinGenerator.js';
 
 export default function InteriorWalkthrough({ building, currentFloorIdx, onFloorChange, onEnter, onExit, isActive }) {
@@ -168,7 +169,8 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
       ? Math.max(0, (currentFloor.z_max || 0) - (currentFloor.z_min || 0)).toFixed(1)
       : floorH.toFixed(1);
 
-    const PX = 14; // px per metre — scale factor
+    const plate = plateOf(building);
+    const PX = 14 * Math.min(1.6, 38 / plate.w, 26 / plate.d); // px per metre: the usual floor at 14, others fill the same space
 
     // ── Colour for space type ───────────────────────────────────────────────
     const typeColor = (type) => ({
@@ -240,8 +242,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
 
     // ── Single floor perspective ─────────────────────────────────────────────
     if (viewMode === 'floor') {
-      const FLOOR_W = 38;
-      const FLOOR_D = 26;
+      const { w: FLOOR_W, d: FLOOR_D } = plate;
       return (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 140,
@@ -254,7 +255,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
 
           {/* Top-left label & mode switcher button */}
           <div style={{
-            position: 'absolute', top: 64, left: 24, zIndex: 155,
+            position: 'absolute', top: 66, left: 190, zIndex: 155,
             display: 'flex', alignItems: 'center', gap: 14,
           }}>
             <div style={{
@@ -268,6 +269,9 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
               </svg>
               Floor Plan — 3D Cutaway Slice
             </div>
+            <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.3px', color: '#f5f5f5', border: '1px solid #525252', borderRadius: 4, padding: '2px 6px', background: '#262626' }}>
+              {roomsNotice(building, floors, clampedIdx)}
+            </span>
 
             <button
               onClick={() => setViewMode('section')}
@@ -368,11 +372,13 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
               <div style={{ position:'absolute', inset:0,
                 border:`2px solid ${accentClr}20`, borderRadius:4, pointerEvents:'none' }} />
 
-              {/* North compass */}
-              <div style={{
-                position:'absolute', top:-22, left:'50%', transform:'translateX(-50%)',
-                fontSize:9, fontWeight:800, color:`${accentClr}70`, letterSpacing:'1px',
-              }}>N</div>
+              {/* North, where the direction of the building is known */}
+              {plate.bearing !== undefined && (
+                <div style={{
+                  position:'absolute', top:-30, left:'50%', fontSize:11, fontWeight:800, color:`${accentClr}b0`,
+                  transform:`translateX(-50%) rotate(${90 - plate.bearing}deg)`, textAlign:'center', lineHeight:1,
+                }}>↑<br />N</div>
+              )}
             </div>
           </div>
 

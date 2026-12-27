@@ -189,8 +189,10 @@ export default function LayerPanel({
           {[
             { id: 'bengaluru', name: 'Bengaluru', code: 'BLR', desc: 'Urban High-Rise Cadastre' },
             { id: 'mumbai',    name: 'Mumbai',    code: 'BOM', desc: 'Vertical Density & Podiums' },
+            { id: 'hyderabad', name: 'Hyderabad', code: 'HYD', desc: 'Financial District, open data' },
             { id: 'netherlands', name: 'Rotterdam (NL)', code: 'RTM', desc: 'BAG 3D & AHN4 LiDAR' },
             { id: 'singapore', name: 'Singapore', code: 'SIN', desc: 'Strata Benchmarks & Caverns' },
+            { id: 'dsce',      name: 'DSCE',      code: 'DSC', desc: 'College campus, Bengaluru' },
           ].map(city => (
             <button
               key={city.id}

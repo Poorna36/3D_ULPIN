@@ -6,6 +6,15 @@ import { buildFullFloorList } from '../utils/floorLayouts.js';
 // ── Building Type Classifier ────────────────────────────────────────────────
 // Derives visual identity from building name using keyword matching.
 // Returns: { type, label, accent, dimAccent, icon }
+/** A record that says what it is used for needs no guess from its name. */
+const USES = {
+  college: { label: 'COLLEGE BLOCK' },
+  homes: { type: 'homes', label: 'HOMES' },
+  office: { type: 'commercial', label: 'OFFICES' },
+  hotel: { type: 'hotel', label: 'HOTEL' },
+};
+const kindOf = (b) => ({ ...classifyBuilding(b.name, b.height, b.floor_count), ...USES[b.use] });
+
 function classifyBuilding(name = '', height = 0, floorCount = 0) {
   const n = name.toLowerCase();
   // Drone / Photogrammetry
@@ -169,7 +178,7 @@ function classifyBuilding(name = '', height = 0, floorCount = 0) {
   if (height > 150 || floorCount > 40 || /sky|imperial|antilia|ultra|pinnacle|altitude|summit|apex|zenith|sovereign|prestige|lodha|palais|luxury|royale|minerva|avighna|indiabulls/.test(n)) {
     return {
       type: 'supertall',
-      label: 'SUPERTALL TOWER',
+      label: 'HIGH-RISE',
       accent: '#e5e5e5',
       dimAccent: 'rgba(226, 232, 240, 0.07)',
       borderAccent: 'rgba(226, 232, 240, 0.22)',
@@ -206,7 +215,7 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
   const [expanded, setExpanded] = useState(false);
   const [copiedFloor, setCopiedFloor] = useState(null);
 
-  const { label } = classifyBuilding(building.name, building.height, building.floor_count);
+  const { label } = kindOf(building);
   const floors = useMemo(() => buildFullFloorList(building), [building]);
   const primaryUlpin = building.canonical_rid || building.prototype_3d_id || building.ulpin;
 
@@ -267,7 +276,7 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
       <div style={{ fontSize: '11.5px', color: '#a1a1aa', display: 'flex', alignItems: 'center', gap: '6px' }}>
         <span>{label}</span>
         <span style={{ color: '#52525b' }}>•</span>
-        <span>{building.city}</span>
+        <span>{CITY_META[building.city]?.label ?? building.city}</span>
         <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#a1a1aa', fontWeight: 500 }}>
           {building.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
         </span>
@@ -432,22 +441,36 @@ const CITY_META = {
   mumbai: {
     label: 'Mumbai',
     country: 'India',
-    subtitle: 'South Mumbai & Worli Supertall Cluster',
+    subtitle: 'Towers of Worli and Lower Parel, from Open Data',
     tag: 'VERTICAL PILOT',
     color: '#e5e5e5',
   },
   bengaluru: {
     label: 'Bengaluru',
     country: 'India',
-    subtitle: 'Tech Corridor & Metro Alignment',
+    subtitle: 'UB City and Towers, from Open Data',
     tag: 'TECH & STRATA',
     color: '#34d399',
+  },
+  hyderabad: {
+    label: 'Hyderabad',
+    country: 'India',
+    subtitle: 'Financial District, from Open Data',
+    tag: 'OPEN DATA',
+    color: '#d4d4d4',
   },
   singapore: {
     label: 'Singapore',
     country: 'Singapore',
     subtitle: 'Marina Bay Strata & Caverns',
     tag: 'STRATA & CAVERNS',
+    color: '#d4d4d4',
+  },
+  dsce: {
+    label: 'DSCE campus',
+    country: 'India',
+    subtitle: 'Dayananda Sagar College of Engineering, Bengaluru',
+    tag: 'COLLEGE CAMPUS',
     color: '#d4d4d4',
   },
   netherlands: {
@@ -716,7 +739,8 @@ function FloorUnitList({ building, explodedFloor, onFloorClick, onEnterInterior 
                     {f.label}
                   </div>
                   <div className="floor-z mono" style={{ fontSize: '9px', color: '#737373' }}>
-                    {Number(f.z_min).toFixed(1)}m – {Number(f.z_max).toFixed(1)}m AGL
+                    {/* The records hold heights above sea level. */}
+                    {(f.z_min - (building.ground_elevation || 0)).toFixed(1)}m – {(f.z_max - (building.ground_elevation || 0)).toFixed(1)}m AGL
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginTop: '3px' }}>
@@ -933,7 +957,7 @@ export default function DetailPanel({
                 {building.name}
               </h2>
               <div style={{ fontSize: '12px', color: '#a1a1aa', marginTop: '3px' }}>
-                {classifyBuilding(building.name, building.height, building.floor_count).label} • {building.city}
+                {kindOf(building).label} • {CITY_META[building.city]?.label ?? building.city}
               </div>
             </div>
 
@@ -1064,7 +1088,11 @@ export default function DetailPanel({
                 </div>
               </div>
             </div>
-            {building.footprint_source && (
+            {building.footprint_source?.osm ? (
+              <div style={{ fontSize: '10px', color: '#a1a1aa', marginTop: '6px', lineHeight: 1.45 }}>
+                {building.source}. © OpenStreetMap contributors
+              </div>
+            ) : building.footprint_source && (
               <div style={{ fontSize: '10px', color: '#71717a', marginTop: '6px' }}
                    title={`Overture id ${building.footprint_source.overture_id}; match: ${building.footprint_source.match}`}>
                 Footprint: {building.footprint_source.dataset}
@@ -1184,7 +1212,7 @@ export default function DetailPanel({
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ fontSize: '11px', color: '#71717a', fontWeight: 600 }}>
-                {meta.label} Pilot
+                {meta.label}{city === 'dsce' ? '' : ' Pilot'}
               </span>
               <button
                 onClick={onToggleCollapse}
@@ -1259,10 +1287,9 @@ export default function DetailPanel({
             <div style={{ display: 'flex', gap: '5px', overflowX: 'auto', scrollbarWidth: 'none' }}>
               {[
                 { id: 'all', label: `All (${buildings.length})` },
-                { id: 'supertall', label: 'Supertall' },
-                { id: 'commercial', label: 'Commercial' },
-                { id: 'government', label: 'Civic' },
-                { id: 'tech', label: 'Tech' },
+                ...(buildings.some(b => b.use in USES && b.use !== 'college')
+                  ? [{ id: 'homes', label: 'Homes' }, { id: 'commercial', label: 'Offices' }, { id: 'hotel', label: 'Hotels' }]
+                  : [{ id: 'supertall', label: 'High-rise' }, { id: 'commercial', label: 'Commercial' }, { id: 'government', label: 'Civic' }, { id: 'tech', label: 'Tech' }]),
               ].map(cat => (
                 <button
                   key={cat.id}

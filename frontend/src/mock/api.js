@@ -5,21 +5,27 @@
 
 import { ensureBuildingULPIN, searchBuildingsQuery } from '../utils/ulpinGenerator.js';
 import { createRegistry, fetchWithTimeout } from '../utils/registryClient.js';
+import { PARCELS as CAMPUS_OUTLINE } from './dsce_buildings.js';
+import { SITES } from './india_sites.js';
 
 const BACKEND_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
 
 const cityLoaders = {
   bengaluru:   () => import('./bengaluru_buildings.js'),
   mumbai:      () => import('./mumbai_buildings.js'),
+  hyderabad:   () => import('./hyderabad_buildings.js'),
   netherlands: () => import('./netherlands_buildings.js'),
   singapore:   () => import('./singapore_buildings.js'),
+  dsce:        () => import('./dsce_buildings.js'),
 };
 
 export const cityCache = {
   bengaluru:   null,
   mumbai:      null,
+  hyderabad:   null,
   netherlands: null,
   singapore:   null,
+  dsce:        null,
 };
 
 export async function loadCityBuildings(city) {
@@ -45,130 +51,8 @@ export const FALLBACK_BUILDINGS = new Proxy({}, {
 });
 
 const FALLBACK_PARCELS = {
-  bengaluru: [
-    {
-      parcel_id: 'IN-KA-BLR-000101',
-      country: 'India',
-      city: 'bengaluru',
-      coordinates: [
-        [77.5936, 12.9706],
-        [77.5956, 12.9706],
-        [77.5956, 12.9726],
-        [77.5936, 12.9726]
-      ],
-      elevation_reference: 920.5,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    },
-    {
-      parcel_id: 'IN-KA-BLR-000102',
-      country: 'India',
-      city: 'bengaluru',
-      coordinates: [
-        [77.5974, 12.9688],
-        [77.5996, 12.9688],
-        [77.5996, 12.9708],
-        [77.5974, 12.9708]
-      ],
-      elevation_reference: 918.2,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    },
-    {
-      parcel_id: 'IN-KA-BLR-000103',
-      country: 'India',
-      city: 'bengaluru',
-      coordinates: [
-        [77.7460, 12.9830],
-        [77.7500, 12.9830],
-        [77.7500, 12.9870],
-        [77.7460, 12.9870]
-      ],
-      elevation_reference: 865.0,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    },
-    {
-      parcel_id: 'IN-KA-BLR-000104',
-      country: 'India',
-      city: 'bengaluru',
-      coordinates: [
-        [77.6780, 12.8460],
-        [77.6830, 12.8460],
-        [77.6830, 12.8510],
-        [77.6780, 12.8510]
-      ],
-      elevation_reference: 890.0,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    }
-  ],
-  mumbai: [
-    {
-      parcel_id: 'IN-MH-MUM-002014',
-      country: 'India',
-      city: 'mumbai',
-      coordinates: [
-        [72.8285, 18.9968],
-        [72.8335, 18.9968],
-        [72.8335, 19.0010],
-        [72.8285, 19.0010]
-      ],
-      elevation_reference: 8.5,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    },
-    {
-      parcel_id: 'IN-MH-MUM-002022',
-      country: 'India',
-      city: 'mumbai',
-      coordinates: [
-        [72.8610, 19.0615],
-        [72.8695, 19.0615],
-        [72.8695, 19.0675],
-        [72.8610, 19.0675]
-      ],
-      elevation_reference: 9.0,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    },
-    {
-      parcel_id: 'IN-MH-MUM-002035',
-      country: 'India',
-      city: 'mumbai',
-      coordinates: [
-        [72.8065, 18.9635],
-        [72.8105, 18.9635],
-        [72.8105, 18.9665],
-        [72.8065, 18.9665]
-      ],
-      elevation_reference: 12.0,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    },
-    {
-      parcel_id: 'IN-MH-MUM-002041',
-      country: 'India',
-      city: 'mumbai',
-      coordinates: [
-        [72.8210, 18.9255],
-        [72.8255, 18.9255],
-        [72.8255, 18.9305],
-        [72.8210, 18.9305]
-      ],
-      elevation_reference: 4.5,
-      source: 'Rectangle drawn by the project team, not a survey',
-      status: 'NOT_ASSESSED',
-      data_provenance: 'PROXY'
-    }
-  ],
+  dsce: CAMPUS_OUTLINE,
+  ...SITES,
   netherlands: [
     {
       parcel_id: 'NLD-PRC-301',
@@ -206,10 +90,10 @@ const FALLBACK_PARCELS = {
 };
 
 export const ALL_FALLBACK_PARCELS = [
-  ...(FALLBACK_PARCELS.bengaluru || []),
-  ...(FALLBACK_PARCELS.mumbai || []),
+  ...Object.values(SITES).flat(),
   ...(FALLBACK_PARCELS.netherlands || []),
   ...(FALLBACK_PARCELS.singapore || []),
+  ...CAMPUS_OUTLINE,
 ];
 
 const delay = (ms = 150) => new Promise(r => setTimeout(r, ms));
@@ -286,12 +170,20 @@ export async function getParcels(city) {
 }
 
 export const CITY_CAMERAS = {
+  dsce: {
+    lon: 77.5667, lat: 12.9079, height: 1500,
+    label: 'DSCE campus', country: 'India', timezone: 'Asia/Kolkata',
+  },
   bengaluru: {
     lon: 77.5946, lat: 12.9716, height: 3800,
     label: 'Bengaluru', country: 'India', timezone: 'Asia/Kolkata',
   },
+  hyderabad: {
+    lon: 78.3430, lat: 17.4180, height: 4000,
+    label: 'Hyderabad', country: 'India', timezone: 'Asia/Kolkata',
+  },
   mumbai: {
-    lon: 72.8777, lat: 19.0760, height: 4500,
+    lon: 72.8280, lat: 19.0010, height: 4500,
     label: 'Mumbai', country: 'India', timezone: 'Asia/Kolkata',
   },
   netherlands: {
@@ -308,8 +200,10 @@ export function getAllPilotData() {
   const allBuildings = [
     ...(cityCache.bengaluru || []),
     ...(cityCache.mumbai || []),
+    ...(cityCache.hyderabad || []),
     ...(cityCache.netherlands || []),
     ...(cityCache.singapore || []),
+    ...(cityCache.dsce || []),
   ];
   return { allBuildings, allParcels: ALL_FALLBACK_PARCELS };
 }

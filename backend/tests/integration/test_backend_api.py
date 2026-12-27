@@ -17,7 +17,7 @@ class TestBackendAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertGreaterEqual(len(data), 20)
-        self.assertTrue(any(b["building_id"] == "BLR-BLD-00001" for b in data))
+        self.assertTrue(any(b["building_id"] == "BLR-BLD-00002" for b in data))
 
     def test_get_netherlands_buildings(self):
         response = self.client.get("/api/buildings?city=netherlands")
@@ -46,9 +46,9 @@ class TestBackendAPI(unittest.TestCase):
 
     def test_get_building_by_id(self):
         # Bengaluru
-        r1 = self.client.get("/api/buildings/BLR-BLD-00001")
+        r1 = self.client.get("/api/buildings/BLR-BLD-00002")
         self.assertEqual(r1.status_code, 200)
-        self.assertEqual(r1.json()["name"], "Vishweshwariah Towers")
+        self.assertEqual(r1.json()["name"], "Prestige Khoday Tower")
 
         # Mumbai
         r2 = self.client.get("/api/buildings/MUM-BLD-00001")
@@ -66,13 +66,14 @@ class TestBackendAPI(unittest.TestCase):
         for city, expected_prefix in [
             ("bengaluru", "BLR-PRC-"),
             ("mumbai", "MUM-PRC-"),
+            ("hyderabad", "HYD-PRC-"),
             ("netherlands", "NLD-PRC-"),
             ("singapore", "SGP-PRC-")
         ]:
             response = self.client.get(f"/api/parcels?city={city}")
             self.assertEqual(response.status_code, 200)
             parcels = response.json()
-            self.assertEqual(len(parcels), 4)
+            self.assertEqual(len(parcels), 2 if city == "hyderabad" else 4)
             self.assertTrue(parcels[0]["parcel_id"].startswith(expected_prefix))
 
     def test_search_buildings(self):

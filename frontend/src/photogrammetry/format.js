@@ -48,6 +48,7 @@ export function fmtTime(epochSeconds) {
 export const PILOT_CITIES = [
   { id: 'bengaluru', label: 'Bengaluru', country: 'IN' },
   { id: 'mumbai', label: 'Mumbai', country: 'IN' },
+  { id: 'hyderabad', label: 'Hyderabad', country: 'IN' },
   { id: 'netherlands', label: 'Rotterdam (NL)', country: 'NL' },
   { id: 'singapore', label: 'Singapore', country: 'SG' },
 ];

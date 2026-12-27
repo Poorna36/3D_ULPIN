@@ -120,7 +120,7 @@ export default function LandingPage({ onEnter, isExiting = false }) {
             }}>
               Tesseract proposes a 3D identity for every floor, unit and underground
               layer, and says what the evidence can prove. With demonstration data for
-              Bengaluru, Mumbai, Singapore and Rotterdam.
+              Bengaluru, Mumbai, Hyderabad, Singapore and Rotterdam.
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 40 }}>
@@ -169,7 +169,7 @@ export default function LandingPage({ onEnter, isExiting = false }) {
               <div className="landing-divider" style={{ width: 1, height: 36, flexShrink: 0, background: 'rgba(255,255,255,0.10)' }} />
               <div>
                 <div style={{ fontSize: 24, fontWeight: 800, fontFamily: "'Syne', sans-serif", color: '#ffffff', letterSpacing: '-0.5px', whiteSpace: 'nowrap' }}>
-                  4
+                  5
                 </div>
                 <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 2, fontWeight: 500, whiteSpace: 'nowrap' }}>
                   Pilot Cities

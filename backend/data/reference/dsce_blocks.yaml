@@ -1,0 +1,7 @@
+# What a person who knows the campus told us. The numbers are those of dsce_campus_osm.geojson and of the numbered map.
+# A building that is missing here, or has no floors, gets no height: the site shows only its outline.
+source: Told by a person who knows the campus, not measured
+told_on: 2026-12-26
+storey_height_m: 3.6        # assumed, for drawing only
+blocks:
+  26: {floors: 2}           # name not known yet

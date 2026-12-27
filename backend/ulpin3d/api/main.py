@@ -280,7 +280,7 @@ def health_check():
 
 if HAS_LEGACY_STORE:
     @app.get("/api/buildings")
-    def get_buildings(city: str = Query("bengaluru", description="City code (bengaluru, mumbai, netherlands, singapore)")):
+    def get_buildings(city: str = Query("bengaluru", description="City code (bengaluru, mumbai, hyderabad, netherlands, singapore) or dsce, a college campus")):
         normalized_city = city.lower()
         return BUILDINGS_DB.get(normalized_city, [])
 

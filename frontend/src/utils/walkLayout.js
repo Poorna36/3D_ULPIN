@@ -1,13 +1,16 @@
 // ── First-person walk layout ──────────────────────────────────────────────
-// Turns a floor's room rectangles (from getFloorRooms, in the 38 m x 26 m
-// floor-plate coordinates) into things you can walk among: walls with door
+// Turns a floor's room rectangles (from getFloorRooms, in the coordinates of
+// the floor plate) into things you can walk among: walls with door
 // openings, furniture, lift doors, stairs, and the boxes the walker collides
 // with. Pure data, no Three.js, so it can be tested in Node.
 //
-// Coordinates: x across the plate (0..PLATE_W), z down the plate (0..PLATE_D).
+// Coordinates: x across the plate (0..plate.w), z down the plate (0..plate.d).
 
-export const PLATE_W = 38;
-export const PLATE_D = 26;
+import { KNOWN_ROOMS } from '../data/knownRooms.js';
+
+// The floor of a building without a size of its own, in metres.
+export const DEFAULT_PLATE = { w: 38, d: 26 };
+export const plateOf = (building) => KNOWN_ROOMS[building?.building_id]?.plate || building?.plate || DEFAULT_PLATE;
 export const STOREY_H = 3.6;      // floor-to-floor height
 export const SLAB_T = 0.3;        // slab thickness
 export const CEILING_H = 3.0;     // clear height above the slab
@@ -25,6 +28,7 @@ const OPEN_TYPES = new Set([
 export const isOpenRoom = (room) => OPEN_TYPES.has(room.type);
 export const isLiftCore = (room) => room.type === 'core';
 export const isStair = (room) => room.type === 'stair';
+const FRONT_DOOR = new Set(['classroom', 'hall']);
 
 // Inset each room a little so two rooms that share an edge get two walls side
 // by side instead of two walls in the same plane (which flicker).
@@ -56,8 +60,8 @@ function pointOnSide(s, t) {
 }
 
 // Where on the plate a point falls: an open room, a walled room, or nothing.
-function classify(x, z, rooms, rects, self) {
-  if (x < 0.2 || x > PLATE_W - 0.2 || z < 0.2 || z > PLATE_D - 0.2) return { kind: 'outside' };
+function classify(x, z, rooms, rects, self, plate) {
+  if (x < 0.2 || x > plate.w - 0.2 || z < 0.2 || z > plate.d - 0.2) return { kind: 'outside' };
   for (let i = 0; i < rooms.length; i++) {
     if (i === self) continue;
     if (inRect(rects[i], x, z)) {
@@ -70,10 +74,10 @@ function classify(x, z, rooms, rects, self) {
 // Choose the door position for a walled room: the side that opens onto a
 // corridor or other open space if there is one, else onto free floor, else
 // onto a neighbouring room (which then gets a matching door).
-function doorCandidates(i, rooms, rects) {
+function doorCandidates(i, rooms, rects, plate) {
   const r = rects[i];
-  const cx = PLATE_W / 2;
-  const cz = PLATE_D / 2;
+  const cx = plate.w / 2;
+  const cz = plate.d / 2;
   const out = [];
   const stair = isStair(rooms[i]);
   const alongZ = r.z1 - r.z0 >= r.x1 - r.x0;
@@ -83,25 +87,26 @@ function doorCandidates(i, rooms, rects) {
     // A staircase is open along one long side, so you can step onto the
     // bottom of the flight and off it anywhere.
     if (stair && (s.axis === 'z') !== alongZ) continue;
-    // Try a few spots along the side; prefer the middle.
+    // Try a few spots along the side; prefer the middle, and in a classroom the front, beside the board.
     const n = 7;
-    for (let k = 0; k < n; k++) {
-      const f = 0.5 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (0.4 / ((n - 1) / 2));
+    const front = s.axis === 'x' && FRONT_DOOR.has(rooms[i].type) && len > 4;
+    for (let k = front ? -1 : 0; k < n; k++) {
+      const f = k < 0 ? 1.2 / len : 0.5 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (0.4 / ((n - 1) / 2));
       const t = s.a + len * f;
       const [px, pz] = pointOnSide(s, t);
-      const probe = classify(px + s.out[0] * 0.9, pz + s.out[1] * 0.9, rooms, rects, i);
+      const probe = classify(px + s.out[0] * 0.9, pz + s.out[1] * 0.9, rooms, rects, i, plate);
       const rank = { open: 0, free: 1, walled: 2, outside: 9 }[probe.kind];
       if (rank === 9) continue;
       // Ties go to the side facing the middle of the plate.
       const dist = Math.hypot(px - cx, pz - cz);
-      const score = rank * 1000 + Math.abs(f - 0.5) * 10 + dist * 0.01;
+      const score = rank * 1000 + (k < 0 ? -1 : Math.abs(f - 0.5) * 10) + dist * 0.01;
       out.push({ score, side: s.side, t, probe });
     }
   }
   return out.sort((a, b) => a.score - b.score);
 }
 
-const chooseDoor = (i, rooms, rects) => doorCandidates(i, rooms, rects)[0] || null;
+const chooseDoor = (i, rooms, rects, plate) => doorCandidates(i, rooms, rects, plate)[0] || null;
 
 // Split one wall side into solid pieces around its door gaps.
 // A gap of OPEN_SIDE removes the whole side (the open side of a staircase).
@@ -157,6 +162,56 @@ function furnitureFor(room, r, door) {
           add(x + 0.55, z + 0.95, 0.5, 0.5, 0.48, 'chair');
         }
       }
+      break;
+    }
+    case 'classroom': {
+      // The board on the short wall, a desk for the teacher, benches in two blocks with an aisle.
+      add(0.1, D / 2 - 1.5, 0.06, 3, 1.2, 'board', 0.9);
+      add(1, D / 2 - 0.7, 0.6, 1.4, 0.76, 'desk');
+      const len = (D - 2 * 0.6 - 0.9) / 2;
+      if (len < 0.8) break;
+      for (let x = 2.7; x + 0.85 < W - 0.3; x += 1.2) {
+        [0.6, 0.6 + len + 0.9].forEach((z) => {
+          add(x, z, 0.4, len, 0.76, 'desk');
+          add(x + 0.52, z, 0.3, len, 0.45, 'bench');
+        });
+      }
+      break;
+    }
+    case 'lab': {
+      // Tables with computers on both sides.
+      for (let x = 1; x + 1.5 < W - 0.4; x += 3) {
+        for (let z = 0.9; z + 1.2 < D - 0.8; z += 1.25) {
+          add(x, z, 0.9, 1.2, 0.76, 'table');
+          add(x + 0.12, z + 0.35, 0.06, 0.52, 0.34, 'screen', 0.84);
+          add(x + 0.72, z + 0.35, 0.06, 0.52, 0.34, 'screen', 0.84);
+          add(x - 0.55, z + 0.4, 0.42, 0.42, 0.46, 'chair');
+          add(x + 1.03, z + 0.4, 0.42, 0.42, 0.46, 'chair');
+        }
+      }
+      break;
+    }
+    case 'hall': {
+      add(0.1, D / 2 - 1.6, 0.06, 3.2, 1.8, 'board', 0.8);
+      add(0.3, 0.6, 1.6, D - 1.2, 0.2, 'stage');
+      for (let x = 3; x + 0.45 < W - 0.7; x += 1) {
+        for (let z = 0.7; z + 0.45 < D - 0.6; z += 0.6) {
+          if (Math.abs(z + 0.22 - D / 2) > 0.65) add(x, z, 0.45, 0.45, 0.46, 'chair');
+        }
+      }
+      break;
+    }
+    case 'library': {
+      for (let x = m; x + 0.4 < W - m; x += 1.6) add(x, m, 0.4, D * 0.36, 2, 'shelf');
+      for (let x = 1.2; x + 1.4 < W - 1; x += 2.6) add(x, D - m - 0.8, 1.4, 0.8, 0.76, 'table');
+      break;
+    }
+    case 'toilet': {
+      for (let z = 0.5; z + 0.5 < D - 0.9; z += 1.15) {
+        add(0.1, z, 0.55, 0.4, 0.42, 'toilet');
+        add(0.1, z + 0.72, 0.9, 0.05, 2, 'partition');
+      }
+      for (let z = 0.6; z + 0.5 < D - 1.2; z += 0.9) add(W - 0.5, z, 0.4, 0.5, 0.85, 'basin');
       break;
     }
     case 'meeting': {
@@ -236,7 +291,7 @@ function stairSteps(r) {
 }
 
 // Walls and colliders for a given set of door gaps.
-function assemble(rooms, rects, gapsByRoomSide) {
+function assemble(rooms, rects, gapsByRoomSide, plate) {
   const walls = [];      // solid wall pieces, full height
   const lintels = [];    // the wall above each door opening
   const liftDoors = [];  // decorative lift doors on the core
@@ -254,7 +309,7 @@ function assemble(rooms, rects, gapsByRoomSide) {
     });
     if (isLiftCore(room)) {
       // Lift doors on the side facing the most open space.
-      const d = chooseDoor(i, rooms, rects);
+      const d = chooseDoor(i, rooms, rects, plate);
       if (d) {
         const s = sidesOf(r).find((q) => q.side === d.side);
         [-0.75, 0.75].forEach((off) => {
@@ -292,17 +347,17 @@ function assemble(rooms, rects, gapsByRoomSide) {
   return { walls: clear(walls), lintels: clear(lintels), liftDoors };
 }
 
-function collidersFor(rooms, rects, walls, furniture) {
+function collidersFor(rooms, rects, walls, furniture, plate) {
   // Things the walker bumps into: walls, furniture taller than a step, the
   // lift core, pool water and the facade around the plate. Stairs are
   // walkable, not obstacles.
   const colliders = [
     ...walls,
     ...furniture.filter((f) => f.y1 - f.y0 > 0.3 || f.kind === 'water'),
-    { x0: -1, x1: PLATE_W + 1, z0: -1, z1: 0.05 },
-    { x0: -1, x1: PLATE_W + 1, z0: PLATE_D - 0.05, z1: PLATE_D + 1 },
-    { x0: -1, x1: 0.05, z0: -1, z1: PLATE_D + 1 },
-    { x0: PLATE_W - 0.05, x1: PLATE_W + 1, z0: -1, z1: PLATE_D + 1 },
+    { x0: -1, x1: plate.w + 1, z0: -1, z1: 0.05 },
+    { x0: -1, x1: plate.w + 1, z0: plate.d - 0.05, z1: plate.d + 1 },
+    { x0: -1, x1: 0.05, z0: -1, z1: plate.d + 1 },
+    { x0: plate.w - 0.05, x1: plate.w + 1, z0: -1, z1: plate.d + 1 },
   ];
   rooms.forEach((room, i) => { if (isLiftCore(room)) colliders.push(rects[i]); });
   return colliders;
@@ -310,9 +365,9 @@ function collidersFor(rooms, rects, walls, furniture) {
 
 // Grid flood fill of where the walker can get to from a point.
 const GRID = 0.2;
-export function reachMap(colliders, from) {
-  const nx = Math.ceil(PLATE_W / GRID);
-  const nz = Math.ceil(PLATE_D / GRID);
+export function reachMap(colliders, from, plate = DEFAULT_PLATE) {
+  const nx = Math.ceil(plate.w / GRID);
+  const nz = Math.ceil(plate.d / GRID);
   const seen = new Uint8Array(nx * nz);
   const blocked = new Uint8Array(nx * nz);
   // Mark the cells whose centre is within the walker's radius of a collider.
@@ -573,7 +628,7 @@ function interiorFor(room, i, r, door) {
 }
 
 // Build everything for one floor.
-export function buildWalkLayout(planRooms = []) {
+export function buildWalkLayout(planRooms = [], plate = DEFAULT_PLATE) {
   const rooms = separateRooms(planRooms);
   const rects = rooms.map(rectOf);
   const doors = []; // { roomIndex, side, t, x, z }
@@ -595,7 +650,7 @@ export function buildWalkLayout(planRooms = []) {
     }
   };
   const walled = rooms.map((room, i) => i).filter((i) => !isOpenRoom(rooms[i]) && !isLiftCore(rooms[i]));
-  walled.forEach((i) => { const d = chooseDoor(i, rooms, rects); if (d) addDoor(i, d); });
+  walled.forEach((i) => { const d = chooseDoor(i, rooms, rects, plate); if (d) addDoor(i, d); });
 
   // Furniture never moves with the doors, so place it once; it keeps clear
   // of the first door of each room.
@@ -610,20 +665,20 @@ export function buildWalkLayout(planRooms = []) {
       .forEach((f) => furniture.push({ ...f, roomIndex: i }));
   });
 
-  let parts = assemble(rooms, rects, gapsByRoomSide);
-  let colliders = collidersFor(rooms, rects, parts.walls, furniture);
-  const spawn = findSpawn(rooms, rects, colliders);
+  let parts = assemble(rooms, rects, gapsByRoomSide, plate);
+  let colliders = collidersFor(rooms, rects, parts.walls, furniture, plate);
+  const spawn = findSpawn(rooms, rects, colliders, plate);
 
   // Some doors open onto a gap too narrow to walk through. Give any room you
   // cannot reach from the spawn point another door, trying the candidates in
   // order until one connects it.
   for (let pass = 0; pass < 3; pass++) {
-    let reach = reachMap(colliders, spawn);
+    let reach = reachMap(colliders, spawn, plate);
     const stuck = walled.filter((i) => rooms[i].w > 2 && rooms[i].d > 2 && !roomReached(rects[i], reach));
     if (!stuck.length) break;
     for (const i of stuck) {
       if (roomReached(rects[i], reach)) continue; // opened by an earlier fix
-      for (const c of doorCandidates(i, rooms, rects)) {
+      for (const c of doorCandidates(i, rooms, rects, plate)) {
         const trial = new Map([...gapsByRoomSide].map(([k, v]) => [k, [...v]]));
         const key = `${i}:${c.side}`;
         trial.set(key, [...(trial.get(key) || []), isStair(rooms[i]) ? OPEN_SIDE : c.t]);
@@ -631,9 +686,9 @@ export function buildWalkLayout(planRooms = []) {
           const fk = `${c.probe.i}:${{ N: 'S', S: 'N', W: 'E', E: 'W' }[c.side]}`;
           trial.set(fk, [...(trial.get(fk) || []), c.t]);
         }
-        const tp = assemble(rooms, rects, trial);
-        const tc = collidersFor(rooms, rects, tp.walls, furniture);
-        const tr = reachMap(tc, spawn);
+        const tp = assemble(rooms, rects, trial, plate);
+        const tc = collidersFor(rooms, rects, tp.walls, furniture, plate);
+        const tr = reachMap(tc, spawn, plate);
         if (roomReached(rects[i], tr)) {
           addDoor(i, c);
           parts = tp;
@@ -669,7 +724,7 @@ export function buildWalkLayout(planRooms = []) {
     furniture.push(...inside.furniture.filter(fits));
     subRooms.push(...inside.subRooms);
   });
-  colliders = collidersFor(rooms, rects, parts.walls, furniture);
+  colliders = collidersFor(rooms, rects, parts.walls, furniture, plate);
 
   // Where you arrive when you climb a staircase from the floor below: just
   // outside its open side, by the bottom step, facing up the flight.
@@ -683,11 +738,11 @@ export function buildWalkLayout(planRooms = []) {
     if (open && alongZ) { ex = open.side === 'W' ? r.x0 - 0.6 : r.x1 + 0.6; ez = r.z0 + 0.8; }
     else if (open) { ez = open.side === 'N' ? r.z0 - 0.6 : r.z1 + 0.6; ex = r.x0 + 0.8; }
     else { ex = (r.x0 + r.x1) / 2; ez = (r.z0 + r.z1) / 2; }
-    [ex, ez] = nearestFree(colliders, ex, ez);
+    [ex, ez] = nearestFree(colliders, ex, ez, plate);
     stairs.push({ roomIndex: i, label: room.label, alongZ, entry: { x: ex, z: ez }, yaw: alongZ ? Math.PI : -Math.PI / 2 });
   });
 
-  return { rooms, rects, doors, ...parts, furniture, steps, stairs, subRooms, colliders, spawn };
+  return { plate, rooms, rects, doors, ...parts, furniture, steps, stairs, subRooms, colliders, spawn };
 }
 
 // True when standing on the top tread of a flight (time to arrive upstairs).
@@ -733,7 +788,7 @@ export function moveWithCollisions(colliders, x, z, dx, dz) {
 }
 
 // The nearest free spot to (x, z), searching outward in rings.
-export function nearestFree(colliders, x, z) {
+export function nearestFree(colliders, x, z, plate = DEFAULT_PLATE) {
   if (!collides(colliders, x, z)) return [x, z];
   for (let rad = 0.4; rad < 30; rad += 0.4) {
     const n = Math.max(8, Math.round(rad * 8));
@@ -741,23 +796,30 @@ export function nearestFree(colliders, x, z) {
       const a = (k / n) * Math.PI * 2;
       const px = x + Math.cos(a) * rad;
       const pz = z + Math.sin(a) * rad;
-      if (px > 0.5 && px < PLATE_W - 0.5 && pz > 0.5 && pz < PLATE_D - 0.5 && !collides(colliders, px, pz)) return [px, pz];
+      if (px > 0.5 && px < plate.w - 0.5 && pz > 0.5 && pz < plate.d - 0.5 && !collides(colliders, px, pz)) return [px, pz];
     }
   }
-  return [PLATE_W / 2, PLATE_D / 2];
+  return [plate.w / 2, plate.d / 2];
 }
 
-function findSpawn(rooms, rects, colliders) {
+function findSpawn(rooms, rects, colliders, plate) {
+  // A plan may name the room where a walk begins: at its left end, looking along it.
+  const first = rooms.findIndex((r) => r.start);
+  if (first >= 0) {
+    const r = rects[first];
+    const [x, z] = nearestFree(colliders, r.x0 + 1.5, (r.z0 + r.z1) / 2, plate);
+    return { x, z };
+  }
   const order = ['lobby', 'corridor', 'lounge', 'deck', 'parking'];
   for (const type of order) {
     const i = rooms.findIndex((r) => r.type === type);
     if (i >= 0) {
       const r = rects[i];
-      const [x, z] = nearestFree(colliders, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2);
+      const [x, z] = nearestFree(colliders, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, plate);
       return { x, z };
     }
   }
-  const [x, z] = nearestFree(colliders, PLATE_W / 2, PLATE_D / 2);
+  const [x, z] = nearestFree(colliders, plate.w / 2, plate.d / 2, plate);
   return { x, z };
 }
 

@@ -1,6 +1,9 @@
 // ── Floor Type Metadata & Architectural Room Layout Generator ─────────────
 
 import { getFloorULPIN } from './ulpinGenerator.js';
+import { KNOWN_ROOMS } from '../data/knownRooms.js';
+import { COLLEGE_COLORS, collegeRooms } from './collegeLayout.js';
+import { plateOf } from './walkLayout.js';
 
 /**
  * The storey number of a floor: 0 is the ground floor, basements are negative. Its place in the list says something else, because
@@ -12,12 +15,17 @@ const HOMES = /lodha|palais|imperial|antilia|prestige|sobha|karle|falcon|meenaks
 const PARKING = /parking|car park|car storage|garage/;
 const LEISURE = /pool|club|garden|urban park/;
 const NO_HOMES = /tech park|it park|office|bank|headquarters|metro|station/;
-const isHomeTower = (building) => { const n = (building?.name || '').toLowerCase(); return HOMES.test(n) && !NO_HOMES.test(n); };
+// Records from open data say what a building is used for. For the others the name has to do.
+const isHomeTower = (building) => { const n = (building?.name || '').toLowerCase(); return building?.use ? building.use === 'homes' : HOMES.test(n) && !NO_HOMES.test(n); };
 
 /** What a floor of this building is used for in the example layouts, so that the label says the same as the rooms. */
 export function floorKind(building, floor, place, total) {
+  if (building?.use === 'college') return { type: 'College', color: '#c2c2c2', category: 'Classrooms & Labs' };
   const kind = floorMeta(floor?.label, place, total, levelOf(building, floor, place));
-  return isHomeTower(building) && ['Commercial', 'Office'].includes(kind.type) ? { type: 'Residential', color: '#c2c2c2', category: 'Residential Suites' } : kind;
+  if (!['Commercial', 'Office', 'Residential'].includes(kind.type)) return kind;
+  if (building?.use === 'hotel') return { type: 'Hospitality', color: '#c2c2c2', category: 'Hotel Rooms' };
+  if (building?.use === 'office') return { type: 'Office', color: '#a3a3a3', category: 'Commercial Office' };
+  return isHomeTower(building) ? { type: 'Residential', color: '#c2c2c2', category: 'Residential Suites' } : kind;
 }
 
 export function floorMeta(label = '', idx = 0, total = 1, level = idx) {
@@ -46,7 +54,7 @@ export function typeColor(type) {
     office: '#a3a3a3', meeting: '#d4d4d4', dining: '#939393', play: '#939393',
     sport: '#919191', default: '#e5e5e5',
   };
-  return map[type] || '#e5e5e5';
+  return map[type] || COLLEGE_COLORS[type] || '#e5e5e5';
 }
 
 function parkingBays() {
@@ -64,17 +72,29 @@ function parkingBays() {
 
 // Generates the architectural room layout for a given floor in a building
 // Coordinates are in meters within a standard 38m x 26m floor plate
+const knownRooms = (building, floor, place) => KNOWN_ROOMS[building?.building_id]?.levels?.[levelOf(building, floor, place)];
+
+/** What the views have to say about the rooms they show. Without `floor` for the whole building, which is as good as its worst floor. */
+export function roomsNotice(building, floors, place) {
+  const shown = place === undefined ? floors.map((f, k) => [f, k]) : [[floors[place], place]];
+  if (!shown.length || !shown.every(([f, k]) => knownRooms(building, f, k))) return 'INVENTED ROOMS, NOT A SURVEY';
+  return KNOWN_ROOMS[building.building_id].kind === 'measured' ? 'ROOMS MEASURED BY HAND, NOT A SURVEY' : 'ROOMS FROM A PLAN, NOT A SURVEY';
+}
+
 export function getFloorRooms(building, floor, floorIndex, totalFloors) {
   if (!building) return [];
+  const known = knownRooms(building, floor, floorIndex);
+  if (known) return known.map((r) => ({ area: Math.round(r.w * r.d), color: typeColor(r.type), ...r }));
+  if (building.use === 'college') return collegeRooms(plateOf(building), levelOf(building, floor, floorIndex));
   const n = (building.name || '').toLowerCase();
   const fi = floorIndex;
   const level = levelOf(building, floor, fi);
   const lbl = ((floor && floor.label) || '').toLowerCase();
   const meta = floorMeta(lbl, fi, totalFloors, level);
 
-  const isResidential = isHomeTower(building) || meta.type === 'Residential';
+  const isResidential = isHomeTower(building) || (!building.use && meta.type === 'Residential');
 
-  const isHotel = /ritz|marriott|hyatt|intercontinental|hilton|palace|suites|resort/.test(n) || meta.type === 'Hospitality';
+  const isHotel = building.use ? building.use === 'hotel' : /ritz|marriott|hyatt|intercontinental|hilton|palace|suites|resort/.test(n) || meta.type === 'Hospitality';
   const isParking = meta.type === 'Parking';
   const isBasement = level < 0 || lbl.includes('base') || lbl.includes('sub') || meta.type === 'Basement';
   const isMech = lbl.includes('mech') || lbl.includes('plant') || lbl.includes('utility') || meta.type === 'Mechanical';
@@ -227,9 +247,9 @@ export function buildFullFloorList(building) {
     .map(Number)
     .filter(n => n < 0)
     .sort((a, b) => a - b); // B3 first, B1 last
-  basementIdxs.forEach((idx, bi) => {
+  basementIdxs.forEach((idx) => {
     const f = namedByLevel[idx];
-    const floorUlpin = f.canonical_rid || f.ulpin || getFloorULPIN(building, -(bi + 1));
+    const floorUlpin = f.canonical_rid || f.ulpin || getFloorULPIN(building, idx);
     result.push({ ...f, ulpin: floorUlpin, canonical_rid: floorUlpin });
   });
 

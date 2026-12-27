@@ -3,7 +3,9 @@ import { searchBuildingsQuery, getFloorULPIN } from '../utils/ulpinGenerator.js'
 import { buildFullFloorList } from '../utils/floorLayouts.js';
 
 // Archetype classifier for clean subtitles and badges
-function getBuildingCategoryLabel(name = '', height = 0, floorCount = 0) {
+const USES = { homes: 'Homes', office: 'Offices', hotel: 'Hotel', college: 'College block' };
+function getBuildingCategoryLabel({ name = '', height = 0, floor_count: floorCount = 0, use }) {
+  if (USES[use]) return USES[use];
   const n = name.toLowerCase();
   if (/drone|uav|photogrammetry|cadastre hub|sfm/.test(n)) return 'UAV Survey';
   if (/metro|underground|station|viaduct|tunnel|railway|rail|airport|flyover/.test(n)) return 'Metro / Infra';
@@ -14,7 +16,7 @@ function getBuildingCategoryLabel(name = '', height = 0, floorCount = 0) {
   if (/commercial|world trade|business park|trade centre|trade center|office|complex|centre|center|bkc|tower [a-z]|block [a-z]/.test(n)) return 'Commercial';
   if (/jio|nmacc|cultural|theatre|mall|arena|sports|stadium|convention|museum|heritage|art/.test(n)) return 'Cultural / Mixed';
   if (/hospital|medical|health|clinic|aiims|apollo|fortis|care|wellness/.test(n)) return 'Healthcare';
-  if (height > 150 || floorCount > 40 || /sky|imperial|antilia|ultra|pinnacle|altitude|summit|apex|zenith|sovereign|prestige|lodha|palais|luxury|royale|minerva|avighna|indiabulls/.test(n)) return 'Supertall Tower';
+  if (height > 150 || floorCount > 40 || /sky|imperial|antilia|ultra|pinnacle|altitude|summit|apex|zenith|sovereign|prestige|lodha|palais|luxury|royale|minerva|avighna|indiabulls/.test(n)) return 'High-rise';
   return 'Urban Structure';
 }
 
@@ -331,7 +333,7 @@ export default function BuildingSearchQuery({
           >
             {[
               { id: 'all', label: 'All' },
-              { id: 'supertall', label: 'Supertall (>100m)' },
+              { id: 'supertall', label: 'Over 100 m' },
               { id: 'commercial', label: 'Commercial' },
               { id: 'tech', label: 'Tech' },
               { id: 'underground', label: 'Subterranean' },
@@ -376,7 +378,7 @@ export default function BuildingSearchQuery({
                 const isSelected = idx === highlightIdx;
                 const ulpin = b.canonical_rid || b.prototype_3d_id || b.ulpin || 'ULPIN-UNKNOWN';
                 const isCopied = copiedId === ulpin;
-                const label = getBuildingCategoryLabel(b.name, b.height, b.floor_count);
+                const label = getBuildingCategoryLabel(b);
                 const isExpanded = expandedBuildingId === b.building_id;
                 const floors = isExpanded ? buildFullFloorList(b) : [];
 

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { floorKind, getFloorRooms, typeColor } from '../utils/floorLayouts.js';
+import { floorKind, getFloorRooms, roomsNotice, typeColor } from '../utils/floorLayouts.js';
 import { getFloorULPIN } from '../utils/ulpinGenerator.js';
 import {
-  PLATE_W, PLATE_D, STOREY_H, SLAB_T, CEILING_H, DOOR_H,
+  plateOf, STOREY_H, SLAB_T, CEILING_H, DOOR_H,
   buildWalkLayout, collides, moveWithCollisions, nearestFree, roomAt, subRoomAt, nearVertical, stepHeightAt, atStairTop, isLiftCore,
 } from '../utils/walkLayout.js';
+import { neighboursOf } from '../utils/campus.js';
 
 // First-person walk through a building, floor by floor. Same look as the
 // dissection view: dark scene, translucent rooms in their floor-plan colours,
@@ -19,14 +20,13 @@ const RUN = 6.5;
 const LOOK = 0.0022;
 
 const floorBase = (fi) => fi * STOREY_H;
-// Plate coordinates (0..38, 0..26) to world (centred on the building).
-const wx = (x) => x - PLATE_W / 2;
-const wz = (z) => z - PLATE_D / 2;
+// Plate coordinates (0..w, 0..d) to world (centred on the building).
+const toWorld = (plate) => ({ wx: (x) => x - plate.w / 2, wz: (z) => z - plate.d / 2 });
 
 // Collects boxes by colour/opacity and turns each bucket into one mesh plus
 // one edge outline, so a whole floor is a handful of draw calls.
 class BoxBatch {
-  constructor() { this.buckets = new Map(); }
+  constructor(plate) { this.buckets = new Map(); this.to = toWorld(plate); }
   add(b, y, color, opacity, edgeOpacity = 0) {
     const key = `${color}|${opacity}|${edgeOpacity}`;
     if (!this.buckets.has(key)) this.buckets.set(key, { color, opacity, edgeOpacity, geos: [], edges: [] });
@@ -34,7 +34,7 @@ class BoxBatch {
     const h = Math.max(0.01, b.y1 - b.y0);
     const d = Math.max(0.01, b.z1 - b.z0);
     const g = new THREE.BoxGeometry(w, h, d);
-    g.translate(wx((b.x0 + b.x1) / 2), y + (b.y0 + b.y1) / 2, wz((b.z0 + b.z1) / 2));
+    g.translate(this.to.wx((b.x0 + b.x1) / 2), y + (b.y0 + b.y1) / 2, this.to.wz((b.z0 + b.z1) / 2));
     const bucket = this.buckets.get(key);
     bucket.geos.push(g);
     if (edgeOpacity > 0) bucket.edges.push(new THREE.EdgesGeometry(g));
@@ -92,7 +92,7 @@ function labelSprite(text, color) {
 const FURNITURE_TINT = {
   bed: '#e5e5e5', sofa: '#e5e5e5', table: '#fafafa', counter: '#d4d4d4', desk: '#fafafa',
   chair: '#a3a3a3', reception: '#f5f5f5', machine: '#cacaca', car: '#f5f5f5', cabinet: '#a3a3a3',
-  partition: null, water: '#d4d4d4', toilet: '#fafafa', basin: '#fafafa', shower: '#f5f5f5', fridge: '#d4d4d4',
+  board: '#fafafa', screen: '#fafafa', bench: '#a3a3a3', stage: '#737373', shelf: '#bdbdbd', partition: null, water: '#d4d4d4', toilet: '#fafafa', basin: '#fafafa', shower: '#f5f5f5', fridge: '#d4d4d4',
 };
 
 // One storey: slab-top pads, walls, lintels, furniture, stairs, lift doors,
@@ -100,7 +100,9 @@ const FURNITURE_TINT = {
 function buildStorey(layout, fi, near) {
   const group = new THREE.Group();
   const y = floorBase(fi) + SLAB_T;
-  const batch = new BoxBatch();
+  const { plate } = layout;
+  const { wx, wz } = toWorld(plate);
+  const batch = new BoxBatch(plate);
   const wallOp = near ? 0.16 : 0.42;
   const edgeOp = near ? 0.35 : 0.9;
 
@@ -140,8 +142,8 @@ function buildStorey(layout, fi, near) {
       batch.add({ ...frame, y0: d.h, y1: d.h + 0.12 }, y, '#e5e5e5', 1);
     });
     // Ceiling light panels on a grid, skipping the lift core.
-    for (let x = 3; x < PLATE_W - 1; x += 4.5) {
-      for (let z = 2.5; z < PLATE_D - 1; z += 4.2) {
+    for (let x = 3; x < plate.w - 1; x += 4.5) {
+      for (let z = 2.5; z < plate.d - 1; z += 4.2) {
         const i = roomAt(layout, x, z);
         if (i >= 0 && isLiftCore(layout.rooms[i])) continue;
         batch.add({ x0: x - 0.6, x1: x + 0.6, z0: z - 0.3, z1: z + 0.3, y0: CEILING_H - 0.04, y1: CEILING_H - 0.01 }, y, '#fafafa', 0.9);
@@ -187,6 +189,9 @@ function buildShell(floors, building) {
   const group = new THREE.Group();
   const n = floors.length;
   const top = n * STOREY_H;
+  const plate = plateOf(building);
+  const { w: PLATE_W, d: PLATE_D } = plate;
+  const { wx, wz } = toWorld(plate);
 
   // Slabs for every storey (and the roof), translucent so you sense the
   // floors above and below you.
@@ -262,10 +267,26 @@ function buildShell(floors, building) {
   grid.position.y = -0.5;
   group.add(grid);
 
-  // The city around it: translucent blue blocks like the buildings on the globe.
+  // On a campus: the real outlines around it. A building whose height nobody told us stays flat on the ground.
+  const around = neighboursOf(building);
+  if (around.length) {
+    const body = new THREE.MeshStandardMaterial({ color: 0xa3a3a3, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+    const line = new THREE.LineBasicMaterial({ color: 0xd4d4d4, transparent: true, opacity: 0.55 });
+    around.forEach(({ ring, height }) => {
+      const shape = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const geo = height ? new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false }) : new THREE.ShapeGeometry(shape);
+      geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, body);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), line);
+      group.add(mesh, edges);
+    });
+    return group;
+  }
+
+  // Elsewhere: translucent blocks like the buildings on the globe.
   let seed = [...String(building?.building_id || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const city = new BoxBatch();
+  const city = new BoxBatch(plate);
   for (let k = 0; k < 70; k++) {
     const ang = rnd() * Math.PI * 2;
     const dist = 55 + rnd() * 260;
@@ -300,7 +321,7 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
   const layoutFor = useMemo(() => (fi) => {
     if (!layoutCache.current.has(fi)) {
       const rooms = getFloorRooms(building, floors[fi], fi, totalFloors);
-      layoutCache.current.set(fi, buildWalkLayout(rooms));
+      layoutCache.current.set(fi, buildWalkLayout(rooms, plateOf(building)));
     }
     return layoutCache.current.get(fi);
   }, [building, floors, totalFloors]);
@@ -330,6 +351,8 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
     const d1 = new THREE.DirectionalLight(0xe5e5e5, 1.2); d1.position.set(60, 120, 80); scene.add(d1);
     const d2 = new THREE.DirectionalLight(0xb3b3b3, 0.8); d2.position.set(-80, 80, -60); scene.add(d2);
 
+    const plate = plateOf(building);
+    const { wx, wz } = toWorld(plate);
     const shell = buildShell(floors, building);
     scene.add(shell);
 
@@ -474,12 +497,12 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
       const mini = miniRef.current;
       if (mini) {
         const ctx = mini.getContext('2d');
-        const sc = mini.width / (PLATE_W + 2);
+        const sc = mini.width / (plate.w + 2);
         ctx.clearRect(0, 0, mini.width, mini.height);
         ctx.save();
         ctx.translate(sc, sc);
         ctx.fillStyle = 'rgba(23, 23, 23, 0.9)';
-        ctx.fillRect(0, 0, PLATE_W * sc, PLATE_D * sc);
+        ctx.fillRect(0, 0, plate.w * sc, plate.d * sc);
         layout.rooms.forEach((room, i) => {
           const r = layout.rects[i];
           ctx.fillStyle = `${room.color || typeColor(room.type)}55`;
@@ -488,7 +511,7 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
         ctx.fillStyle = '#d4d4d4';
         layout.walls.forEach((w) => ctx.fillRect(w.x0 * sc, w.z0 * sc, Math.max(1, (w.x1 - w.x0) * sc), Math.max(1, (w.z1 - w.z0) * sc)));
         ctx.strokeStyle = 'rgba(229, 229, 229, 0.8)';
-        ctx.strokeRect(0, 0, PLATE_W * sc, PLATE_D * sc);
+        ctx.strokeRect(0, 0, plate.w * sc, plate.d * sc);
         // You: a dot with a view cone.
         camera.getWorldDirection(fwd);
         const ang = Math.atan2(fwd.z, fwd.x);
@@ -525,7 +548,7 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
         // Blocked cells of the current floor on a 0.25 m grid, for test scripts that plan walks.
         grid: () => {
           const l = layoutFor(floorRef.current); const out = [];
-          for (let z = 0.125; z < PLATE_D; z += 0.25) { let row = ''; for (let x = 0.125; x < PLATE_W; x += 0.25) row += collides(l.colliders, x, z) ? '#' : '.'; out.push(row); }
+          for (let z = 0.125; z < plate.d; z += 0.25) { let row = ''; for (let x = 0.125; x < plate.w; x += 0.25) row += collides(l.colliders, x, z) ? '#' : '.'; out.push(row); }
           return out;
         },
       };
@@ -575,7 +598,7 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
         p.x = st.entry.x; p.z = st.entry.z;
         ride.current = { from: p.eyeY, to, t0: performance.now(), dur: 250 };
       } else {
-        [p.x, p.z] = nearestFree(layout.colliders, p.x, p.z);
+        [p.x, p.z] = nearestFree(layout.colliders, p.x, p.z, layout.plate);
         ride.current = { from: p.eyeY, to, t0: performance.now(), dur: Math.min(2600, 700 + Math.abs(clampedIdx - prev) * 90) };
         setHud((h) => ({ ...h, riding: floors[clampedIdx]?.label || `Floor ${clampedIdx}` }));
       }
@@ -615,7 +638,7 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
             First-Person Walk
           </span>
           <span style={{ fontSize: 9, padding: '1px 6px', borderRadius: 4, background: 'rgba(229, 229, 229, 0.15)', color: '#e5e5e5', border: '1px solid rgba(229, 229, 229, 0.35)', fontWeight: 700 }}>
-            INVENTED ROOMS, NOT A SURVEY
+            {roomsNotice(building, floors, clampedIdx)}
           </span>
         </div>
         <div style={{ fontSize: 16, fontWeight: 700, color: '#fafafa', marginTop: 3 }}>{building.name}</div>
@@ -678,7 +701,7 @@ export default function FirstPersonWalk({ building, floors, totalFloors, clamped
         <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: '1.5px', color: '#737373', marginBottom: 6, fontFamily: "'JetBrains Mono', monospace" }}>
           FLOOR PLAN · {clampedIdx + 1}/{totalFloors}
         </div>
-        <canvas ref={miniRef} width={240} height={Math.round(240 * (PLATE_D + 2) / (PLATE_W + 2))} style={{ display: 'block' }} />
+        <canvas ref={miniRef} width={240} height={Math.round(240 * (plateOf(building).d + 2) / (plateOf(building).w + 2))} style={{ display: 'block' }} />
       </div>
 
       {/* Controls */}

@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildFullFloorList, floorKind, getFloorRooms } from '../src/utils/floorLayouts.js';
+import { verifyCheckSymbol } from '../src/utils/grammar.js';
+import { ensureBuildingULPIN } from '../src/utils/ulpinGenerator.js';
 import {
-  PLATE_W, PLATE_D, buildWalkLayout, collides, moveWithCollisions, isOpenRoom, isLiftCore, roomAt,
+  plateOf, buildWalkLayout as build, collides, moveWithCollisions, isOpenRoom, isLiftCore, roomAt,
 } from '../src/utils/walkLayout.js';
 
 const BUILDINGS = [
@@ -11,14 +13,28 @@ const BUILDINGS = [
   { building_id: 'B3', name: 'Ritz Carlton Hotel', floor_count: 25, height: 90 },
   { building_id: 'B4', name: 'Metro Station Complex', floor_count: 6, height: 30 },
   { building_id: 'B5', name: 'Bengaluru GPO Complex', floor_count: 3, height: 14 },
+  // Records from open data say what the building is used for.
+  { building_id: 'B6', name: 'World One', floor_count: 76, height: 280, use: 'homes' },
+  { building_id: 'B7', name: 'Vamsiram SD Tech Park', floor_count: 32, height: 115.2, use: 'office' },
+  { building_id: 'B8', name: 'The Leela', floor_count: 7, height: 25.2, use: 'hotel' },
+  // College blocks take the size of their real outline: usual, narrow, deep and very long.
+  ...[[30.9, 13.1], [28, 8.5], [58, 40], [86, 13], [16, 15]].map(([w, d], k) => (
+    { building_id: `C${k}`, name: `College block ${w} x ${d}`, floor_count: 3, height: 10.8, use: 'college', plate: { w, d } })),
 ];
+// The floor size of the building a list of rooms belongs to.
+const plates = new WeakMap();
+const buildWalkLayout = (rooms) => build(rooms, plates.get(rooms));
 
 // Every floor of every sample building, as [name, floorIndex, rooms].
 function allFloors() {
   const out = [];
   for (const b of BUILDINGS) {
     const floors = buildFullFloorList(b);
-    floors.forEach((f, fi) => out.push([b.name, fi, getFloorRooms(b, f, fi, floors.length)]));
+    floors.forEach((f, fi) => {
+      const rooms = getFloorRooms(b, f, fi, floors.length);
+      plates.set(rooms, plateOf(b));
+      out.push([b.name, fi, rooms]);
+    });
   }
   return out;
 }
@@ -26,8 +42,8 @@ function allFloors() {
 // Flood-fill the walkable grid from the spawn point.
 function reachable(layout) {
   const step = 0.25;
-  const nx = Math.ceil(PLATE_W / step);
-  const nz = Math.ceil(PLATE_D / step);
+  const nx = Math.ceil(layout.plate.w / step);
+  const nz = Math.ceil(layout.plate.d / step);
   const seen = new Uint8Array(nx * nz);
   const sx = Math.floor(layout.spawn.x / step);
   const sz = Math.floor(layout.spawn.z / step);
@@ -50,7 +66,7 @@ test('spawn point is free and inside the plate', () => {
   for (const [name, fi, rooms] of allFloors()) {
     const l = buildWalkLayout(rooms);
     assert.ok(!collides(l.colliders, l.spawn.x, l.spawn.z), `${name} floor ${fi}`);
-    assert.ok(l.spawn.x > 0 && l.spawn.x < PLATE_W && l.spawn.z > 0 && l.spawn.z < PLATE_D);
+    assert.ok(l.spawn.x > 0 && l.spawn.x < l.plate.w && l.spawn.z > 0 && l.spawn.z < l.plate.d);
   }
 });
 
@@ -137,13 +153,14 @@ async function everyPlan() {
   const extraFloors = ['Basement Parking', 'Car Park', 'Mechanical Plant', 'Pool & Club', 'Sky Lounge', 'Observation Deck', 'Lobby'];
   const extra = ['Karle Town Centre Tower 1', 'Prestige Tech Park Office', 'Ritz Carlton Hotel', 'Metro Station Complex', 'Lodha Residences', 'Central Bank Headquarters']
     .map((name) => ({ building_id: `T-${name}`, name, floor_count: 30, height: 110, floors: extraFloors.map((label, k) => ({ level_index: k < 2 ? -(k + 1) : 3 + k * 3, label })) }));
-  const cities = await Promise.all(['bengaluru', 'mumbai', 'netherlands', 'singapore']
+  const cities = await Promise.all(['bengaluru', 'mumbai', 'netherlands', 'singapore', 'dsce']
     .map((c) => import(`../src/mock/${c}_buildings.js`).then((m) => m.default)));
   const plans = new Map();
-  for (const b of [...cities.flat(), ...extra]) {
+  for (const b of [...cities.flat(), ...extra, ...BUILDINGS.filter((q) => q.use === 'college')]) {
     const floors = buildFullFloorList(b);
     floors.forEach((f, fi) => {
       const rooms = getFloorRooms(b, f, fi, floors.length);
+      plates.set(rooms, plateOf(b));
       const key = JSON.stringify(rooms.map((r) => [r.x, r.z, r.w, r.d, r.type, r.label.replace(/\d+/g, '')]));
       if (!plans.has(key)) plans.set(key, { name: `${b.name} floor ${fi}`, rooms });
     });
@@ -154,10 +171,11 @@ async function everyPlan() {
 test('no part of any floor is out of reach', async () => {
   const plans = await everyPlan();
   assert.ok(plans.length >= 8, `only ${plans.length} plans`);
-  const G = 0.2; const nx = Math.ceil(PLATE_W / G); const nz = Math.ceil(PLATE_D / G);
+  const G = 0.2;
   for (const { name, rooms } of plans) {
     const l = buildWalkLayout(rooms);
-    const ok = reachMap(l.colliders, l.spawn);
+    const nx = Math.ceil(l.plate.w / G); const nz = Math.ceil(l.plate.d / G);
+    const ok = reachMap(l.colliders, l.spawn, l.plate);
     // Standable cells (with a little margin, to ignore grid rounding at
     // wall faces) that the flood fill from the spawn point never reached.
     const bad = new Uint8Array(nx * nz);
@@ -191,7 +209,7 @@ test('flats are split into the rooms their names promise, all reachable', async 
   let flats = 0;
   for (const { name, rooms } of plans) {
     const l = buildWalkLayout(rooms);
-    const ok = reachMap(l.colliders, l.spawn);
+    const ok = reachMap(l.colliders, l.spawn, l.plate);
     l.rooms.forEach((room, i) => {
       if (room.type !== 'apt') return;
       const parts = l.subRooms.filter((q) => q.parent === i);
@@ -236,7 +254,7 @@ test('a walker can get into every room on every floor', async () => {
   let places = 0;
   for (const { name, rooms } of plans) {
     const l = buildWalkLayout(rooms);
-    const nx = Math.ceil(PLATE_W / G); const nz = Math.ceil(PLATE_D / G);
+    const nx = Math.ceil(l.plate.w / G); const nz = Math.ceil(l.plate.d / G);
     const free = (x, z) => x >= 0 && z >= 0 && x < nx && z < nz && !collides(l.colliders, (x + 0.5) * G, (z + 0.5) * G);
     const route = (from, to) => {
       const key = (x, z) => z * nx + x;
@@ -301,10 +319,9 @@ test('pushing into a door jamb slides you into the doorway', () => {
 });
 
 test('nobody lives in a basement, the lowest basement is not the ground floor, and a floor of flats is called residential', async () => {
-  const { default: mumbai } = await import('../src/mock/mumbai_buildings.js');
-  const { default: rotterdam } = await import('../src/mock/netherlands_buildings.js');
+  const cities = await Promise.all(['mumbai', 'bengaluru', 'hyderabad', 'netherlands', 'singapore'].map((c) => import(`../src/mock/${c}_buildings.js`)));
   let basements = 0;
-  for (const b of [...mumbai, ...rotterdam].filter((x) => !x.is_underground)) {
+  for (const b of cities.flatMap((c) => c.default).filter((x) => !x.is_underground)) {
     const floors = buildFullFloorList(b);
     floors.forEach((f, place) => {
       const kinds = new Set(getFloorRooms(b, f, place, floors.length).map((r) => r.type));
@@ -315,4 +332,87 @@ test('nobody lives in a basement, the lowest basement is not the ground floor, a
     });
   }
   assert.ok(basements >= 6, `only ${basements} basements`);
+});
+
+test('every floor of every building has an ID of its own, which names its building', async () => {
+  const seen = new Map();
+  for (const city of ['mumbai', 'bengaluru', 'hyderabad', 'netherlands', 'singapore', 'dsce']) {
+    const { default: records } = await import(`../src/mock/${city}_buildings.js`);
+    for (const [form, list] of [['raw', records], ['ready', records.map((b, i) => ensureBuildingULPIN(b, i + 1))]]) {
+      for (const b of list) {
+        const mine = ensureBuildingULPIN(b).canonical_rid.split('-').at(-3);
+        for (const f of buildFullFloorList(b)) {
+          const where = `${b.building_id} ${f.label} ${f.ulpin}`;
+          assert.ok(verifyCheckSymbol(f.ulpin), where);
+          assert.equal(f.ulpin.split('-').at(-3), mine, where);
+          assert.ok(!seen.has(form + f.ulpin), `${where} is also ${seen.get(form + f.ulpin)}`);
+          seen.set(form + f.ulpin, where);
+        }
+      }
+    }
+  }
+  assert.ok(seen.size > 2000);
+});
+
+test('homes, offices and hotels of the Indian cities look inside like what they are', async () => {
+  const wanted = { homes: ['apt', 'Residential'], office: ['office', 'Office'], hotel: ['room', 'Hospitality'] };
+  for (const city of ['mumbai', 'bengaluru', 'hyderabad']) {
+    const { default: records } = await import(`../src/mock/${city}_buildings.js`);
+    for (const b of records.filter((x) => !x.is_underground)) {
+      const floors = buildFullFloorList(b);
+      assert.equal(floors.length, b.floor_count, b.name);
+      const [room, label] = wanted[b.use];
+      floors.slice(1, -1).forEach((f, k) => {
+        assert.ok(getFloorRooms(b, f, k + 1, floors.length).some((r) => r.type === room), `${b.name}: ${f.label}`);
+        assert.equal(floorKind(b, f, k + 1, floors.length).type, label, `${b.name}: ${f.label}`);
+      });
+    }
+  }
+});
+
+test('a college floor is a college: corridor, two staircases, classrooms or labs, and no overlaps', () => {
+  for (const b of BUILDINGS.filter((q) => q.use === 'college')) {
+    buildFullFloorList(b).forEach((f, fi, all) => {
+      const rooms = getFloorRooms(b, f, fi, all.length);
+      const types = rooms.map((r) => r.type);
+      assert.ok(types.includes('corridor') && (types.includes('classroom') || types.includes('lab')), `${b.name}: ${types}`);
+      assert.equal(types.filter((t) => t === 'stair').length, b.plate.d < 10 ? 1 : 2);
+      assert.equal(floorKind(b, f, fi, all.length).type, 'College');
+      for (const r of rooms) {
+        assert.ok(r.w > 1.7 && r.d > 1.5 && r.x >= 0 && r.z >= 0 && r.x + r.w <= b.plate.w && r.z + r.d <= b.plate.d, `${b.name}: ${r.label}`);
+        for (const q of rooms) {
+          const overlap = Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x) > 0.01 && Math.min(r.z + r.d, q.z + q.d) - Math.max(r.z, q.z) > 0.01;
+          assert.ok(r === q || !overlap, `${b.name} floor ${fi}: ${r.label} overlaps ${q.label}`);
+        }
+      }
+    });
+  }
+});
+
+test('rooms are called invented until somebody brings a plan of every floor', async () => {
+  const { roomsNotice } = await import('../src/utils/floorLayouts.js');
+  const { KNOWN_ROOMS } = await import('../src/data/knownRooms.js');
+  const b = BUILDINGS.find((q) => q.use === 'college');
+  const floors = buildFullFloorList(b);
+  assert.match(roomsNotice(b, floors), /^INVENTED/);
+  KNOWN_ROOMS[b.building_id] = { kind: 'plan', plate: { w: 20, d: 12 }, levels: { 0: [{ x: 1, z: 1, w: 8, d: 5, label: 'Room 1', type: 'classroom' }] } };
+  try {
+    assert.match(roomsNotice(b, floors), /^INVENTED/);             // the other floors are still invented
+    assert.match(roomsNotice(b, floors, 0), /^ROOMS FROM A PLAN/);
+    assert.deepEqual(getFloorRooms(b, floors[0], 0, 3).map((r) => [r.label, r.area]), [['Room 1', 40]]);
+    assert.deepEqual(plateOf(b), { w: 20, d: 12 });
+  } finally { delete KNOWN_ROOMS[b.building_id]; }
+});
+
+test('the campus around a block is placed on its floor plate', async () => {
+  const { neighboursOf } = await import('../src/utils/campus.js');
+  const { default: blocks, OUTLINES } = await import('../src/mock/dsce_buildings.js');
+  const b = blocks[0];
+  const around = neighboursOf(b);
+  assert.equal(around.length, OUTLINES.length + blocks.length - 1);
+  // The building itself, put through the same turn, fills its plate and nothing else does.
+  const own = neighboursOf({ ...b, building_id: 'x' }).find((q) => q.name === b.name).ring;
+  const size = (k) => Math.max(...own.map((p) => p[k])) - Math.min(...own.map((p) => p[k]));
+  assert.ok(Math.abs(size(0) - b.plate.w) < 1 && Math.abs(size(1) - b.plate.d) < 1, `${size(0)} x ${size(1)}`);
+  for (const q of around) assert.ok(!q.ring.some(([x, z]) => Math.abs(x) < b.plate.w / 2 - 1 && Math.abs(z) < b.plate.d / 2 - 1), q.name);
 });
