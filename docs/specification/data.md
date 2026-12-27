@@ -15,7 +15,12 @@
 
 | Folder | Content | Label |
 |---|---|---|
-| `backend/data/reference/pilot_footprints_overture.geojson` | Outlines of the pilot buildings from Overture Maps, ODbL | REAL |
+| `backend/data/reference/pilot_footprints_overture.geojson` | Outlines of the pilot buildings of Rotterdam and Singapore from Overture Maps, ODbL | REAL |
+| `backend/data/reference/<city>_osm.geojson` | Outlines of buildings and sites in Bengaluru, Mumbai and Hyderabad from OpenStreetMap, ODbL | REAL |
+| `backend/data/reference/india_cities.yaml` | Which buildings these cities show, where each number comes from, and what was removed | UNVERIFIED |
+| `backend/data/reference/dsce_campus_osm.geojson` | Outlines of a college campus from OpenStreetMap, ODbL | REAL |
+| `backend/data/reference/dsce_blocks.yaml` | Names and floor counts of its blocks, told by a person who knows them | UNVERIFIED |
+| `backend/data/reference/<place>_heights.json` | Heights of these buildings that Google estimated from satellite pictures of June 2023, [Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/), CC BY 4.0. What they are worth: [E12](../evaluation/results.md) | UNVERIFIED |
 | `backend/data/reference/statutes.yaml` | Laws behind the object classes, with source, date and how far we read them | – |
 | `backend/data/reference/policy.yaml` | Limits of the checks and their reasons | – |
 | `backend/data/proxy/` | Pilot zones and metro lines, drawn by hand by the team | PROXY |
@@ -23,6 +28,9 @@
 | `backend/data/metadata/` | Notes about portals; no data | – |
 
 The buildings on the site are demonstrations. Real names appear with real outlines, but they carry no rights, approvals or findings.
+
+**To add another Indian city:** list its buildings in `india_cities.yaml` (the rules are at the top of the file), then run `fetch_city.py CITY`, `fetch_heights.py CITY` and
+`campus_records.py` in `backend/scripts/`. The site also needs a tab in `CitySelector.jsx`, a viewpoint and a ground height in `CesiumViewer.jsx`, and an entry wherever `hyderabad` appears.
 
 ## Used in experiments, not stored here
 

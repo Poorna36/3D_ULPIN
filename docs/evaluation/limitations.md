@@ -13,15 +13,25 @@ We found no open dataset with an approved plan **and** a survey of the same Indi
 | Rooms to flats (M3), E7 | Real Swiss homes at unseen sites; invented tower storeys | Indian plans may differ in wall thickness, shafts, corridors and in how much they show. On the invented storeys, five trainings that differ only in their random start recover between 87.7 and 98.0 percent. How well it works on a new kind of plan is partly luck, and a test at home does not show it |
 | Floor count (M4), E5 and E6 | New York; a small volunteer sample from Mumbai and Bengaluru | The promised 95% fell to 84.2% in India. The Indian entries themselves are unchecked. In New York it holds on average, but only in 89.7% for 6 to 10 floors |
 | Buildings from photos, E8 | 16 Dutch squares, aerial photos at 20 cm per pixel | Indian roofs, dense settlements and drone photos |
+| Heights from space, E12 | 83 buildings whose height volunteers entered | Whether the volunteers or the satellite are wrong when they differ |
+| Storeys in a scan | Simulated scans, and one drone point cloud that rightly gives no answer | Everything about real scans: leaning walls, split levels, open stairwells, half-scanned floors |
 | Ranking of findings, E9 | Simulated decisions | Whether real examiners would agree with it |
 | Speed, E10 | One laptop, simple boxes | Many users at the same time |
 | High-end mode, E11 | Not run | Everything that needs an NVIDIA card |
 
 No land office, surveyor or lawyer has tried the system yet.
 
-**The demonstration buildings are not data.** Their heights and floor counts were compiled by the team without noting the source, and the site calls them unverified. For 31 of them
-Overture Maps also gives a height or a floor count, and only 2 agree within 15%. Some of its values clearly describe a low part of the building, others may be right where ours are
-wrong. We did not settle this, and no result in this project uses these records.
+**The demonstration buildings are not data.** The site calls all of them unverified, and no result in this project uses these records.
+
+* *Bengaluru, Mumbai and Hyderabad:* outlines and floors come from OpenStreetMap and Wikipedia, and every record names its source. Both are written by volunteers. For 34 of
+  the 77 buildings both give a floor count, and for 10 of these the counts differ. Of the heights, 43 are stated by a source, 16 were estimated by Google from space, and 18 are
+  assumed from the number of floors. All floor counts of Hyderabad are from OpenStreetMap or a property site, none from an official file.
+* **Heights from space are estimates of a model.** Between 15 and 85 m they were typically 4 to 11 m off, more so for tall buildings and mostly too low; above 85 m they are only a lower limit (E12). A tower of 128 m came out as
+  72 m. The blocks of the campus have such heights too, and no floors.
+* Until December 2026, 41 buildings in Bengaluru and Mumbai came from a source nobody had noted. 21 of them could not be confirmed and were removed. The other 20 stood between 54 m
+  and 6 km from their real place, and 6 had a wrong floor count.
+* *Rotterdam and Singapore:* still without a noted source. For 22 of them Overture Maps also gives a height or a floor count, and only 2 agree within 15%. Some of its values clearly
+  describe a low part of the building, others may be right where ours are wrong. We did not settle this.
 
 ## What the checks cannot do
 

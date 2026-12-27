@@ -25,6 +25,7 @@ graphics card, once the data is there. Single steps: `make data`, `make models`,
 | E9 | Does a learned order help examiners? | `ml/experiments/E09_ranking/run.py` | 15 s |
 | E10 | How fast is the registry, and do others accept our files? | `ml/experiments/E10_speed/run.py` | 6 min |
 | E11 | What does a high-end graphics card buy? | `ml/experiments/E11_modes/run.py` | 1 min |
+| E12 | What are heights from space worth in India? | `ml/experiments/E12_measured_heights/run.py` | seconds; its data takes about 30 min to read |
 
 Each script writes one file to `ml/results/`. The file says which commit made it. `tools/results_page.py` turns the files into [results.md](../evaluation/results.md),
 `tools/figures.py` draws the figures, and `tools/check.py` compares every number in the documents and the paper with them.

@@ -1,6 +1,6 @@
 # Implementation plan
 
-What is built, what is missing, and what has to happen next. Written on 25 December 2026, last changed on 26 December. The order of the next steps follows from what would change a decision, not from
+What is built, what is missing, and what has to happen next. Written on 25 December 2026, last changed on 27 December. The order of the next steps follows from what would change a decision, not from
 what is nice to have.
 
 ## The workflow
@@ -17,7 +17,7 @@ what is nice to have.
 | 1 Intake | Files, photos | The same files with source, licence and label | Rule | Built |
 | 2 Coordinates | Positions, height reference | Map zone, error of each measurement | Rule | Built |
 | 3 Expected model | DXF, IFC, JSON | Planned solids | Rule; refuses incomplete plans | Built. No reader for scanned paper plans |
-| 4 Observed model | Drone photos, point clouds | Buildings, storey levels, floor count range (M4) | Model proposes | Built. High-end mode not yet run |
+| 4 Observed model | Drone photos, scans | Buildings, storeys, floor count range (M4) | Model proposes | Built. Storeys tested on simulated scans only. High-end mode not yet run |
 | 5 Align | Both models | One common offset | Rule | Built |
 | 6 Units | Rooms | Flats with a confidence | Model proposes, plan wins, a person approves | Built; try it on the site under *OpenAPI*, *Find flats*. Never tested on Indian plans |
 | 7 Identity | Solids | ID, natural key, address, public ID | Rule; unclear cases stop | Built |
@@ -36,6 +36,21 @@ what is nice to have.
 | Order of findings for the examiner | Logistic regression, after 200 decisions | Helps a little in simulation, hurts with fewer (E9) |
 | Pass or fail, IDs, shares, law | **No model** | A verdict has to be explained and repeated |
 | Text of laws, chat | **No language model** | No question here needs one, and an invented paragraph would do harm |
+
+## What the first plans promised, and what became of it
+
+The first plans (now in [archive/](archive/README.md)) named four AI parts, H1 to H4.
+
+| Planned | Today |
+|---|---|
+| H1: buildings in photos, trained by us | **Built in** with a published model of IGN together with heights. Used for drone surveys once the model is downloaded (`make models`) |
+| H1: a network for LiDAR points | Left out, decision 11 |
+| H2: a reader for scanned paper plans | **Not built**, decision 12. Swiss Dwellings drawn as pictures could be training data with a suitable licence; nobody has tried |
+| H2: storeys in a point cloud | **Built in** since 27 December 2026: upload a scan under *Add a survey*. Before, the code existed and nothing used it |
+| H3: rooms to flats, a graph network and an optimiser | **Built in**: *OpenAPI*, *Find flats* |
+| H4: order of findings that learns from examiners | **Built in** since 27 December 2026: *Look at this first* in the examiner console. Before, the code existed and nothing used it. It is a logistic regression, not an isolation forest |
+| Floor count from outside (added later, M4) | **Built in** for drone surveys. Not used for the buildings on the map, decision 8b |
+| Language model for laws | Left out, decision 13 |
 
 ## Next steps
 

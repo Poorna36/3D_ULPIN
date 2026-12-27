@@ -11,6 +11,7 @@ documents:
   key: docs/methods/natural_key.md
   flats: docs/methods/flats.md
   floors: docs/methods/floor_count.md
+  storeys: docs/methods/storeys.md
   checkpoints: docs/methods/checkpoints.md
   buildings: docs/methods/buildings.md
   checks: docs/methods/checks.md
@@ -134,6 +135,10 @@ results:
   indiaRight: {from: [E06_india, results, New York as it is, right_when_answering], as: percent 1}
   indiaLocalHolds: {from: [E06_india, results, adapted with 50 local buildings, range_holds_truth], as: percent 1}
   indiaLocalAnswers: {from: [E06_india, results, adapted with 50 local buildings, answers], as: percent 1}
+
+  # E12, heights from space
+  spaceFloorsLow: {from: [E12_measured_heights, floors, "bengaluru, as it is", range_holds_truth], as: percent 1, in: [floors, decisions]}
+  spaceFloorsHigh: {from: [E12_measured_heights, floors, "hyderabad, as it is", range_holds_truth], as: percent 1, in: [floors, decisions]}
 
   # E7, rooms to flats
   flatsTest: {from: [E07_units, flats], as: count, in: [flats]}

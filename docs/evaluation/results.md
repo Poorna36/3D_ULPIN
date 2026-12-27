@@ -204,3 +204,40 @@ Time for one photo tile of 512 x 512 pixels (about one hectare).
 Grouping 64 rooms into flats takes 10.9 ms on the processor in both modes.
 
 Not yet run on an NVIDIA card: model speed and memory, and photogrammetry with the *Ultra* profile. See `docs/guides/gpu_modes.md`.
+
+## E12. What are heights from space worth in India?
+
+**Data label: PROXY.** Google estimated the height of buildings from satellite pictures of June 2023. 3,399 buildings in Mumbai, Bengaluru and Hyderabad are clear in that map and have a floor count or height in OpenStreetMap from before that date.
+
+**Against the heights that volunteers entered.** The upper value (90% of the outline are lower) fits better than the median:
+
+| Height in OpenStreetMap | Buildings | Median difference | Typical error | Within 20% |
+|---|---|---|---|---|
+| 0 to 15 m | 27 | +1.7 m | 4.0 m | 48% |
+| 15 to 30 m | 32 | +0.4 m | 3.7 m | 53% |
+| 30 to 60 m | 11 | -5.4 m | 6.8 m | 46% |
+| 60 to 85 m | 5 | -11.3 m | 11.3 m | 60% |
+| from 85 m | 8 | -38.0 m | 38.0 m | 0% |
+
+The map ends at 100 m. Towers come out far too low, so we use it only below 85 m and call it a lower limit above.
+
+**Height of a storey**, for buildings whose height nobody states:
+
+| Use | Buildings | Median | Middle half |
+|---|---|---|---|
+| homes, 4 to 24 floors | 1,021 | 3.51 m | 2.92 to 4.05 m |
+| office, 4 to 24 floors | 99 | 4.29 m | 3.62 to 5.00 m |
+| all, 4 to 24 floors | 2,093 | 3.52 m | 2.85 to 4.21 m |
+
+**The floor counter M4 with these heights**, as trained in New York, and tuned on the other two cities:
+
+| City | Buildings | Range holds the truth | Gives an answer | Right when answering |
+|---|---|---|---|---|
+| bengaluru, as it is | 562 | 60.5% | 46.6% | 41.6% |
+| bengaluru, tuned on the other two | 562 | 100% | 0% | – |
+| hyderabad, as it is | 525 | 79.6% | 27.1% | 54.2% |
+| hyderabad, tuned on the other two | 525 | 100% | 0% | – |
+| mumbai, as it is | 1,706 | 73.3% | 23.6% | 35.3% |
+| mumbai, tuned on the other two | 1,706 | 100% | 0% | – |
+
+Promised are 95%. It either breaks its promise or says nothing, so it is not used with heights from space.

@@ -86,6 +86,18 @@ def second_source() -> list[str]:
     return [] if f"For {compared} of them" in text and f"only {len(agree)} agree within 15%" in text else [f"limitations.md should say {compared} compared, {len(agree)} agree"]
 
 
+def indian_records() -> list[str]:
+    """The same page counts where the numbers of our Indian buildings come from."""
+    sys.path.insert(0, str(CODE / "backend" / "tests" / "integration"))
+    from test_india_cities import what_the_sources_say
+    n = what_the_sources_say()
+    text = " ".join((ROOT / "docs" / "evaluation" / "limitations.md").read_text(encoding="utf-8").split())
+    wanted = (f"For {n['both sources']} of the {n['buildings']} buildings both give a floor count, and for {n['of these different']} of these",
+              f"{n['heights stated']} are stated by a source, {n['heights from space']} were estimated by Google from space, and {n['heights assumed']} are assumed",
+              f"The other {n['old and kept']} stood between {n['moved by at least m']} m and {n['moved by at most km']} km", f"{n['old with wrong floors']} had a wrong floor count")
+    return [f"limitations.md should say: {w}" for w in wanted if w not in text]
+
+
 def locked() -> list[str]:
     done = subprocess.run(["sha256sum", "--check", "--quiet", "docs/problem/SHA256SUMS"], cwd=ROOT, capture_output=True, text=True)
     return (done.stdout + done.stderr).splitlines() if done.returncode else []
@@ -104,7 +116,7 @@ def main() -> int:
         return 0
     wrong = 0
     for name, found in ((f"{len(claims['results'])} numbers match their result files", numbers(claims)), ("links lead somewhere, also between the branches", links()),
-                        ("example IDs are valid", example_ids()), ("the limits name the right counts", second_source()),
+                        ("example IDs are valid", example_ids()), ("the limits name the right counts", second_source() + indian_records()),
                         ("every source of the paper is in the table", quotes()), ("locked documents are unchanged", locked())):
         print(f"{'WRONG' if found else 'ok   '} {name}", *found, sep="\n      " if found else "")
         wrong += len(found)

@@ -26,6 +26,18 @@ Details of every change are in `progress.md`.
 - **New README** with pictures, a short example and the results up front. Security policy, code of conduct, templates for issues and pull requests.
 - `scripts/demo_check.py --pictures docs/images` takes the pictures again. `scripts/check_docs.py` also checks pictures, HTML links and links to headings.
 
+### Places
+- **Hyderabad**: 27 towers of the Financial District. **Bengaluru and Mumbai**: records with a named source; 21 of 41 old buildings were removed because no open source confirms them.
+- **DSCE**, a college campus with the real outlines of its 37 buildings. Blocks whose floors somebody told us have floors and an ID. Of the others, 29 stand as grey bodies with the height
+  that Google estimated from space, and 7 stay flat outlines.
+- **Heights** no longer assume 3.6 m per floor for every building. Unfinished towers are see-through. Two outlines that marked the wrong place were corrected.
+- College floors in the size of the real block: corridor, staircases, classrooms with benches, labs. The rooms are invented and say so, also in the floor plan view, which had missed that.
+- `frontend/src/data/knownRooms.js` takes real rooms from a plan or from measuring.
+
+### Connected at last
+- **Order of findings** in the examiner console, learned from decisions once there are 200 (`POST /api/findings/order`).
+- **Storeys in a laser scan**, compared with the plan (`POST /levels/find`).
+
 ### Server
 - **Read-only mode** (`ULPIN_READ_ONLY`), on by default when hosted, because there is no login.
 
@@ -34,6 +46,7 @@ Details of every change are in `progress.md`.
 - Five statements of the paper about other work, see `research/citations_check.md`.
 
 ### Fixed
+- 3D buildings on the globe were black in the evening, because they were lit by the real sun. It is now always ten in the morning.
 - The globe hid the credits of Google, Cesium and Esri, which their terms require. They now stand in a line at the bottom, and the demo check stops when they are covered.
 - The globe stayed black without internet. Now it shows a simple map.
 - The globe kept loading behind open windows and made them slow. Now it pauses.

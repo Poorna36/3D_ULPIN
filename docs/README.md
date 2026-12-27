@@ -9,7 +9,7 @@
 | What the server offers | [specification/api.md](specification/api.md) |
 | Settings and limits | [specification/configuration.md](specification/configuration.md) |
 | Where the data comes from | [specification/data.md](specification/data.md) |
-| How the methods work | [decision rule](methods/decision_rule.md) (M1), [natural key](methods/natural_key.md) (M2), [rooms to flats](methods/flats.md) (M3), [floor count](methods/floor_count.md) (M4), [checkpoints](methods/checkpoints.md) (M5), [buildings from photos](methods/buildings.md), [the checks T0 to T4](methods/checks.md) |
+| How the methods work | [decision rule](methods/decision_rule.md) (M1), [natural key](methods/natural_key.md) (M2), [rooms to flats](methods/flats.md) (M3), [floor count](methods/floor_count.md) (M4), [storeys in a scan](methods/storeys.md), [checkpoints](methods/checkpoints.md) (M5), [buildings from photos](methods/buildings.md), [the checks T0 to T4](methods/checks.md) |
 | What was measured | [evaluation/results.md](evaluation/results.md) (generated from the result files) |
 | What was not, and what could go wrong | [evaluation/limitations.md](evaluation/limitations.md) |
 | Why things are the way they are | [decisions/decisions.md](decisions/decisions.md) |

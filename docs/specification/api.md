@@ -12,13 +12,15 @@ On a [read-only server](configuration.md#read-only-server), requests that store 
 | `GET /public/{public_id}` | What anybody may know: kind, status, office, date, data label | 404, 422: typing error |
 | `POST /verify` | Is this geometry the registered object? `MATCH` (same key), `DRIFT` (another key, at least 90% shared volume), `NOT_SAME`, `UNVERIFIABLE` | 404, 422 |
 | `POST /observe/{rid}` | Adds what a survey saw, with its errors, and compares it with the registered shape. The registered shape does not change | 404, 422 |
-| `GET /validate/{rid}` | Runs T0 to T4. Every tier reports | 404, 422 |
+| `GET /validate/{rid}` | Runs T0 to T4. Every tier reports. `look_first` lists the open findings in the order in which to look at them | 404, 422 |
+| `POST /levels/find` | Storeys in an uploaded scan (LAS or LAZ), and on request a comparison with the planned heights. Nothing is stored | 422: not a scan, or impossible heights. 413: too large |
 | `GET /explain/{finding_id}` | One finding: value, limit, error, probability, smallest provable violation | 404 |
 | `GET /cover?bbox=…` | Objects in a box of longitude, latitude and height, with their last stored result or `NOT_ASSESSED` | 422 |
 | `GET /lineage/{rid}` | All versions, their hashes, and whether the chain is intact | 404 |
 | `GET /export/{ulpin14}/{building}?format=cityjson\|ifc\|ladm` | A registered building | 404 |
 | `GET /audit/verify` | Recomputes the hash chain of the log | |
-| `POST /api/examiner/actions` | Records an examiner's decision | 422: an override without a reason |
+| `POST /api/examiner/actions` | Records an examiner's decision, together with the facts of the finding | 422: an override without a reason |
+| `POST /api/findings/order` | Sorts findings for the examiner: by severity, and after 200 decisions by what examiners confirmed. Changes no result | 422 |
 | `GET /api/compute?requested=high` | Hardware of the server and the mode a job would get | 422 |
 | `/api/drone/…` | Drone surveys: photos, jobs, results | |
 | `/api/buildings`, `/api/parcels`, `/api/search` | Demonstration records of the site | |

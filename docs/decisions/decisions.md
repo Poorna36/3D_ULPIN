@@ -15,13 +15,15 @@ What was decided, why, and what would make us change our mind. Older decisions a
 | 7b | The training plans of the network are varied: walls, sizes, missing labels and doors | Trained on the Swiss plans as they are, it is as good at home, but on storeys drawn in another style three trainings gave 75.7 to 97.7 percent, and 47.7 to 81.6 percent from shapes, against 83.4 to 87.4 percent (E7, repeated) | – |
 | 7c | What a model proposes is registered only with the name of a person | Confidence is an average, not a promise for one flat | – |
 | 8 | A floor count is a range, or no answer | A single number was wrong for one building in five and did not say so | A plan or facade photo is available: then use that |
+| 8b | The floor counter is not used with heights from space | In India the range then holds the truth in only 60.5% to 79.6%, and once tuned it never answers (E12) | Better heights, or facade photos |
+| 8c | Heights of Indian buildings: a named source first, then Google's estimate below 85 m, then floors times a measured storey height | One assumed storey height for all buildings made offices up to 32 m too low | Official heights are published |
 | 9 | Two GPU modes. They change speed and proposals, never rules | Asked for by the team. A verdict must not depend on a graphics card | – |
 | 10 | Both photo models stay, although the large one is not measurably better | It may help on roofs the small one does not know. Unproven, and stated as such | E8 on Indian photos decides |
 | 11 | No model for LiDAR points | Airborne LiDAR comes with buildings marked, and we found no open airborne LiDAR of Indian cities | Such data appears |
 | 12 | No reader for scanned plans | The usual training data (CubiCasa5K) may not be used commercially, which does not suit a public service | Plans with a suitable licence |
 | 13 | No language model, no blockchain | Neither would answer an open question here. Signed checkpoints do what a blockchain was meant for | – |
 | 14 | SQLite, one process | A lookup takes 0.03 ms with a million objects (E10). Nothing to install | Many offices write at the same time |
-| 15 | The ranking of findings starts to learn after 200 decisions | With 50 it was worse than sorting by severity (E9) | Real decisions exist |
+| 15 | The ranking of findings starts to learn after 200 decisions, and every decision is stored with what it was about | With 50 it was worse than sorting by severity (E9) | Real decisions exist |
 | 16 | Old measurements were withdrawn | No script produced them | – |
 | 17 | `backend/api/main.py` stays as a small forwarding file | The hosted server starts from that path | The start command there is changed |
 | 17b | The main branch holds only code, data and models, in `backend/`, `frontend/` and `ml/`. Papers and documents have this branch of their own | Asked for by the team: the main branch is easier to read, and a download no longer needs 46 MB of papers | Documents and code drift apart although CI compares them |

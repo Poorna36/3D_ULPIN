@@ -4221,3 +4221,149 @@ Arrange the main branch systematically in folders such as backend, frontend and 
 
 ### Status
 Complete, except for the open points.
+
+## Entries 0125 to 0127, added on 2026-12-27
+
+They were written before entry 0128, for work that is published only now. Folders have the names of that time; notes about publishing are left out.
+
+## Entry 0125 — 2026-12-26 IST
+
+### Request
+Show the campus of a college in Bengaluru (DSCE) with the real outlines of its buildings, and walk inside one block.
+
+### Plan
+- Outlines from OpenStreetMap with their IDs, date and licence. Names and floor counts come from a person who knows the campus; where they are missing the height stays unknown.
+- A tab of its own next to the pilot cities. A college layout with invented, labelled rooms, on a floor that has the size of the real block. The rooms come from one file, so that a real plan can replace them.
+
+### Changes
+- `scripts/fetch_campus.py` (OpenStreetMap), `data/reference/dsce_campus_osm.geojson` (37 buildings), `data/reference/dsce_blocks.yaml` (what a person told us), `src/ulpin3d/api/demo/campus.py`,
+  `scripts/campus_records.py`. So far one block has a floor count: number 26, two floors.
+- A DSCE tab. Google's tiles are off there: they hold no 3D buildings of this area, and the photo of Cesium is sharper. The neighbourhood comes from OpenStreetMap, without the buildings of the campus.
+- `walkLayout.js`, `FirstPersonWalk.jsx`, `Building3DView.jsx` and `InteriorWalkthrough.jsx` take the size of the floor from the building. New: `collegeLayout.js`, furniture of a college, `knownRooms.js` for real
+  rooms. In the walk the real outlines of the campus lie around the block instead of an invented city.
+- `demo_check.py --route campus`.
+
+### Errors and corrections
+- The floor plan view was the only one of three that did not say its rooms are invented. It does now, for all buildings. Its compass always pointed up, although nobody knows how an invented floor lies; it is
+  shown only where the direction is known.
+- 3D buildings were nearly black in the evening, because Cesium lights them by the real time. The clock now stands at ten in the morning.
+- The strict walk tests found toilets, a library and labs with gaps too narrow to pass; the furniture moved.
+
+### Verified
+- 431 backend tests, 41 site tests, lint, links, numbers, build, locked documents. College floors of five sizes, from 16 x 15 to 86 x 13 m: every room can be entered, every staircase climbed.
+- The outlines compared with two photos from above: they fit within a few metres; the roofs of tall blocks lean away in the photos.
+- The campus route three times, once without internet and once recorded; the usual route once; all four cities looked at.
+
+### Open
+- Names and floors of the other blocks. A real plan.
+
+### Status
+Complete, except for the open points.
+
+## Entry 0126 — 2026-12-26 IST
+
+### Request
+"why is map quality so low for dsce"
+
+### Cause
+- Entry 0125 had switched Google's tiles off at the campus, after comparing the photos only from high above. Up close the photo that comes with Cesium ends at level 19, about 30 cm per pixel: at levels 20 and 21
+  the server answers "no-tile". Google's photo is far more detailed. **That decision was wrong.**
+- In addition the globe loaded the other photo at half its detail (screen space error 2).
+
+### Fix
+- Google's tiles are on again at the campus. Only the loading in advance on the start page still leaves them out.
+- Google's ground lies 19.2 to 20.7 m above Cesium's terrain at all 37 buildings, so blocks sank and labels moved. The tileset is lowered by 19 m while the campus is shown, and our things follow the terrain alone,
+  because Cesium goes on using the ground as it was before the shift. Which of the two heights is right is not known; the 910 m in our record comes from Cesium.
+- Where Google is off, the photo is loaded at full detail.
+
+### Prevention
+- Compare map sources from the distances people will use, not only from above. `demo_check.py --route campus` stops when the two grounds drift apart.
+
+### Verified
+- The campus from above, at the block and closer still, on a screen of 1920 x 1080: sharp about 6 seconds after the click, when the camera arrives. The block stands on the ground and the numbers on their buildings.
+- Singapore after a visit to the campus: Google's tiles are back in their own place. The campus route without internet and recorded again, the usual route once. 42 site tests, lint, links.
+
+### Status
+Complete.
+
+## Entry 0127 — 2026-12-26 IST
+
+### Request
+Add another Indian city (Hyderabad), and correct the records of Bengaluru and Mumbai, whose source was never recorded.
+
+### Found before starting
+- Google's 3D layer is flat at the nine Indian places measured (Mumbai, Bengaluru, GIFT City, Hyderabad, Delhi, Chennai, Gurugram, Pune, Kochi) and lies 7 to 21 m above Cesium's terrain. In Singapore it rises to 240 m. Kolkata could not be measured.
+- Lodha World One was shown with 117 floors and 441.5 m. OpenStreetMap: 76 floors, 280 m.
+
+### Plan
+- Branch `india-cities` on top of `campus-dsce`.
+- Buildings of the three cities come from OpenStreetMap, with the ID, date and licence of each. Buildings that no open source confirms are removed.
+
+### Done
+- `data/reference/india_cities.yaml` lists 77 buildings with their sources, and the 21 old records that were removed, with the reason. `scripts/fetch_city.py` fetches the outlines,
+  `src/ulpin3d/api/demo/cities.py` makes the records, `scripts/campus_records.py` writes the site's copy.
+- Of the 41 old buildings in Bengaluru and Mumbai, 20 were found. They stood between 54 m and 6 km from their real place, and 6 had a wrong floor count. Their IDs stay. 21 could not be
+  confirmed. The Overture outlines at the wrong places, and the hand-drawn parcels around them, are gone. Real site outlines, labelled as such, replace the parcels.
+- Hyderabad is a new tab. In all three cities the neighbourhood stands in 3D in one quiet grey, and Google's photo is lowered onto our ground.
+- The panel of a building names the source of its numbers. Heights of floors were labelled "above ground" but counted from sea level; repaired.
+- The inside of a building follows its use (homes, offices, hotel) and no longer its name.
+- Floor IDs: all levels of an underground station had the same ID, which was also that of the ground floor of another building, and in Bengaluru some floors carried the number of another
+  building. Every floor now has an ID of its own that names its building. Basements are numbered 0B001, 0B002 and so on.
+- The filters above the list ("Civic") did nothing for some choices; repaired. Towers below 300 m are no longer called "supertall".
+
+### Verified
+- 515 backend tests and 44 site tests pass, also lint, links, the 214 numbers of the claims list and the locked files. New: `tests/integration/test_india_cities.py`, and tests that all
+  floor IDs differ and that rooms fit the use.
+- Google's ground lies between -0.4 and 6.5 m of ours at all 77 buildings. Pictures of all three cities from above, two selected towers, and an office floor in first person were looked at.
+- The campus route passes offline and online, and its video is recorded again. The usual route passes.
+- On battery in power-saver mode, after loading ahead: Mumbai and Bengaluru look finished 8 to 9 s after the click, Hyderabad 14 s, because Google's photo is not loaded ahead there.
+  Singapore needs 26 to 36 s in the old version and 28 to 34 s in this one, so the change did not slow it down. Not measured on mains power.
+
+### Open
+- The public version (fork `pro1` and PR #30) still shows the old records.
+- Rotterdam and Singapore still have no noted source.
+
+## Entry 0129 — 2026-12-27 IST
+
+### Request
+Publish the Indian cities and the campus in the new folders. Check how accurate Hyderabad is. Check whether the models from the documents and plans are really built in.
+
+### Found
+- **Hyderabad, positions:** in the district, outlines of OpenStreetMap and of Google differ by 5 m (median of 119 clear matches), 9 in 10 by at most 10 m. On the satellite height map all finished buildings
+  stand on their outline.
+- **Hyderabad, heights:** wrong for 6 of the 12 buildings that the satellite can judge. Amazon was shown with 54 m, the press says 86 m. Cause: 3.6 m per floor was assumed for every building.
+- Yoo Hyderabad was shown as a finished tower. Waverock Tower 1 has 10 floors (press, and it fits the height), not 16.
+- Two outlines marked the wrong place: World View (Mumbai) 57 m off, Public Utility Building (Bengaluru) on a low annex.
+- **Models:** the order of findings (H4) and the storey finder (H2) existed and were tested, but nothing called them. All others are used, or were left out on purpose. A table is in `docs/plan.md`.
+- Our own mistakes from entry 0128: two folder paths in `fetch_pilot_footprints.py` still pointed to the old layout.
+
+### Changes
+- Branch `indian-cities` on the new `pro1`: the work of entries 0125 to 0127 in the new folders.
+- `evidence/satellite_heights.py` and `scripts/fetch_heights.py` read Google Open Buildings 2.5D Temporal piece by piece. New order for heights: named source, satellite below 85 m, floors times a storey
+  height measured in E12. Second sources for floors with links. Unfinished towers are see-through. Differences are explained in `india_cities.yaml`, and tests demand it.
+- Campus: 29 blocks stand as grey bodies with their height from space, without floors, IDs or rooms. 7 small ones stay flat.
+- `POST /api/findings/order`, `look_first` in `GET /validate/{rid}`, and *Look at this first* in the console. Decisions are stored with the facts of the finding, which was missing, so nothing could have been learned.
+- `POST /levels/find` and an upload under *Add a survey*. The old code found levels but could not tell floors from ceilings; `find_storeys` can.
+- E12: what heights from space are worth in India.
+
+### Errors and corrections
+- The mean height of a level included points of the ceiling on the other side of a thin slab, 3.6 cm off with a claimed error of 1 cm. Points further away than the noise no longer count.
+- In very noisy scans a slab of 12 cm showed up as one level, and all upper floors were lost without a word. Such a floor is now reported without an error.
+- The camera stopped inside wide buildings such as Amazon. It now keeps the distance to the width, too.
+
+### Result that did not come out as hoped
+- The floor counter does not work with heights from space: 60.5% to 79.6% instead of 95%, and once tuned on Indian cities it never answers. So no floor counts are derived from space.
+
+### Verified
+- 542 server tests, 48 site tests, lint, build, 33 quoted numbers on the main branch and 216 here.
+- Pictures of Hyderabad, Bengaluru, Mumbai and the campus from above and close. The panel of a building, the examiner list and the upload of a scan in a browser.
+- Both demo routes with and without internet; the campus route recorded again.
+- The real drone point cloud of Toledo (11 million points): "cannot tell", as it should be, because it shows roofs and ground.
+
+### Open
+- No real scan of the inside of a building was tried. Floor counts of Hyderabad come from volunteers and property sites; the files of the state regulator (RERA) were not read.
+- Names and floors of 36 campus blocks.
+- Until the pull request is merged and the fork's `pro1` updated, CI on this branch cannot find the new experiment.
+
+### Status
+Complete, except for the open points.

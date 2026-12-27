@@ -39,6 +39,8 @@ Read `ai-rules.md`, `AGENT_CONTRACT.md` and the last entries of `progress.md`, a
 | A model | `ml/models/`, with a card in `ml/models/README.md` | Training script in `ml/experiments/`, hash check when it is downloaded |
 | A number in a document | `docs/claims.yaml`; for the README and the model cards `ml/claims.yaml` | A result file that holds it |
 | Data | `backend/data/reference`, `proxy` or `synthetic` | Source, licence and label. Large files are fetched into `ml/data/` |
+| A block of the campus | `backend/data/reference/dsce_blocks.yaml`: number on the map, name, floors | `python backend/scripts/campus_records.py` |
+| Real rooms of a building | `frontend/src/data/knownRooms.js`, with the kind and the source | The views stop calling a building invented once every floor is there |
 | A new version of an ID or key | `identity/` | Old ones must stay readable |
 
 Rules must not import `ulpin3d.compute`: a verdict may not depend on the machine. A test checks it.

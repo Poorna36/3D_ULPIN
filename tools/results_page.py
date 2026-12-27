@@ -174,9 +174,26 @@ def e11():
             "Not yet run on an NVIDIA card: model speed and memory, and photogrammetry with the *Ultra* profile. See `docs/guides/gpu_modes.md`.")
 
 
+def e12():
+    d = result("E12_measured_heights")
+    heights = [(k, v["buildings"], f"{v['high']['difference']:+.1f} m", f"{v['high']['typical_error']:.1f} m", pct(v["high"]["within_20_percent"], 0)) for k, v in d["heights"].items()]
+    storeys = [(k, f"{v['buildings']:,}", f"{v['median_m']:.2f} m", f"{v['middle_half'][0]:.2f} to {v['middle_half'][1]:.2f} m") for k, v in d["storeys"].items() if "4 to 24" in k]
+    floors = [(k, f"{v['buildings']:,}", pct(v["range_holds_truth"]), pct(v["answers"]), pct(v["right_when_answering"])) for k, v in d["floors"].items()]
+    return (f"**Data label: {d['data_label']}.** Google estimated the height of buildings from satellite pictures of June 2023. {d['buildings']['clear and drawn before June 2023']:,} buildings in Mumbai, "
+            "Bengaluru and Hyderabad are clear in that map and have a floor count or height in OpenStreetMap from before that date.\n\n"
+            "**Against the heights that volunteers entered.** The upper value (90% of the outline are lower) fits better than the median:\n\n"
+            + table(["Height in OpenStreetMap", "Buildings", "Median difference", "Typical error", "Within 20%"], heights)
+            + "\n\nThe map ends at 100 m. Towers come out far too low, so we use it only below 85 m and call it a lower limit above.\n\n"
+            "**Height of a storey**, for buildings whose height nobody states:\n\n" + table(["Use", "Buildings", "Median", "Middle half"], storeys)
+            + "\n\n**The floor counter M4 with these heights**, as trained in New York, and tuned on the other two cities:\n\n"
+            + table(["City", "Buildings", "Range holds the truth", "Gives an answer", "Right when answering"], floors)
+            + "\n\nPromised are 95%. It either breaks its promise or says nothing, so it is not used with heights from space.")
+
+
 PARTS = (("E1. Typing errors in an ID", e01), ("E2. Does the natural key survive a new survey? (M2)", e02), ("E3. Which violations are found? (M1)", e03),
          ("E4. What can a survey prove at best? (M1)", e04), ("E5. Floor count from outside, New York (M4)", e05), ("E6. Floor count from outside, India (M4)", e06),
-         ("E7. Rooms to flats (M3)", e07), ("E8. Finding buildings", e08), ("E9. Which finding first?", e09), ("E10. Speed and exports", e10), ("E11. What does a high-end GPU buy?", e11))
+         ("E7. Rooms to flats (M3)", e07), ("E8. Finding buildings", e08), ("E9. Which finding first?", e09), ("E10. Speed and exports", e10), ("E11. What does a high-end GPU buy?", e11),
+         ("E12. What are heights from space worth in India?", e12))
 
 
 def page():
