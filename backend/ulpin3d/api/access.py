@@ -9,7 +9,7 @@ import os
 from starlette.responses import JSONResponse
 
 # They answer a question that needs a body, and store nothing.
-CALCULATIONS = frozenset({"/units/propose", "/verify", "/api/validation/run"})
+CALCULATIONS = frozenset({"/units/propose", "/verify", "/api/validation/run", "/api/findings/order"})
 REFUSAL = "This server is read-only, so nothing was stored. Run the project on your own computer to register objects."
 _WORDS = {"": False, "0": False, "false": False, "no": False, "off": False, "1": True, "true": True, "yes": True, "on": True}
 

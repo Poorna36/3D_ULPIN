@@ -390,6 +390,13 @@ class RegistryStore:
                                 (rid, (action_prefix or "") + "%", limit)).fetchall()
         return [_log_entry(r) for r in rows]
 
+    def list_decisions(self, limit: int = 5000) -> List[Dict[str, Any]]:
+        """The latest decisions of all examiners, oldest first."""
+        with self._connection() as conn:
+            rows = conn.execute("SELECT * FROM audit_log WHERE action IN ('EXAMINER_ACCEPT', 'EXAMINER_REJECT') ORDER BY log_id DESC LIMIT ?",
+                                (limit,)).fetchall()
+        return [_log_entry(r) for r in reversed(rows)]
+
     def get_audit_log_finding(self, finding_id: str) -> Optional[Dict[str, Any]]:
         with self._connection() as conn:
             row = conn.execute("SELECT * FROM audit_log WHERE finding_id = ? LIMIT 1", (finding_id,)).fetchone()

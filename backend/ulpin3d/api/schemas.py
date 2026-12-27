@@ -245,11 +245,55 @@ class EvidenceSufficiency(BaseModel):
     unverifiable_checks: List[str] = Field(default_factory=list)
 
 
+class FindingFacts(BaseModel):
+    """What the order of findings depends on, and what a decision is stored with."""
+    tier: Literal["T0", "T1", "T2", "T3", "T4"]
+    predicate: str = Field("", max_length=80)
+    status: ValidationStatus
+    magnitude: float = 0.0
+    limit: Optional[float] = None
+    sigma: Optional[float] = Field(None, ge=0)
+    probability: Optional[float] = Field(None, ge=0, le=1)
+
+
+class OpenFinding(FindingFacts):
+    finding_id: str = Field(..., min_length=1, max_length=200)
+
+
+class OrderRequest(BaseModel):
+    findings: List[OpenFinding] = Field(..., max_length=2000)
+
+
+class OrderResponse(BaseModel):
+    """A suggestion where to look first. It changes no verdict."""
+    finding_ids: List[str]
+    learned: bool = Field(..., description="False: sorted by severity. True: learned from the decisions of examiners")
+    decisions: int = Field(..., description="Decisions that can be learned from")
+    decisions_needed: int
+
+
+class FoundLevel(BaseModel):
+    z: float = Field(..., description="Height in the coordinates of the scan, in metres")
+    sigma: Optional[float] = Field(None, description="Standard error in metres. Empty when it is not known, and then nothing can be proven")
+    n_points: int
+    coverage: float = Field(..., description="Share of the scanned area, seen from above")
+    kind: Literal["floor", "other"] = Field(..., description="other: a ceiling, tables or the roof")
+
+
+class LevelsResponse(BaseModel):
+    """Storeys found in a scan. Nothing is stored."""
+    floors: Optional[int] = Field(None, description="Empty when the scan cannot tell")
+    levels: List[FoundLevel]
+    note: str
+    tier_result: Optional[TierResult] = Field(None, description="Comparison with the planned floor heights (T3)")
+
+
 class ValidateResponse(BaseModel):
     rid: str
     overall_status: ValidationStatus
     tier_results: List[TierResult]
     evidence_sufficiency: EvidenceSufficiency
+    look_first: OrderResponse
 
 
 # ------------------------------------------------------------------ rooms to flats

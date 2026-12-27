@@ -117,6 +117,17 @@ export const getCompute = (requested) => registry(`/api/compute?requested=${id(r
 export const getLineage = (rid) => registry(`/lineage/${id(rid)}`);
 /** GET /validate/{rid}: all checks T0 to T4. */
 export const validateObject = (rid) => registry(`/validate/${id(rid)}`);
+/** POST /levels/find: storeys in a LAS or LAZ scan. `planned` lists the planned floor heights, or is empty. */
+export function findLevels(scan, survey, planned) {
+  const form = new FormData();
+  form.append('scan', scan);
+  form.append('height_error_m', survey.face);
+  form.append('reference_error_m', survey.datum);
+  form.append('planned', planned);
+  return registry('/levels/find', form);
+}
+/** POST /api/findings/order: which finding to look at first. */
+export const orderFindings = (request) => registry('/api/findings/order', request);
 /** POST /observe/{rid}: add survey evidence and compare it with the registered shape. */
 export const addSurvey = (rid, evidence) => registry(`/observe/${id(rid)}`, evidence);
 

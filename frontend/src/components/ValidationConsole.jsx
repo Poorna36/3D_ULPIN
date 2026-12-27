@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { orderFindings } from '../mock/api.js';
+import { factsOf, howSorted, inOrder, openFindings, orderRequest } from '../utils/lookFirst.js';
 import { tiersFromReport, unreachableTiers } from '../utils/validationTiers.js';
 
 const BACKEND_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
@@ -15,7 +17,9 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
   const [actionError, setActionError] = useState('');
   // Validation results keyed by building, so a stale run is never shown.
   const [run, setRun] = useState({ id: null, tiers: null, error: '' });
+  const [order, setOrder] = useState({ tiers: null, answer: null });
   const buildingId = building?.building_id;
+  const tiers = building?.tier_results || (run.id === buildingId ? run.tiers : null);
 
   useEffect(() => {
     if (!buildingId || building?.tier_results) return undefined;
@@ -35,10 +39,19 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
     return () => { live = false; };
   }, [buildingId, building?.tier_results]);
 
+  useEffect(() => {
+    const open = openFindings(tiers);
+    if (!open.length) return undefined;
+    let live = true;
+    orderFindings(orderRequest(open)).then(answer => live && setOrder({ tiers, answer }), () => {});
+    return () => { live = false; };
+  }, [tiers, actionHistory.length]);
+
   if (!building) return null;
 
-  const tiers = building.tier_results || (run.id === buildingId ? run.tiers : null);
   const loading = !tiers;
+  const answer = order.tiers === tiers ? order.answer : null;
+  const lookFirst = inOrder(openFindings(tiers), answer);
 
   const evidence = building.evidence_sufficiency || {
     available: [building.source || 'Source not recorded'],
@@ -47,6 +60,14 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
   };
 
   const explainObjects = building.explain_objects || [];
+
+  const select = (f, tier) => {
+    // Only what the finding actually contains; nothing invented.
+    const known = explainObjects.find(e => e.finding_id === f.finding_id)
+      || { finding_id: f.finding_id, finding_type: f.finding_type, severity: f.severity, rule: { rule_id: f.rule_id, description: f.message } };
+    setActiveTier(tier);
+    setSelectedFinding({ ...known, facts: factsOf(f, tier) });
+  };
 
   const handleAction = async (action) => {
     setActionError('');
@@ -66,7 +87,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ building_id: buildingId, action, examiner: examiner.trim(), note: overrideNote.trim(),
-                               finding_id: selectedFinding?.finding_id, tier: activeTier }),
+                               finding_id: selectedFinding?.finding_id, tier: activeTier, facts: selectedFinding?.facts }),
       });
       const body = await r.json().catch(() => null);
       if (!r.ok) throw new Error(body?.detail || `HTTP ${r.status}`);
@@ -139,6 +160,25 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
           )}
         </div>
 
+        {lookFirst.length > 0 && (
+          <div className="card" style={{ margin: '0 0 14px 0', background: '#0b0b0b' }}>
+            <div style={{ fontWeight: 600, fontSize: '13px' }}>Look at this first</div>
+            <ol style={{ margin: '8px 0', paddingLeft: '18px', fontSize: '12px' }}>
+              {lookFirst.slice(0, 3).map(f => (
+                <li key={f.finding_id} style={{ marginTop: '4px' }}>
+                  <button className="btn btn-ghost" onClick={() => select(f, f.tier)}
+                          style={{ fontSize: '12px', padding: '3px 8px', textAlign: 'left', whiteSpace: 'normal' }}>
+                    {f.tier} · {f.severity} · {f.finding_type}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+              {lookFirst.length > 3 && `${lookFirst.length - 3} more in the tabs below. `}{howSorted(answer)}
+            </div>
+          </div>
+        )}
+
         {/* Tier Selector Tabs */}
         <div style={{ display: 'flex', gap: '6px', borderBottom: '1px solid var(--border)', paddingBottom: '8px', overflowX: 'auto' }}>
           {loading && <span style={{ fontSize: '12px', color: 'var(--text-secondary)', padding: '6px' }}>Running validation…</span>}
@@ -196,16 +236,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
                           background: 'rgba(255,255,255,0.03)',
                           cursor: 'pointer'
                         }}
-                        onClick={() => {
-                          // Only what the finding actually contains; nothing invented.
-                          const exp = explainObjects.find(e => e.finding_id === f.finding_id) || {
-                            finding_id: f.finding_id,
-                            finding_type: f.finding_type,
-                            severity: f.severity,
-                            rule: { rule_id: f.rule_id, description: f.message },
-                          };
-                          setSelectedFinding(exp);
-                        }}
+                        onClick={() => select(f, curTier.tier)}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                           <div>

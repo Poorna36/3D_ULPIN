@@ -1,6 +1,9 @@
 """Floor levels from point clouds (H2) and their comparison with the plan (T3)."""
 import numpy as np
-from ulpin3d.reconstruction.level_inferencer import CandidatePeak, LevelInferencer
+import pytest
+
+from ulpin3d.reconstruction.level_inferencer import CandidatePeak, LevelInferencer, find_storeys
+from ulpin3d.simulation.sensor_sim import scan_of_storeys
 from ulpin3d.validation.t3_reconciliation import T3ReconciliationValidator
 
 
@@ -39,3 +42,30 @@ def test_a_level_with_few_points_has_no_error_estimate():
     peaks = LevelInferencer.extract_peaks(np.column_stack([z, z, z]), min_density=5, sensor_sigma=0.03)
     assert [p.sigma is None for p in peaks] == [False, True]
     assert peaks[0].sigma >= 0.03                                # more points do not remove the sensor's own error
+
+
+@pytest.mark.parametrize("slab, noise", [(0.12, 0.01), (0.15, 0.02), (0.3, 0.04), (1.0, 0.02), (0.15, 0.10)])
+def test_floors_are_told_apart_from_ceilings_and_tables(slab, noise):
+    """Also with a suspended ceiling (1 m) and with a phone scan (10 cm) that cannot separate the two sides of a slab."""
+    for seed in range(4):
+        rng = np.random.default_rng(seed)
+        true = np.concatenate([[0.0], np.cumsum(rng.uniform(2.9, 3.8, rng.integers(1, 8)))])
+        found = find_storeys(scan_of_storeys(list(true), rng, storey=3.2, slab=slab, noise=noise), noise)
+        assert len(found.floors) == len(true) and not found.reason
+        for level, z in zip(found.floors, true):
+            assert abs(level.z - z) < (3 * level.sigma if level.sigma else slab)
+
+
+def test_the_roof_is_not_a_floor():
+    rng = np.random.default_rng(0)
+    rooms = scan_of_storeys([0.0, 3.0], rng)
+    roof = np.column_stack([rng.uniform(0, 20, 15000), rng.uniform(0, 12, 15000), rng.normal(6.0, 0.02, 15000)])
+    found = find_storeys(np.vstack([rooms, roof]), 0.02)
+    assert [round(v.z) for v in found.floors] == [0, 3] and round(found.levels[-1].z) == 6
+
+
+def test_a_scan_that_shows_no_storeys_says_so():
+    rng = np.random.default_rng(0)
+    slope = rng.uniform(0, 100, (20000, 3)) * [1, 1, 0.2]
+    assert find_storeys(slope, 0.02).floors == [] and "No level" in find_storeys(slope, 0.02).reason
+    assert "only 10 points" in find_storeys(slope[:10], 0.02).reason

@@ -3,17 +3,21 @@
 By default findings are sorted by severity, then by how strong the evidence is. After enough real decisions a small
 model learns which findings examiners confirm. It changes only the order, never a verdict. Whether it helps is measured
 in experiment E9.
+
+The server sorts with `order`. The decisions come from the log, where each one is stored with the facts of its finding (`facts`).
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import List, Optional, Sequence, Tuple
+from functools import lru_cache
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 from ulpin3d.validation.explain import ExplainObject
 
+FACTS = ("tier", "predicate", "status", "magnitude", "limit", "sigma", "probability")      # what the order depends on
 SEVERITY = {"FAIL": 3.0, "WARN": 2.0, "UNVERIFIABLE": 1.0, "PASS": 0.0}
 TIERS = ("T0", "T1", "T2", "T3", "T4")
 MIN_DECISIONS = 200          # with 50 decisions the learned order was worse than sorting by severity (experiment E9)
@@ -73,3 +77,36 @@ class FindingRanker:
         score = self.scores(findings)
         order = np.argsort(-score, kind="stable")[:limit]
         return [RankedFinding(findings[i], round(float(score[i]), 4), n) for n, i in enumerate(order, 1)]
+
+
+def facts(finding: ExplainObject) -> Dict[str, Any]:
+    return {k: getattr(finding, k) for k in FACTS}
+
+
+def from_facts(known: Dict[str, Any], finding_id: str = "") -> ExplainObject:
+    return ExplainObject(rid_a="", finding_id=finding_id, **{k: known.get(k) for k in FACTS} | {"magnitude": known.get("magnitude") or 0.0})
+
+
+def decisions(entries: Sequence[Dict[str, Any]]) -> List[Tuple[ExplainObject, bool]]:
+    """(finding, confirmed) from log entries, oldest first. The last decision on a finding counts. An override says nothing about whether the
+    finding was right, and old entries without facts cannot be learned from."""
+    last = {}
+    for e in entries:
+        if e["finding_id"] and e["payload"].get("facts") and e["action"] in ("EXAMINER_ACCEPT", "EXAMINER_REJECT"):
+            last[e["finding_id"]] = (from_facts(e["payload"]["facts"], e["finding_id"]), e["action"] == "EXAMINER_ACCEPT")
+    return list(last.values())
+
+
+@lru_cache(maxsize=4)
+def _learned(known: Tuple[Tuple[Tuple[Any, ...], bool], ...]) -> FindingRanker:
+    ranker = FindingRanker()
+    ranker.learn([(from_facts(dict(zip(FACTS, values))), confirmed) for values, confirmed in known])
+    return ranker
+
+
+def order(findings: Sequence[ExplainObject], entries: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Open findings in the order in which an examiner should look at them, and how that order came about."""
+    known = decisions(entries)
+    ranker = _learned(tuple((tuple(getattr(f, k) for k in FACTS), confirmed) for f, confirmed in known))
+    return {"finding_ids": [r.finding.finding_id for r in ranker.rank([f for f in findings if f.status != "PASS"])],
+            "learned": ranker.learned, "decisions": len(known), "decisions_needed": MIN_DECISIONS}
