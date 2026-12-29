@@ -279,7 +279,7 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
         <span style={{ color: '#52525b' }}>•</span>
         <span>{CITY_META[building.city]?.label ?? building.city}</span>
         <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#a1a1aa', fontWeight: 500 }}>
-          {building.unfinished ? 'Not finished · ' : ''}{building.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
+          {building.unfinished ? 'Not finished · ' : ''}{building.floors_basis === 'estimated' ? 'Floors estimated · ' : ''}{building.data_label === 'SYNTHETIC' ? 'Synthetic' : 'Unverified'}
         </span>
       </div>
 
