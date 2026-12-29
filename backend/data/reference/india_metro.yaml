@@ -1,0 +1,59 @@
+# The metro stations shown on the globe. backend/scripts/fetch_metro.py gets their halls, platforms and entrances from OpenStreetMap into
+# backend/data/reference/<city>_metro_osm.geojson, and backend/ulpin3d/api/demo/metro.py makes the records.
+#
+# A metro station is the plainest three-dimensional property this project has. The street belongs to the city, the hall under or over it to
+# the metro company, and the platform below that to the same company again but as another object, with another use and another floor area.
+# None of the three is a land parcel, and a flat ULPIN cannot tell them apart. Every one of them gets an identifier of its own here.
+#
+# Rules
+# - A station is shown when OpenStreetMap maps platforms of its own that carry a `level`, and Wikipedia says whether the station is
+#   elevated or underground. The two must agree on which side of the ground the platform lies. Where they disagree the station goes under
+#   `removed` with the reason: nothing here picks a winner quietly.
+# - `platform_level` repeats what OpenStreetMap said on the day of the fetch. metro.py refuses to start when the file no longer says the
+#   same, so that a change in OpenStreetMap is seen and not silently taken.
+# - The levels of a station run from the street, level 0, to its platform level. The levels in between are the concourse, where the gates
+#   and the ticket machines are. They are really there, but nobody mapped them, so the record says they are assumed.
+# - level_height_m is the distance from one level to the next. Assumed as well; no open source gives it.
+# - A platform drawn as a line has no width, so it gets no floor area and no plan of its own. One drawn as an outline does.
+# No source is official, so every record stays UNVERIFIED.
+level_height_m: 6.0           # assumed, for drawing
+wikipedia:
+  purple: "Purple Line (Namma Metro), revision 1390924408"
+  green: "Green Line (Namma Metro), revision 1392996283"
+
+bengaluru:
+  code: BLR
+  network: Namma Metro
+  operator: Bangalore Metro Rail Corporation Limited
+  ground_m: 921                 # metres above sea level, as for the buildings of the city
+  parent: IN-KA-BLR
+  stations:
+    - {id: BLR-MET-00001, osm: node/6432710294, name: Banashankari, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00002, osm: node/6400857555, name: Cubbon Park, line: purple, structure: underground, platform_level: [-2]}
+    - {id: BLR-MET-00003, osm: node/9919651776, name: Doddakallasandra, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00004, osm: node/6400857556, name: "Dr. B. R. Ambedkar Station, Vidhana Soudha", line: purple, structure: underground, platform_level: [-2]}
+    - {id: BLR-MET-00005, osm: node/6400857552, name: Halasuru, line: purple, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00006, osm: node/6400857551, name: Indiranagar, line: purple, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00007, osm: node/6432710293, name: Jaya Prakash Nagar, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00008, osm: node/6432710296, name: Jayanagar, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00009, osm: node/9919651777, name: Konanakunte Cross, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00010, osm: node/6432710298, name: Lalbagh, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00011, osm: node/6410706689, name: Mahakavi Kuvempu Road, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00012, osm: node/6410706691, name: Mahalakshmi, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00013, osm: node/6400857554, name: Mahatma Gandhi Road, line: purple, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00014, osm: node/6410706688, name: Mantri Square Sampige Road, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00015, osm: node/6400857558, name: "Nadaprabhu Kempegowda Station, Majestic", line: purple and green, structure: underground, platform_level: [-2, -1]}
+    - {id: BLR-MET-00016, osm: node/6432710299, name: National College, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00017, osm: node/6410706690, name: Rajajinagar, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00018, osm: node/6410706692, name: Sandal Soap Factory, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00019, osm: node/9919651773, name: Silk Institute, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00020, osm: node/6432710297, name: South End Circle, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00021, osm: node/5960788726, name: Srirampura, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00022, osm: node/9919651774, name: Thalaghattapura, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00023, osm: node/9919651775, name: Vajarahalli, line: green, structure: elevated, platform_level: [2]}
+    - {id: BLR-MET-00024, osm: node/6432710292, name: Yelachenahalli, line: green, structure: elevated, platform_level: [2]}
+  removed:
+    - {name: Chickpete, line: green, why: "Wikipedia says underground, OpenStreetMap puts its platforms on level 2. Its hall is tagged a
+        level below the ground, so the two tags of OpenStreetMap do not agree with each other either"}
+    - {name: Krishna Rajendra Market, line: green, why: "Wikipedia says underground, OpenStreetMap puts its platforms on level 2. Its hall
+        is tagged a level below the ground, so the two tags of OpenStreetMap do not agree with each other either"}

@@ -22,7 +22,7 @@ export const PLAYER_R = 0.25;     // walker radius for collisions (shoulders abo
 // Spaces you walk through without walls around them.
 const OPEN_TYPES = new Set([
   'corridor', 'lobby', 'lounge', 'deck', 'parking', 'ramp', 'pool',
-  'sport', 'play', 'dining', 'exit',
+  'sport', 'play', 'dining', 'exit', 'platform',
 ]);
 
 export const isOpenRoom = (room) => OPEN_TYPES.has(room.type);

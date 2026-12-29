@@ -124,8 +124,8 @@ def test_what_no_source_confirms_is_gone_and_its_number_is_not_used_again():
 
 
 def test_only_the_drawn_underground_examples_are_left_of_the_old_records():
-    others = [b for c in CITIES for b in BUILDINGS_DB[c] if b["building_id"] not in ENTRY]
-    assert len(others) == 6
+    others = [b for c in CITIES for b in BUILDINGS_DB[c] if b["building_id"] not in ENTRY and "-MET-" not in b["building_id"]]
+    assert len(others) == 4 and {b["building_id"][:3] for b in others} == {"MUM"}
     for b in others:
         assert b["is_underground"] and b["data_label"] == "SYNTHETIC" and not b.get("footprint")
 

@@ -94,4 +94,4 @@ def test_exports_hold_real_geometry_or_are_refused():
         assert mesh.is_watertight and mesh.is_winding_consistent, b["name"]
         assert mesh.volume == pytest.approx(summary["volume_m3"], rel=0.01), b["name"]
         exported += 1
-    assert (exported - len(BUILDINGS_DB["dsce"]), refused) == (109, 20)
+    assert (exported, refused) == (163, 18) and exported + refused == len(RECORDS)

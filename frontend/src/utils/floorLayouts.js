@@ -52,7 +52,7 @@ export function typeColor(type) {
     parking: '#404040', ramp: '#262626', mech: '#a3a3a3', elec: '#a6a6a6',
     fire: '#ef4444', water: '#d4d4d4', control: '#e5e5e5', deck: '#a6a6a6',
     office: '#a3a3a3', meeting: '#d4d4d4', dining: '#939393', play: '#939393',
-    sport: '#919191', default: '#e5e5e5',
+    sport: '#919191', platform: '#bdbdbd', default: '#e5e5e5',
   };
   return map[type] || COLLEGE_COLORS[type] || '#e5e5e5';
 }

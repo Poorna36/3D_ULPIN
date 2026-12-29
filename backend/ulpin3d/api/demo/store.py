@@ -2,8 +2,10 @@
 Demonstration records of the pilot cities. Every record is UNVERIFIED (or SYNTHETIC) and NOT_ASSESSED, and none carries rights,
 approvals or findings.
 
-- Bengaluru, Mumbai and Hyderabad: open data that every record names, see cities.py. Only the underground examples of Bengaluru and
-  Mumbai are in this file.
+- Bengaluru, Mumbai and Hyderabad: open data that every record names, see cities.py. Only the underground examples of Mumbai are in this
+  file. The two of Bengaluru were replaced in December 2026 by the real metro stations of metro.py: both called a station underground
+  that stands on pillars over the road.
+- Metro stations of Bengaluru, with outlines and platform levels from OpenStreetMap: see metro.py.
 - Rotterdam and Singapore: compiled by the project team without recording the source.
 - The college campus: see campus.py.
 frontend/src/mock/*_buildings.js holds the same records; backend/tests/regression/test_demo_records.py checks that.
@@ -12,80 +14,7 @@ from typing import Dict, List
 import json
 
 BUILDINGS_DB: Dict[str, List[dict]] = json.loads('''{
-  "bengaluru": [
-    {
-      "building_id": "BLR-INF-00001",
-      "name": "Namma Metro — MG Road Underground",
-      "city": "bengaluru",
-      "lat": 12.9752,
-      "lon": 77.607,
-      "ground_elevation": 920,
-      "roof_elevation": 920,
-      "height": -8,
-      "floor_count": 1,
-      "source": "Compiled by the project team; original source not recorded",
-      "confidence": "UNVERIFIED",
-      "validation_status": "NOT_ASSESSED",
-      "prototype_3d_id": "3D-IN-BLR-UG-e8d2c1a04f55",
-      "data_label": "SYNTHETIC",
-      "is_underground": true,
-      "provenance": {
-        "source_dataset": "Compiled by the project team; original source not recorded",
-        "crs": "EPSG:4326",
-        "status": "SYNTHETIC"
-      },
-      "floors": [
-        {
-          "floor_id": "BLR-INF-00001-U1",
-          "level_index": -1,
-          "label": "Underground Volume",
-          "z_min": 912,
-          "z_max": 920,
-          "confidence": "UNVERIFIED",
-          "status": "NOT_ASSESSED"
-        }
-      ],
-      "parent_ulpin": "IN-KA-BLR-000019",
-      "canonical_rid": "IN-KA-BLR-0000-B0019-B00001-D",
-      "cls": "B"
-    },
-    {
-      "building_id": "BLR-INF-00002",
-      "name": "Namma Metro — Indiranagar Underground Station",
-      "city": "bengaluru",
-      "lat": 12.9784,
-      "lon": 77.6408,
-      "ground_elevation": 914,
-      "roof_elevation": 914,
-      "height": -6.5,
-      "floor_count": 1,
-      "source": "Compiled by the project team; original source not recorded",
-      "confidence": "UNVERIFIED",
-      "validation_status": "NOT_ASSESSED",
-      "prototype_3d_id": "3D-IN-BLR-UG-f9c1d0b3a066",
-      "data_label": "SYNTHETIC",
-      "is_underground": true,
-      "provenance": {
-        "source_dataset": "Compiled by the project team; original source not recorded",
-        "crs": "EPSG:4326",
-        "status": "SYNTHETIC"
-      },
-      "floors": [
-        {
-          "floor_id": "BLR-INF-00002-U1",
-          "level_index": -1,
-          "label": "Underground Platform",
-          "z_min": 907.5,
-          "z_max": 914,
-          "confidence": "UNVERIFIED",
-          "status": "NOT_ASSESSED"
-        }
-      ],
-      "parent_ulpin": "IN-KA-BLR-000020",
-      "canonical_rid": "IN-KA-BLR-0000-B0020-B00001-V",
-      "cls": "B"
-    }
-  ],
+  "bengaluru": [],
   "mumbai": [
     {
       "building_id": "MUM-INF-00001",
@@ -2858,3 +2787,14 @@ def _add_cities() -> None:
 
 
 _add_cities()
+
+
+# Metro stations with outlines and platform levels of their own, see metro.py. They come last, behind the buildings of their city, and
+# bring no parcel: each one stands on an invented parcel of its own that no outline would add anything to.
+def _add_metro() -> None:
+    from ulpin3d.api.demo import metro
+    for city in metro.names():
+        BUILDINGS_DB[city] = BUILDINGS_DB.get(city, []) + metro.load(city)["buildings"]
+
+
+_add_metro()

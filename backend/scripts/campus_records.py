@@ -10,12 +10,13 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from ulpin3d.api.demo import campus, cities  # noqa: E402
+from ulpin3d.api.demo import campus, cities, metro  # noqa: E402
 from ulpin3d.api.demo.store import BUILDINGS_DB, PARCELS_DB  # noqa: E402
 
 MOCK = ROOT / "frontend" / "src" / "mock"
 OUT = MOCK / "dsce_buildings.js"
 SITES = MOCK / "india_sites.js"
+ROOMS = MOCK / "metro_rooms.js"
 
 
 def text() -> str:
@@ -59,7 +60,8 @@ export default {city}Buildings;
 def sites_text() -> str:
     """Loaded with the site, so it is small."""
     parcels = {city: PARCELS_DB[city] for city in cities.names()}
-    ways = {city: cities.drawn(city) for city in cities.names()}
+    ways = {city: sorted(set(cities.drawn(city)) | set(metro.drawn(city) if city in metro.names() else []))
+            for city in cities.names()}
     return f"""// Written by backend/scripts/campus_records.py; do not edit.
 // Outlines of real sites, not land parcels: (c) OpenStreetMap contributors, ODbL 1.0.
 export const SITES = {json.dumps(parcels, ensure_ascii=False)};
@@ -69,8 +71,24 @@ export const DRAWN_WAYS = {json.dumps(ways)};
 """
 
 
+def rooms_text() -> str:
+    """The platforms of every station a plan could be made of. Loaded with the site; the views draw them instead of invented rooms."""
+    found = {b: plan for city in metro.names() for b, plan in metro.plans(city).items()}
+    return f"""// Platforms of the metro stations, as OpenStreetMap drew them. Written by backend/scripts/campus_records.py; do not edit.
+// (c) OpenStreetMap contributors, ODbL 1.0. These are the only rooms on this site that nobody invented.
+// frontend/src/data/knownRooms.js puts them where the views look for rooms taken from a plan.
+
+const metroRooms = {json.dumps(found, indent=1, ensure_ascii=False)};
+
+export default metroRooms;
+"""
+
+
 if __name__ == "__main__":
     OUT.write_text(text(), encoding="utf-8")
+    ROOMS.write_text(rooms_text(), encoding="utf-8")
+    print(f"{sum(len(r) for p in (metro.plans(c) for c in metro.names()) for v in p.values() for r in v['levels'].values())} "
+          f"real platforms -> {ROOMS.relative_to(ROOT)}")
     d = campus.load()
     print(f"{len(d['buildings'])} buildings with floors, {len(d['outlines'])} outlines -> {OUT.relative_to(ROOT)}")
     SITES.write_text(sites_text(), encoding="utf-8")

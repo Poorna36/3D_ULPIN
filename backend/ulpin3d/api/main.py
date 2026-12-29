@@ -309,6 +309,16 @@ if HAS_LEGACY_STORE:
                     return b
         raise HTTPException(status_code=404, detail=f"Building '{building_id}' not found")
 
+    @app.get("/api/buildings/{building_id}/plan", summary="The rooms of a building that come from a plan, not from a layout engine")
+    def get_building_plan(building_id: str):
+        """404 when nobody mapped or drew this building inside. The views then show rooms they invented, and say so."""
+        from ulpin3d.api.demo import metro
+        for city in metro.names():
+            if (plan := metro.plans(city).get(building_id)) is not None:
+                return plan
+        get_building_by_id(building_id)                      # 404 for a building that does not exist at all
+        raise HTTPException(status_code=404, detail=f"No plan for '{building_id}'; its rooms would be invented")
+
     @app.get("/api/buildings/{building_id}/export", summary="Export a building record in an open format")
     def export_building(building_id: str, format: Literal["cityjson", "ladm"] = Query("cityjson")):
         """Only recorded data is exported. A record without an outline gives 409 instead of an invented shape."""

@@ -55,6 +55,7 @@ The building did not change. The evidence did.
 - **A key computed from the shape** that recognises the same flat in a new, slightly different survey.
 - **Checks with three answers**, PASS, FAIL or UNVERIFIABLE, for data, geometry, overlaps, plan against survey, and rights.
 - **Flats from floor plans.** Two small models propose which rooms belong together. A person has to approve by name.
+- **Metro stations as what they are:** a street, a hall and a platform stacked over each other, each its own object with its own ID. The platform level is read from OpenStreetMap, the levels between it and the street are marked assumed, and the platforms are the only rooms on the whole site that nobody invented.
 - **Drone photos to 3D buildings** with OpenDroneMap, and storeys from a laser scan of the inside, compared with the plan.
 - **An order for the examiner.** The findings that matter most come first. After 200 decisions the order is learned from them.
 - **A registry that shows tampering**, with versions, a hash-chained log and signed checkpoints, and export to CityJSON, IFC and LADM classes.
@@ -83,6 +84,9 @@ The website, called Tesseract, puts all of this on a 3D globe:
 Also on the globe: Rotterdam, Bengaluru, Mumbai, Hyderabad and a college campus in Bengaluru (DSCE). In the three cities every outline, floor count and height names its
 open source, and no floor count is guessed. On the campus a floor count is either told by a person who knows it, or estimated from the height measured from space and
 divided by the storey height of 374 Indian buildings (E6); every record says which of the two it is, and a block too small to measure keeps its outline alone.
+
+Bengaluru also holds 24 stations of the Namma Metro, three of them underground. A station is shown only when OpenStreetMap maps platforms of its own with a level and
+Wikipedia agrees on which side of the ground they lie; where the two disagree, as at Chickpete, the station is left out and the disagreement written down.
 
 <sub>City picture: Google, Airbus, Data SIO, NOAA, U.S. Navy, NGA, GEBCO, IBCAO, Landsat / Copernicus; © Microsoft, Maxar, CNES, Mapbox, Earthstar Geographics, USGS, CGIAR-CSI; shown with Cesium ion.
 Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>

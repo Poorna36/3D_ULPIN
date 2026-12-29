@@ -1,0 +1,9698 @@
+{
+ "type": "FeatureCollection",
+ "source": "OpenStreetMap, https://www.openstreetmap.org",
+ "licence": "ODbL 1.0, (c) OpenStreetMap contributors",
+ "read_on": "2026-12-30",
+ "city": "bengaluru",
+ "joined_within_m": 250.0,
+ "stations": [
+  {
+   "name": "Banashankari",
+   "osm": "node/6432710294",
+   "lon": 77.573598,
+   "lat": 12.915221,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "BSNK",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Banashankari",
+    "name:kn": "ಬನಶಂಕರಿ",
+    "name:ml": "ബനശങ്കരി",
+    "name:ta": "பனசங்கரி",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "BSNK",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Chickpete",
+   "osm": "node/6432710301",
+   "lon": 77.574557,
+   "lat": 12.966897,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "CKPE",
+    "lit": "yes",
+    "name": "Chickpete",
+    "name:hi": "चिकपेटे",
+    "name:kn": "ಚಿಕ್ಕಪೇಟೆ",
+    "name:ml": "ചിക്കപ്പേട്ട",
+    "name:ta": "சிக்கபேட்டே",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "tunnel": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 4
+   }
+  },
+  {
+   "name": "Cubbon Park",
+   "osm": "node/6400857555",
+   "lon": 77.597576,
+   "lat": 12.980958,
+   "platform_levels": [
+    -2.0
+   ],
+   "osm_tags": {
+    "code": "CBPK",
+    "name": "Cubbon Park",
+    "name:etymology:wikidata": "Q6767214",
+    "name:hi": "कबन पार्क",
+    "name:kn": "ಕಬ್ಬನ್ ಪಾರ್ಕ್",
+    "name:ml": "കബ്ബൺ പാർക്ക്",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "tunnel": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 7
+   }
+  },
+  {
+   "name": "Doddakallasandra",
+   "osm": "node/9919651776",
+   "lon": 77.552755,
+   "lat": 12.884643,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "KLPK",
+    "name": "Doddakallasandra",
+    "name:kn": "ದೊಡ್ಡಕಲ್ಲಸಂದ್ರ",
+    "name:ml": "ദൊഡ്ഡകല്ലസന്ദ്ര",
+    "name:ta": "டொட்டகல்லசந்த்ரா",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "KLPK",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 2
+   }
+  },
+  {
+   "name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+   "osm": "node/6400857556",
+   "lon": 77.591639,
+   "lat": 12.978742,
+   "platform_levels": [
+    -2.0
+   ],
+   "osm_tags": {
+    "code": "VDSA",
+    "name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "name:kn": "ಡಾ.ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ ಠಾಣೆ, ವಿಧಾನಸೌಧ",
+    "name:ml": "ഡോ.ബി.ആർ. അംബേദ്കർ സ്റ്റേഷൻ, വിധാന സൗധ",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "VDSA",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "tunnel": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 7,
+    "platform": 2,
+    "entrance": 5
+   }
+  },
+  {
+   "name": "Halasuru",
+   "osm": "node/6400857552",
+   "lon": 77.626686,
+   "lat": 12.976499,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "HLRU",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Halasuru",
+    "name:kn": "ಹಲಸೂರು",
+    "name:ml": "ഹലസുരു",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "HLRU",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 1
+   }
+  },
+  {
+   "name": "Indiranagar",
+   "osm": "node/6400857551",
+   "lon": 77.638661,
+   "lat": 12.978333,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "IDN",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Indiranagar",
+    "name:hi": "इंदिरानगर",
+    "name:kn": "ಇಂದಿರಾನಗರ",
+    "name:ml": "ഇന്ദിരാനഗർ",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "IDN",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes",
+    "wikidata": "Q6025080",
+    "wikipedia": "en:Indira Nagar metro station (Bengaluru)"
+   },
+   "pieces": {
+    "hall": 3,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Jaya Prakash Nagar",
+   "osm": "node/6432710293",
+   "lon": 77.573128,
+   "lat": 12.907475,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "JPN",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Jaya Prakash Nagar",
+    "name:kn": "ಜೆಪಿ ನಗರ",
+    "name:ml": "ജെ പി നഗർ",
+    "name:ta": "ஜே பி நகர்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "short_name": "J P Nagar",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Jayanagar",
+   "osm": "node/6432710296",
+   "lon": 77.580144,
+   "lat": 12.929507,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "JYN",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Jayanagar",
+    "name:hi": "जयानगर",
+    "name:kn": "ಜಯನಗರ",
+    "name:ml": "ജയനഗർ",
+    "name:ta": "ஜெயாநகர்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Konanakunte Cross",
+   "osm": "node/9919651777",
+   "lon": 77.562667,
+   "lat": 12.888967,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "APRC",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Konanakunte Cross",
+    "name:kn": "ಕೋಣನಕುಂಟೆ ಕ್ರಾಸ್",
+    "name:ml": "യലച്ചേനഹള്ളി",
+    "name:ta": "கோனானகுன்டே‌ க்ராஸ்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 2
+   }
+  },
+  {
+   "name": "Krishna Rajendra Market",
+   "osm": "node/6432710300",
+   "lon": 77.574658,
+   "lat": 12.960879,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "KRMT",
+    "lit": "yes",
+    "name": "Krishna Rajendra Market",
+    "name:kn": "ಕೃಷ್ಣರಾಜೇಂದ್ರ ಮಾರುಕಟ್ಟೆ",
+    "name:ml": "കൃഷ്ണ രാജേന്ദ്ര മാർക്കറ്റ്",
+    "name:ta": "கிருஷ்ண ராஜேந்திர‌ மார்கெட்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "tunnel": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 2,
+    "platform": 2,
+    "entrance": 7
+   }
+  },
+  {
+   "name": "Lalbagh",
+   "osm": "node/6432710298",
+   "lon": 77.580016,
+   "lat": 12.946526,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "LBGH",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Lalbagh",
+    "name:hi": "लालबाग़",
+    "name:kn": "ಲಾಲ್ ಬಾಗ್",
+    "name:ml": "ലാൽബാഗ്",
+    "name:ta": "லால்பாக்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "LBGH",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Mahakavi Kuvempu Road",
+   "osm": "node/6410706689",
+   "lon": 77.556899,
+   "lat": 12.99853,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "KVPR",
+    "name": "Mahakavi Kuvempu Road",
+    "name:etymology:wikidata": "Q3351108",
+    "name:kn": "ಮಹಾಕವಿ ಕುವೆಂಪು ರಸ್ತೆ",
+    "name:ml": "മഹാകവി കുവെമ്പു റോഡ്",
+    "name:ta": "மகாகவி குவேம்பு சாலை",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "short_name": "MKK Road",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Mahalakshmi",
+   "osm": "node/6410706691",
+   "lon": 77.548807,
+   "lat": 13.008047,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "MHLI",
+    "name": "Mahalakshmi",
+    "name:hi": "महालक्ष्मी",
+    "name:kn": "ಮಹಾಲಕ್ಷ್ಮಿ",
+    "name:ml": "മഹാലക്ഷ്മി",
+    "name:ta": "மகாலட்சுமி",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "MHLI",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 4
+   }
+  },
+  {
+   "name": "Mahatma Gandhi Road",
+   "osm": "node/6400857554",
+   "lon": 77.60679,
+   "lat": 12.975526,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "alt_name": "Plaza Theatre Metro Station",
+    "code": "MAGR",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Mahatma Gandhi Road",
+    "name:kn": "ಮಹಾತ್ಮ ಗಾಂಧಿ ರಸ್ತೆ",
+    "name:ta": "மகாத்மா காந்தி சாலை",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "MAGR",
+    "shelter": "yes",
+    "short_name": "MG Road",
+    "start_date": "20-10-2011",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes",
+    "wikidata": "Q5539354",
+    "wikipedia": "en:Mahatma Gandhi Road metro station (Bangalore)"
+   },
+   "pieces": {
+    "hall": 4,
+    "platform": 2,
+    "entrance": 4
+   }
+  },
+  {
+   "name": "Mantri Square Sampige Road",
+   "osm": "node/6410706688",
+   "lon": 77.570729,
+   "lat": 12.990463,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "SPGD",
+    "name": "Mantri Square Sampige Road",
+    "name:kn": "ಮಂತ್ರಿ ಸ್ಕ್ವೇರ್ ಸಂಪಿಗೆ ರಸ್ತೆ",
+    "name:ml": "മന്ത്രി സ്ക്വയർ സമ്പിഗെ റോഡ്",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "SPGD",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Nadaprabhu Kempegowda Station, Majestic",
+   "osm": "node/6400857558",
+   "lon": 77.572876,
+   "lat": 12.975708,
+   "platform_levels": [
+    -2.0,
+    -1.0
+   ],
+   "osm_tags": {
+    "air_conditioning": "yes",
+    "alt_name": "Majestic Metro Station",
+    "code": "KGWA",
+    "level": "-2;-1;0",
+    "name": "Nadaprabhu Kempegowda Station, Majestic",
+    "name:etymology:wikidata": "Q6387049",
+    "name:kn": "ನಾಡಪ್ರಭು ಕೆಂಪೇಗೌಡ ನಿಲ್ದಾಣ, ಮೆಜೆಸ್ಟಿಕ್",
+    "name:ml": "നാടപ്രഭു കെമ്പഗൗഡ സ്റ്റേഷൻ, മജസ്റ്റിക്",
+    "name:ta": "நாடப்பிரபு கெம்பேகவுடா மெஜஸ்டிக்",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes",
+    "wikidata": "Q6737727",
+    "wikipedia": "en:Majestic metro station"
+   },
+   "pieces": {
+    "hall": 2,
+    "platform": 4,
+    "entrance": 5
+   }
+  },
+  {
+   "name": "National College",
+   "osm": "node/6432710299",
+   "lon": 77.57369,
+   "lat": 12.950527,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "NLC",
+    "layer": "1",
+    "lit": "yes",
+    "name": "National College",
+    "name:kn": "ನ್ಯಾಶನಲ್ ಕಾಲೇಜು",
+    "name:ml": "നാഷണൽ കോളേജ്",
+    "name:ta": "நேஷனல் கல்லூரி",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Rajajinagar",
+   "osm": "node/6410706690",
+   "lon": 77.549657,
+   "lat": 13.000525,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "RJNR",
+    "name": "Rajajinagar",
+    "name:hi": "राजाजीनगर",
+    "name:kn": "ರಾಜಾಜಿನಗರ",
+    "name:ml": "രാജാജിനഗർ",
+    "name:ta": "ராஜாஜி நகர்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "ref": "RJNR",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Sandal Soap Factory",
+   "osm": "node/6410706692",
+   "lon": 77.553984,
+   "lat": 13.014654,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "SSFY",
+    "name": "Sandal Soap Factory",
+    "name:kn": "ಸಾಂಡಲ್ ಸೋಪ್ ಕಾರ್ಖಾನೆ",
+    "name:ml": "സാൻഡൽ സോപ്പ് ഫാക്ടറി",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes",
+    "wikipedia": "en:Sandal Soap Factory metro station"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 2
+   }
+  },
+  {
+   "name": "Silk Institute",
+   "osm": "node/9919651773",
+   "lon": 77.529955,
+   "lat": 12.86173,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "APTS",
+    "name": "Silk Institute",
+    "name:kn": "ರೇಷ್ಮೆ ಸಂಸ್ಥೆ",
+    "name:ml": "സിൽക്ക് ഇൻസ്റ്റിറ്റ്യൂട്ട്",
+    "name:ta": "சில்க் இன்ஸ்டிட்யூட்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "APTS",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 2
+   }
+  },
+  {
+   "name": "South End Circle",
+   "osm": "node/6432710297",
+   "lon": 77.580056,
+   "lat": 12.938257,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "SECE",
+    "layer": "1",
+    "lit": "yes",
+    "name": "South End Circle",
+    "name:kn": "ತಿ.ನಂ.ಶ್ರೀ ವೃತ್ತ",
+    "name:ml": "സൗത്ത് എൻഡ് സർക്കിൾ",
+    "name:ta": "சவுத் என்டு சர்கிள்",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Srirampura",
+   "osm": "node/5960788726",
+   "lon": 77.563196,
+   "lat": 12.996525,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "SPRU",
+    "lit": "yes",
+    "name": "Srirampura",
+    "name:hi": "श्रीरामपुरा",
+    "name:kn": "ಶ್ರೀರಾಮಪುರ",
+    "name:ml": "ശ്രീരാംപുര",
+    "name:ta": "ஸ்ரீராம்புரா",
+    "network": "Namma Metro",
+    "network:wikidata": "Q279343",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 3
+   }
+  },
+  {
+   "name": "Thalaghattapura",
+   "osm": "node/9919651774",
+   "lon": 77.538396,
+   "lat": 12.87141,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "TGTP",
+    "name": "Thalaghattapura",
+    "name:kn": "ತಲಘಟ್ಟಪುರ",
+    "name:ml": "തലഘട്ടപുര",
+    "name:ta": "தலகட்டபுரா",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "TGTP",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 2
+   }
+  },
+  {
+   "name": "Vajarahalli",
+   "osm": "node/9919651775",
+   "lon": 77.544741,
+   "lat": 12.877437,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "VJRH",
+    "name": "Vajarahalli",
+    "name:kn": "ವಾಜರಹಳ್ಳಿ",
+    "name:ml": "വാജറഹള്ളി",
+    "name:ta": "வஜ்ஜரஹல்லி",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "VJRH",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 2
+   }
+  },
+  {
+   "name": "Yelachenahalli",
+   "osm": "node/6432710292",
+   "lon": 77.570119,
+   "lat": 12.89605,
+   "platform_levels": [
+    2.0
+   ],
+   "osm_tags": {
+    "code": "PUTH",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Yelachenahalli",
+    "name:kn": "ಯಲಚೇನಹಳ್ಳಿ",
+    "name:ml": "യലച്ചേനഹള്ളി",
+    "name:ta": "எலச்சேனஹல்லி",
+    "network": "Namma Metro",
+    "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+    "operator": "Bangalore Metro Rail Corporation Limited",
+    "platforms": "2",
+    "public_transport": "station",
+    "public_transport:version": "2",
+    "railway": "station",
+    "shelter": "yes",
+    "station": "subway",
+    "subway": "yes",
+    "website": "https://english.brmc.co.in",
+    "wheelchair": "yes"
+   },
+   "pieces": {
+    "hall": 1,
+    "platform": 2,
+    "entrance": 5
+   }
+  }
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5739669,
+     12.9161802
+    ]
+   },
+   "properties": {
+    "station": "Banashankari",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853169822",
+    "osm_tags": {
+     "name": "A: Shakambari Nagar Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.573433,
+     12.9164402
+    ]
+   },
+   "properties": {
+    "station": "Banashankari",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853169823",
+    "osm_tags": {
+     "name": "D: Banashankari Temple Side",
+     "railway": "subway_entrance",
+     "ref": "D",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5738745,
+     12.9156092
+    ]
+   },
+   "properties": {
+    "station": "Banashankari",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853169838",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "B: Shakambari Nagar Side",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.573494,
+       12.915371
+      ],
+      [
+       77.5735464,
+       12.9157064
+      ],
+      [
+       77.573544,
+       12.9163178
+      ],
+      [
+       77.5731719,
+       12.9163164
+      ],
+      [
+       77.5731715,
+       12.91641
+      ],
+      [
+       77.5732183,
+       12.9164102
+      ],
+      [
+       77.5732183,
+       12.9164641
+      ],
+      [
+       77.5734316,
+       12.9164726
+      ],
+      [
+       77.573433,
+       12.9164402
+      ],
+      [
+       77.5734343,
+       12.9164109
+      ],
+      [
+       77.5736388,
+       12.9164117
+      ],
+      [
+       77.5736395,
+       12.9162246
+      ],
+      [
+       77.573619,
+       12.9162245
+      ],
+      [
+       77.5736199,
+       12.9160646
+      ],
+      [
+       77.5739089,
+       12.9160234
+      ],
+      [
+       77.5739333,
+       12.916185
+      ],
+      [
+       77.5739669,
+       12.9161802
+      ],
+      [
+       77.5740625,
+       12.9161665
+      ],
+      [
+       77.5740381,
+       12.9160048
+      ],
+      [
+       77.5740522,
+       12.9160029
+      ],
+      [
+       77.5740357,
+       12.9158932
+      ],
+      [
+       77.573997,
+       12.9158988
+      ],
+      [
+       77.5739758,
+       12.9157572
+      ],
+      [
+       77.5738664,
+       12.9157728
+      ],
+      [
+       77.5738054,
+       12.9153015
+      ],
+      [
+       77.5738549,
+       12.9152956
+      ],
+      [
+       77.5738754,
+       12.9154583
+      ],
+      [
+       77.5738558,
+       12.9154606
+      ],
+      [
+       77.5738745,
+       12.9156092
+      ],
+      [
+       77.573881,
+       12.9156612
+      ],
+      [
+       77.5740489,
+       12.9156411
+      ],
+      [
+       77.5739941,
+       12.9152056
+      ],
+      [
+       77.5739125,
+       12.9152153
+      ],
+      [
+       77.5739066,
+       12.9151684
+      ],
+      [
+       77.5737904,
+       12.9151823
+      ],
+      [
+       77.5737424,
+       12.9148122
+      ],
+      [
+       77.573808,
+       12.914797
+      ],
+      [
+       77.5737921,
+       12.9146764
+      ],
+      [
+       77.5736734,
+       12.9146912
+      ],
+      [
+       77.5736833,
+       12.9147665
+      ],
+      [
+       77.5735136,
+       12.9147955
+      ],
+      [
+       77.5734592,
+       12.9145292
+      ],
+      [
+       77.5733265,
+       12.9145497
+      ],
+      [
+       77.5733886,
+       12.9150066
+      ],
+      [
+       77.5734204,
+       12.915002
+      ],
+      [
+       77.5734361,
+       12.9149998
+      ],
+      [
+       77.5734448,
+       12.9150557
+      ],
+      [
+       77.573488,
+       12.9150499
+      ],
+      [
+       77.5735324,
+       12.9153659
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Banashankari",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/513608920",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5736646,
+       12.9160339
+      ],
+      [
+       77.5734926,
+       12.9148162
+      ],
+      [
+       77.5734601,
+       12.9148206
+      ],
+      [
+       77.5736321,
+       12.9160382
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Banashankari",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304533",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5737866,
+       12.9160175
+      ],
+      [
+       77.5736146,
+       12.9147999
+      ],
+      [
+       77.5735822,
+       12.9148042
+      ],
+      [
+       77.5737541,
+       12.9160219
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Banashankari",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304534",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5741486,
+     12.9666193
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11310106745",
+    "osm_tags": {
+     "name": "C: Sultanpete",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5748735,
+     12.9659376
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11310106750",
+    "osm_tags": {
+     "name": "B: KR Market",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5746599,
+     12.9674605
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11310129304",
+    "osm_tags": {
+     "name": "D: BVK Iyengar Road",
+     "railway": "subway_entrance",
+     "ref": "D",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5746839,
+     12.9676657
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11310129310",
+    "osm_tags": {
+     "name": "A: BVK Iyengar Road",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5747388,
+       12.9676204
+      ],
+      [
+       77.5745104,
+       12.9676275
+      ],
+      [
+       77.5744714,
+       12.9659372
+      ],
+      [
+       77.5746967,
+       12.9659398
+      ],
+      [
+       77.5747152,
+       12.9668928
+      ],
+      [
+       77.5748664,
+       12.9668882
+      ],
+      [
+       77.5748866,
+       12.9675116
+      ],
+      [
+       77.5747354,
+       12.9675162
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/323961217",
+    "osm_tags": {
+     "building": "train_station",
+     "building:levels": "0",
+     "building:levels:underground": "2",
+     "layer": "-1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5745322,
+       12.9673741
+      ],
+      [
+       77.574502,
+       12.9661455
+      ],
+      [
+       77.5744693,
+       12.9661463
+      ],
+      [
+       77.5744994,
+       12.9673748
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352305994",
+    "osm_tags": {
+     "bench": "yes",
+     "building": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Platform 1",
+     "name:kn": "ವೇದಿಕೆ ೧",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5746295,
+       12.9673717
+      ],
+      [
+       77.5745993,
+       12.9661432
+      ],
+      [
+       77.5745666,
+       12.9661439
+      ],
+      [
+       77.5745967,
+       12.9673725
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Chickpete",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352305995",
+    "osm_tags": {
+     "bench": "yes",
+     "building": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Platform 2",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5972439,
+     12.9813285
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3671878175",
+    "osm_tags": {
+     "name": "G: Income Tax Office",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "G"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5963211,
+     12.9813746
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3671878177",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "F:",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "F"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5979516,
+     12.980257
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/4979669546",
+    "osm_tags": {
+     "name": "B: Chinnaswamy Stadium",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5965643,
+     12.9810816
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/4979669574",
+    "osm_tags": {
+     "access": "permissive",
+     "highway": "elevator",
+     "name": "D: BSNL Office",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "D",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5969463,
+     12.9809639
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/4979669577",
+    "osm_tags": {
+     "name": "C: Cubbon Park",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5983643,
+     12.9807608
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/5012445080",
+    "osm_tags": {
+     "name": "A: HAL",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5964389,
+     12.9817513
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10183537171",
+    "osm_tags": {
+     "name": "E: Prestige Minsk Square",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "E"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5963305,
+       12.9814009
+      ],
+      [
+       77.5963211,
+       12.9813746
+      ],
+      [
+       77.596263,
+       12.9812115
+      ],
+      [
+       77.5963444,
+       12.981184
+      ],
+      [
+       77.59631,
+       12.9810875
+      ],
+      [
+       77.5967572,
+       12.9809361
+      ],
+      [
+       77.5967733,
+       12.9809813
+      ],
+      [
+       77.5967916,
+       12.9810327
+      ],
+      [
+       77.5976379,
+       12.9807462
+      ],
+      [
+       77.5978209,
+       12.9804125
+      ],
+      [
+       77.5978731,
+       12.9804291
+      ],
+      [
+       77.5979188,
+       12.9804478
+      ],
+      [
+       77.5978973,
+       12.9805132
+      ],
+      [
+       77.5979373,
+       12.9806427
+      ],
+      [
+       77.5983304,
+       12.9805119
+      ],
+      [
+       77.5983673,
+       12.9806155
+      ],
+      [
+       77.5983979,
+       12.9807012
+      ],
+      [
+       77.5973114,
+       12.9810689
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/323961206",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "-1",
+     "lit": "yes",
+     "location": "underground",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      77.5963926,
+      12.9812594
+     ],
+     [
+      77.5982353,
+      12.9806321
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "platform",
+    "level": -2.0,
+    "osm": "way/473574167",
+    "osm_tags": {
+     "departures_board": "realtime",
+     "level": "-2",
+     "public_transport": "platform",
+     "railway": "platform",
+     "surface": "paving_stones",
+     "train": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      77.598246,
+      12.9806739
+     ],
+     [
+      77.5977962,
+      12.9808276
+     ],
+     [
+      77.5964113,
+      12.9813136
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Cubbon Park",
+    "kind": "platform",
+    "level": -2.0,
+    "osm": "way/473574168",
+    "osm_tags": {
+     "departures_board": "realtime",
+     "layer": "-1",
+     "level": "-2",
+     "public_transport": "platform",
+     "railway": "platform",
+     "surface": "paving_stones",
+     "train": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5526913,
+     12.8848165
+    ]
+   },
+   "properties": {
+    "station": "Doddakallasandra",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600546",
+    "osm_tags": {
+     "level": "0",
+     "name": "B",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5528308,
+     12.8844656
+    ]
+   },
+   "properties": {
+    "station": "Doddakallasandra",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600547",
+    "osm_tags": {
+     "level": "0",
+     "name": "A: Doddakallasandra",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5521862,
+       12.884381
+      ],
+      [
+       77.5523675,
+       12.8844359
+      ],
+      [
+       77.5523997,
+       12.8843349
+      ],
+      [
+       77.5528308,
+       12.8844656
+      ],
+      [
+       77.5533052,
+       12.8846095
+      ],
+      [
+       77.5532799,
+       12.8846887
+      ],
+      [
+       77.5534317,
+       12.8847347
+      ],
+      [
+       77.553369,
+       12.8849312
+      ],
+      [
+       77.5532153,
+       12.8848846
+      ],
+      [
+       77.5531889,
+       12.8849673
+      ],
+      [
+       77.5526913,
+       12.8848165
+      ],
+      [
+       77.5523007,
+       12.8846982
+      ],
+      [
+       77.5523205,
+       12.8846359
+      ],
+      [
+       77.5521239,
+       12.8845763
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Doddakallasandra",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/894923125",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5534038,
+       12.8847672
+      ],
+      [
+       77.5521986,
+       12.8844055
+      ],
+      [
+       77.5521889,
+       12.884436
+      ],
+      [
+       77.5533942,
+       12.8847977
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Doddakallasandra",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304541",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5533675,
+       12.8848819
+      ],
+      [
+       77.5521623,
+       12.8845203
+      ],
+      [
+       77.5521527,
+       12.8845508
+      ],
+      [
+       77.5533579,
+       12.8849124
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Doddakallasandra",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304542",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5910052,
+     12.9776274
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/9161059598",
+    "osm_tags": {
+     "name": "D: Cubbon Park/RBI Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "D"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5923487,
+     12.9791847
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10162674833",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "C: High Court Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5902757,
+     12.9776599
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10162674834",
+    "osm_tags": {
+     "name": "E: Vikasa Soudha Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "E"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5926339,
+     12.980113
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10162674835",
+    "osm_tags": {
+     "name": "A: Vidhana Soudha/Indian Express Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5925717,
+     12.9794236
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10162674836",
+    "osm_tags": {
+     "name": "B: High Court Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5909634,
+       12.9778814
+      ],
+      [
+       77.5908256,
+       12.978009
+      ],
+      [
+       77.5907894,
+       12.9780425
+      ],
+      [
+       77.5904863,
+       12.9777316
+      ],
+      [
+       77.5903467,
+       12.9778586
+      ],
+      [
+       77.5908241,
+       12.9783569
+      ],
+      [
+       77.5910198,
+       12.9782082
+      ],
+      [
+       77.5918248,
+       12.9790342
+      ],
+      [
+       77.5916471,
+       12.9791932
+      ],
+      [
+       77.5924261,
+       12.9800255
+      ],
+      [
+       77.5924921,
+       12.9799627
+      ],
+      [
+       77.5925636,
+       12.9799001
+      ],
+      [
+       77.5918418,
+       12.9791491
+      ],
+      [
+       77.5918925,
+       12.9791037
+      ],
+      [
+       77.5920298,
+       12.9789754
+      ],
+      [
+       77.5920765,
+       12.9789319
+      ],
+      [
+       77.592195,
+       12.9790852
+      ],
+      [
+       77.5922285,
+       12.9791194
+      ],
+      [
+       77.5922836,
+       12.9791756
+      ],
+      [
+       77.5923193,
+       12.9792121
+      ],
+      [
+       77.5924126,
+       12.9793073
+      ],
+      [
+       77.592548,
+       12.9794454
+      ],
+      [
+       77.5926114,
+       12.9793864
+      ],
+      [
+       77.592476,
+       12.9792483
+      ],
+      [
+       77.5923827,
+       12.9791531
+      ],
+      [
+       77.5923364,
+       12.9791058
+      ],
+      [
+       77.5923163,
+       12.9790853
+      ],
+      [
+       77.5922584,
+       12.9790262
+      ],
+      [
+       77.5920637,
+       12.9787951
+      ],
+      [
+       77.5919535,
+       12.9788976
+      ],
+      [
+       77.5911964,
+       12.9780571
+      ],
+      [
+       77.5913414,
+       12.9779531
+      ],
+      [
+       77.5911555,
+       12.9777427
+      ],
+      [
+       77.591089,
+       12.9777923
+      ],
+      [
+       77.5910694,
+       12.9777674
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/323961213",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "-1",
+     "lit": "yes",
+     "location": "underground"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5910428,
+       12.9775993
+      ],
+      [
+       77.5910052,
+       12.9776274
+      ],
+      [
+       77.5909764,
+       12.9776489
+      ],
+      [
+       77.5910694,
+       12.9777674
+      ],
+      [
+       77.591089,
+       12.9777923
+      ],
+      [
+       77.5911555,
+       12.9777427
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/991536564",
+    "osm_tags": {
+     "building": "train_station",
+     "building:levels": "1",
+     "roof:levels": "0",
+     "roof:shape": "flat"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5925636,
+       12.9799001
+      ],
+      [
+       77.5924921,
+       12.9799627
+      ],
+      [
+       77.5924261,
+       12.9800255
+      ],
+      [
+       77.5924693,
+       12.9800719
+      ],
+      [
+       77.5925212,
+       12.9801082
+      ],
+      [
+       77.5926095,
+       12.9801343
+      ],
+      [
+       77.5926339,
+       12.980113
+      ],
+      [
+       77.5926645,
+       12.9800829
+      ],
+      [
+       77.5926405,
+       12.9799933
+      ],
+      [
+       77.5926118,
+       12.9799527
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1110812991",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.592476,
+       12.9792483
+      ],
+      [
+       77.5924126,
+       12.9793073
+      ],
+      [
+       77.592548,
+       12.9794454
+      ],
+      [
+       77.5925717,
+       12.9794236
+      ],
+      [
+       77.5926114,
+       12.9793864
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1110812992",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5922836,
+       12.9791756
+      ],
+      [
+       77.5923193,
+       12.9792121
+      ],
+      [
+       77.5923487,
+       12.9791847
+      ],
+      [
+       77.5923827,
+       12.9791531
+      ],
+      [
+       77.5923364,
+       12.9791058
+      ],
+      [
+       77.5922896,
+       12.9791493
+      ],
+      [
+       77.5923002,
+       12.9791601
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1110812993",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5903154,
+       12.9776229
+      ],
+      [
+       77.5902757,
+       12.9776599
+      ],
+      [
+       77.590245,
+       12.9776885
+      ],
+      [
+       77.5902607,
+       12.9777555
+      ],
+      [
+       77.5902926,
+       12.9778036
+      ],
+      [
+       77.5903467,
+       12.9778586
+      ],
+      [
+       77.5904863,
+       12.9777316
+      ],
+      [
+       77.5904229,
+       12.977672
+      ],
+      [
+       77.5903804,
+       12.9776425
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1110812994",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5922584,
+       12.9790262
+      ],
+      [
+       77.592195,
+       12.9790852
+      ],
+      [
+       77.5922285,
+       12.9791194
+      ],
+      [
+       77.5922481,
+       12.9791011
+      ],
+      [
+       77.5922725,
+       12.979126
+      ],
+      [
+       77.5923163,
+       12.9790853
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1354825001",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5919022,
+       12.9789333
+      ],
+      [
+       77.5919366,
+       12.9789034
+      ],
+      [
+       77.5911195,
+       12.9780107
+      ],
+      [
+       77.5910851,
+       12.9780405
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "platform",
+    "level": -2.0,
+    "osm": "way/1354826052",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "-2",
+     "level": "-2",
+     "local_ref": "2",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5918456,
+       12.9789818
+      ],
+      [
+       77.5918799,
+       12.9789519
+      ],
+      [
+       77.5910629,
+       12.9780592
+      ],
+      [
+       77.5910284,
+       12.9780891
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+    "kind": "platform",
+    "level": -2.0,
+    "osm": "way/1354826053",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "-2",
+     "level": "-2",
+     "local_ref": "1",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6263339,
+     12.9762059
+    ]
+   },
+   "properties": {
+    "station": "Halasuru",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3820147040",
+    "osm_tags": {
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6268111,
+       12.9769023
+      ],
+      [
+       77.6268713,
+       12.9768624
+      ],
+      [
+       77.6269631,
+       12.976994
+      ],
+      [
+       77.6270715,
+       12.9769221
+      ],
+      [
+       77.6269797,
+       12.9767906
+      ],
+      [
+       77.6270388,
+       12.9767515
+      ],
+      [
+       77.6265249,
+       12.9760144
+      ],
+      [
+       77.6264651,
+       12.976054
+      ],
+      [
+       77.6264001,
+       12.975961
+      ],
+      [
+       77.6262918,
+       12.9760329
+      ],
+      [
+       77.6263566,
+       12.9761258
+      ],
+      [
+       77.6262972,
+       12.9761652
+      ],
+      [
+       77.6263104,
+       12.9761841
+      ],
+      [
+       77.6261235,
+       12.9763077
+      ],
+      [
+       77.6261668,
+       12.9763699
+      ],
+      [
+       77.6262812,
+       12.9762942
+      ],
+      [
+       77.6264345,
+       12.9765142
+      ],
+      [
+       77.6265668,
+       12.9764267
+      ],
+      [
+       77.626673,
+       12.9765786
+      ],
+      [
+       77.6266131,
+       12.9766183
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Halasuru",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/169709285",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      77.6269604,
+      12.9769664
+     ],
+     [
+      77.6266144,
+      12.9764619
+     ],
+     [
+      77.6263784,
+      12.9761457
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Halasuru",
+    "kind": "platform",
+    "level": null,
+    "osm": "way/473574174",
+    "osm_tags": {
+     "levels": "2",
+     "railway": "platform"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      77.6265018,
+      12.9760646
+     ],
+     [
+      77.6267566,
+      12.9764253
+     ],
+     [
+      77.6269873,
+      12.9767703
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Halasuru",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/473574175",
+    "osm_tags": {
+     "level": "2",
+     "railway": "platform"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6389412,
+     12.9781471
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3369890774",
+    "osm_tags": {
+     "name": "C: ESI Hospital Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6384492,
+     12.9784294
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3369890781",
+    "osm_tags": {
+     "name": "A: Raghavendra Swamy Mutt Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6392532,
+     12.9782029
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/9950846471",
+    "osm_tags": {
+     "name": "B: ESI Hospital Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6390529,
+       12.9781478
+      ],
+      [
+       77.6390517,
+       12.9782212
+      ],
+      [
+       77.6392735,
+       12.9782256
+      ],
+      [
+       77.6392672,
+       12.9784139
+      ],
+      [
+       77.6388099,
+       12.9784047
+      ],
+      [
+       77.6384493,
+       12.978397
+      ],
+      [
+       77.6380306,
+       12.9783892
+      ],
+      [
+       77.6380316,
+       12.9783413
+      ],
+      [
+       77.6380336,
+       12.9782468
+      ],
+      [
+       77.6380348,
+       12.9781906
+      ],
+      [
+       77.638994,
+       12.9782098
+      ],
+      [
+       77.6389944,
+       12.9781471
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/169717853",
+    "osm_tags": {
+     "addr:housename": "Indiranagar Metro Station",
+     "addr:street": "Chinmaya Mission Hospital Road",
+     "alt_name": "CMH Road",
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "name": "Indiranagar Metro Station",
+     "name:kn": "ಇಂದಿರಾನಗರ",
+     "operator": "BMRCL",
+     "roof:colour": "aqua",
+     "roof:shape": "round"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6389185,
+       12.9780401
+      ],
+      [
+       77.6392302,
+       12.9780438
+      ],
+      [
+       77.6392294,
+       12.978113
+      ],
+      [
+       77.6392289,
+       12.9781499
+      ],
+      [
+       77.6390529,
+       12.9781478
+      ],
+      [
+       77.6389944,
+       12.9781471
+      ],
+      [
+       77.6389172,
+       12.9781462
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/343691337",
+    "osm_tags": {
+     "building": "train_station",
+     "building:levels": "1",
+     "roof:levels": "0",
+     "roof:shape": "flat"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      77.6392241,
+      12.9782719
+     ],
+     [
+      77.6379528,
+      12.9782392
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/473574176",
+    "osm_tags": {
+     "level": "2",
+     "public_transport": "platform",
+     "railway": "platform",
+     "shelter": "yes",
+     "train": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      77.6379541,
+      12.9783255
+     ],
+     [
+      77.6392308,
+      12.9783568
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "platform",
+    "level": null,
+    "osm": "way/473574177",
+    "osm_tags": {
+     "levels": "2",
+     "public_transport": "platform",
+     "railway": "platform",
+     "train": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6384493,
+       12.978397
+      ],
+      [
+       77.6384492,
+       12.9784294
+      ],
+      [
+       77.6384492,
+       12.9784676
+      ],
+      [
+       77.6384626,
+       12.9784676
+      ],
+      [
+       77.6384626,
+       12.9785321
+      ],
+      [
+       77.638807,
+       12.978539
+      ],
+      [
+       77.6388099,
+       12.9784047
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Indiranagar",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1426373838",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5730097,
+     12.906668
+    ]
+   },
+   "properties": {
+    "station": "Jaya Prakash Nagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/4907587624",
+    "osm_tags": {
+     "name": "D: Outer Ring Road",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "D"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5734008,
+     12.9071324
+    ]
+   },
+   "properties": {
+    "station": "Jaya Prakash Nagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10607507429",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "C: JP Nagar 6th Phase",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5733691,
+     12.9074923
+    ]
+   },
+   "properties": {
+    "station": "Jaya Prakash Nagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10607507430",
+    "osm_tags": {
+     "name": "B: JP Nagar 6th Phase",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5730565,
+       12.9071467
+      ],
+      [
+       77.5730307,
+       12.9073509
+      ],
+      [
+       77.5728813,
+       12.907333
+      ],
+      [
+       77.572868,
+       12.9074383
+      ],
+      [
+       77.5730047,
+       12.9074547
+      ],
+      [
+       77.5729669,
+       12.9077536
+      ],
+      [
+       77.5728915,
+       12.9077446
+      ],
+      [
+       77.5728525,
+       12.9080538
+      ],
+      [
+       77.5728121,
+       12.908049
+      ],
+      [
+       77.5727992,
+       12.9081514
+      ],
+      [
+       77.5728555,
+       12.9081582
+      ],
+      [
+       77.572915,
+       12.9081653
+      ],
+      [
+       77.5729234,
+       12.9080985
+      ],
+      [
+       77.5731962,
+       12.9081312
+      ],
+      [
+       77.5731958,
+       12.9081569
+      ],
+      [
+       77.5731955,
+       12.9081785
+      ],
+      [
+       77.5732787,
+       12.9081746
+      ],
+      [
+       77.5732763,
+       12.9080896
+      ],
+      [
+       77.5733052,
+       12.9079439
+      ],
+      [
+       77.5733565,
+       12.9079455
+      ],
+      [
+       77.5733669,
+       12.9078543
+      ],
+      [
+       77.5733471,
+       12.9078543
+      ],
+      [
+       77.5733494,
+       12.9078144
+      ],
+      [
+       77.5732554,
+       12.9078069
+      ],
+      [
+       77.5733264,
+       12.907244
+      ],
+      [
+       77.5733993,
+       12.9072527
+      ],
+      [
+       77.5733691,
+       12.9074923
+      ],
+      [
+       77.5733627,
+       12.9075425
+      ],
+      [
+       77.5734441,
+       12.9075522
+      ],
+      [
+       77.573494,
+       12.907157
+      ],
+      [
+       77.5735058,
+       12.907063
+      ],
+      [
+       77.573411,
+       12.9070516
+      ],
+      [
+       77.5734008,
+       12.9071324
+      ],
+      [
+       77.5733986,
+       12.9071497
+      ],
+      [
+       77.5733489,
+       12.9071438
+      ],
+      [
+       77.5733889,
+       12.9068265
+      ],
+      [
+       77.5731013,
+       12.906792
+      ],
+      [
+       77.5730951,
+       12.9067913
+      ],
+      [
+       77.5731091,
+       12.9066799
+      ],
+      [
+       77.5730097,
+       12.906668
+      ],
+      [
+       77.5730081,
+       12.9066805
+      ],
+      [
+       77.5729509,
+       12.907134
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Jaya Prakash Nagar",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/331975438",
+    "osm_tags": {
+     "addr:city": "Bangalore",
+     "addr:district": "Bengaluru Urban",
+     "addr:postcode": "560078",
+     "addr:street": "Kanakapura Road",
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5729987,
+       12.9080457
+      ],
+      [
+       77.5731096,
+       12.9071735
+      ],
+      [
+       77.5731538,
+       12.9068259
+      ],
+      [
+       77.5731213,
+       12.906822
+      ],
+      [
+       77.5729662,
+       12.9080418
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Jaya Prakash Nagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304535",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.573121,
+       12.9080605
+      ],
+      [
+       77.573276,
+       12.9068407
+      ],
+      [
+       77.5732435,
+       12.9068367
+      ],
+      [
+       77.5730885,
+       12.9080566
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Jaya Prakash Nagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304536",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5800156,
+     12.9299766
+    ]
+   },
+   "properties": {
+    "station": "Jayanagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12147101386",
+    "osm_tags": {
+     "name": "C: Jayanagar 7th Block",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5803872,
+     12.9292989
+    ]
+   },
+   "properties": {
+    "station": "Jayanagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12147101829",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "A: Jayanagar 4th Block",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5803242,
+     12.9290089
+    ]
+   },
+   "properties": {
+    "station": "Jayanagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12147101830",
+    "osm_tags": {
+     "name": "B: Jayanagar 4th Block",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5803882,
+       12.9290091
+      ],
+      [
+       77.5803242,
+       12.9290089
+      ],
+      [
+       77.5802993,
+       12.9290088
+      ],
+      [
+       77.5802994,
+       12.9289601
+      ],
+      [
+       77.5800847,
+       12.9289593
+      ],
+      [
+       77.5800839,
+       12.9291822
+      ],
+      [
+       77.5799824,
+       12.9291818
+      ],
+      [
+       77.5799795,
+       12.9299765
+      ],
+      [
+       77.5800156,
+       12.9299766
+      ],
+      [
+       77.5800711,
+       12.9299768
+      ],
+      [
+       77.5800703,
+       12.9302024
+      ],
+      [
+       77.5802929,
+       12.9302032
+      ],
+      [
+       77.5802937,
+       12.9299804
+      ],
+      [
+       77.5803848,
+       12.9299807
+      ],
+      [
+       77.5803872,
+       12.9292989
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Jayanagar",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/331975437",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "2",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5801045,
+       12.930195
+      ],
+      [
+       77.5801249,
+       12.9289661
+      ],
+      [
+       77.5800922,
+       12.9289656
+      ],
+      [
+       77.5800717,
+       12.9301945
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Jayanagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306010",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5802276,
+       12.9301969
+      ],
+      [
+       77.5802481,
+       12.928968
+      ],
+      [
+       77.5802153,
+       12.9289675
+      ],
+      [
+       77.5801949,
+       12.9301964
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Jayanagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306011",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5628936,
+     12.8888731
+    ]
+   },
+   "properties": {
+    "station": "Konanakunte Cross",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600528",
+    "osm_tags": {
+     "level": "0",
+     "name": "A: Konanakunte Village",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5625824,
+     12.8891094
+    ]
+   },
+   "properties": {
+    "station": "Konanakunte Cross",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600529",
+    "osm_tags": {
+     "level": "0",
+     "name": "B: Vasanthapura Main Road",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5621814,
+       12.8886531
+      ],
+      [
+       77.5623129,
+       12.8885085
+      ],
+      [
+       77.562465,
+       12.88864
+      ],
+      [
+       77.5625345,
+       12.8885636
+      ],
+      [
+       77.5628936,
+       12.8888731
+      ],
+      [
+       77.5632285,
+       12.8891633
+      ],
+      [
+       77.5631525,
+       12.8892468
+      ],
+      [
+       77.5632676,
+       12.8893462
+      ],
+      [
+       77.5631372,
+       12.8894989
+      ],
+      [
+       77.5629846,
+       12.889367
+      ],
+      [
+       77.5629282,
+       12.8894182
+      ],
+      [
+       77.5625824,
+       12.8891094
+      ],
+      [
+       77.5622366,
+       12.8888005
+      ],
+      [
+       77.5622874,
+       12.8887447
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Konanakunte Cross",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/894923123",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5622023,
+       12.8886558
+      ],
+      [
+       77.5631461,
+       12.8894711
+      ],
+      [
+       77.5631678,
+       12.8894472
+      ],
+      [
+       77.562224,
+       12.8886319
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Konanakunte Cross",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304539",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5632533,
+       12.8893574
+      ],
+      [
+       77.5623169,
+       12.888534
+      ],
+      [
+       77.562295,
+       12.8885577
+      ],
+      [
+       77.5632313,
+       12.8893811
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Konanakunte Cross",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304540",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5750392,
+     12.9606477
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/9953193070",
+    "osm_tags": {
+     "name": "B:",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5743101,
+     12.9600026
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853089376",
+    "osm_tags": {
+     "name": "C: Vanivilas Hospital/Bangalore Medical College Side",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5746226,
+     12.9607528
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853089381",
+    "osm_tags": {
+     "name": "D: Vanivilas Hospital/Bangalore Medical College Side",
+     "railway": "subway_entrance",
+     "ref": "D"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5753174,
+     12.9618599
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853089391",
+    "osm_tags": {
+     "name": "E: Vanivilas Hospital Side",
+     "railway": "subway_entrance",
+     "ref": "E"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5756755,
+     12.9618644
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10853089396",
+    "osm_tags": {
+     "name": "A: Kalasipalyam Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5744837,
+     12.9605194
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11417649228",
+    "osm_tags": {
+     "highway": "elevator",
+     "railway": "subway_entrance",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5751036,
+     12.9613935
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11417649267",
+    "osm_tags": {
+     "highway": "elevator",
+     "railway": "subway_entrance",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5742932,
+       12.9599574
+      ],
+      [
+       77.5742854,
+       12.9599084
+      ],
+      [
+       77.5746144,
+       12.9598586
+      ],
+      [
+       77.574695,
+       12.9603648
+      ],
+      [
+       77.5747528,
+       12.9603561
+      ],
+      [
+       77.5747644,
+       12.9604292
+      ],
+      [
+       77.5750149,
+       12.9603905
+      ],
+      [
+       77.5750329,
+       12.9604541
+      ],
+      [
+       77.5751011,
+       12.9606241
+      ],
+      [
+       77.5749773,
+       12.9606713
+      ],
+      [
+       77.5749091,
+       12.9605012
+      ],
+      [
+       77.5747794,
+       12.9605459
+      ],
+      [
+       77.5748975,
+       12.9613358
+      ],
+      [
+       77.5750655,
+       12.9613102
+      ],
+      [
+       77.5750865,
+       12.9613551
+      ],
+      [
+       77.575116,
+       12.9614212
+      ],
+      [
+       77.5754084,
+       12.9614254
+      ],
+      [
+       77.5755366,
+       12.9616003
+      ],
+      [
+       77.5757175,
+       12.9618334
+      ],
+      [
+       77.5756755,
+       12.9618644
+      ],
+      [
+       77.5756203,
+       12.9619051
+      ],
+      [
+       77.5755817,
+       12.9618554
+      ],
+      [
+       77.5755715,
+       12.9618205
+      ],
+      [
+       77.5755549,
+       12.9617852
+      ],
+      [
+       77.5755316,
+       12.961767
+      ],
+      [
+       77.5755089,
+       12.9617452
+      ],
+      [
+       77.5754898,
+       12.9617202
+      ],
+      [
+       77.5754733,
+       12.9616887
+      ],
+      [
+       77.5754627,
+       12.9616548
+      ],
+      [
+       77.5754278,
+       12.9616032
+      ],
+      [
+       77.5752526,
+       12.9616016
+      ],
+      [
+       77.5753704,
+       12.9618345
+      ],
+      [
+       77.5752515,
+       12.9618916
+      ],
+      [
+       77.5752365,
+       12.9618619
+      ],
+      [
+       77.5752211,
+       12.9618693
+      ],
+      [
+       77.5751461,
+       12.9619062
+      ],
+      [
+       77.5751008,
+       12.9618186
+      ],
+      [
+       77.5747445,
+       12.9618633
+      ],
+      [
+       77.5746059,
+       12.9608121
+      ],
+      [
+       77.5744622,
+       12.9608648
+      ],
+      [
+       77.5743799,
+       12.9606513
+      ],
+      [
+       77.5744409,
+       12.960629
+      ],
+      [
+       77.5743875,
+       12.9604906
+      ],
+      [
+       77.5744098,
+       12.9604426
+      ],
+      [
+       77.57433,
+       12.9602361
+      ],
+      [
+       77.5743156,
+       12.9602419
+      ],
+      [
+       77.5742179,
+       12.9602765
+      ],
+      [
+       77.5741215,
+       12.9600183
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/323961214",
+    "osm_tags": {
+     "building": "train_station",
+     "building:levels": "0",
+     "building:levels:underground": "2",
+     "layer": "-1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5749091,
+       12.9605012
+      ],
+      [
+       77.5749773,
+       12.9606713
+      ],
+      [
+       77.5750392,
+       12.9606477
+      ],
+      [
+       77.5751011,
+       12.9606241
+      ],
+      [
+       77.5750329,
+       12.9604541
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/347446829",
+    "osm_tags": {
+     "building": "train_station"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5746583,
+       12.9611261
+      ],
+      [
+       77.5744678,
+       12.9599113
+      ],
+      [
+       77.5744355,
+       12.9599161
+      ],
+      [
+       77.5746259,
+       12.9611309
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352305996",
+    "osm_tags": {
+     "bench": "yes",
+     "building": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Platform 1",
+     "name:kn": "ವೇದಿಕೆ ೧",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5747545,
+       12.9611116
+      ],
+      [
+       77.574564,
+       12.9598968
+      ],
+      [
+       77.5745317,
+       12.9599017
+      ],
+      [
+       77.5747222,
+       12.9611165
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Krishna Rajendra Market",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352305997",
+    "osm_tags": {
+     "bench": "yes",
+     "building": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Platform 2",
+     "name:kn": "ವೇದಿಕೆ ೨",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5798296,
+     12.9457703
+    ]
+   },
+   "properties": {
+    "station": "Lalbagh",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3428132034",
+    "osm_tags": {
+     "alt_name": "B: Krishna Rao Road",
+     "name": "B: Trinity Hospital",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5799026,
+     12.9461605
+    ]
+   },
+   "properties": {
+    "station": "Lalbagh",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3428132057",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "C: Krishna Rao Road",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5801928,
+     12.9462397
+    ]
+   },
+   "properties": {
+    "station": "Lalbagh",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12009602003",
+    "osm_tags": {
+     "name": "A: Lalbagh West Gate",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5799534,
+       12.9456636
+      ],
+      [
+       77.5801601,
+       12.9456647
+      ],
+      [
+       77.5801587,
+       12.9459025
+      ],
+      [
+       77.580305,
+       12.9459032
+      ],
+      [
+       77.5803036,
+       12.9461728
+      ],
+      [
+       77.5801587,
+       12.9461721
+      ],
+      [
+       77.5801583,
+       12.9462395
+      ],
+      [
+       77.5801928,
+       12.9462397
+      ],
+      [
+       77.5802402,
+       12.9462399
+      ],
+      [
+       77.5802378,
+       12.9466804
+      ],
+      [
+       77.580154,
+       12.94668
+      ],
+      [
+       77.5801526,
+       12.9469371
+      ],
+      [
+       77.5799458,
+       12.9469361
+      ],
+      [
+       77.5799471,
+       12.9466989
+      ],
+      [
+       77.5798514,
+       12.9466984
+      ],
+      [
+       77.579854,
+       12.946242
+      ],
+      [
+       77.5799518,
+       12.9462425
+      ],
+      [
+       77.5799522,
+       12.9461607
+      ],
+      [
+       77.5799026,
+       12.9461605
+      ],
+      [
+       77.5798543,
+       12.9461602
+      ],
+      [
+       77.5798547,
+       12.9460848
+      ],
+      [
+       77.5797903,
+       12.9460845
+      ],
+      [
+       77.5797921,
+       12.9457701
+      ],
+      [
+       77.5798296,
+       12.9457703
+      ],
+      [
+       77.579886,
+       12.9457706
+      ],
+      [
+       77.5798854,
+       12.9458854
+      ],
+      [
+       77.5799522,
+       12.9458857
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Lalbagh",
+    "kind": "hall",
+    "level": 1.0,
+    "osm": "way/335704464",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "level": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5799804,
+       12.9469105
+      ],
+      [
+       77.5799908,
+       12.9456816
+      ],
+      [
+       77.5799581,
+       12.9456813
+      ],
+      [
+       77.5799477,
+       12.9469102
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Lalbagh",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306006",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "lit": "yes",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5800778,
+       12.9469112
+      ],
+      [
+       77.5800881,
+       12.9456822
+      ],
+      [
+       77.5800554,
+       12.945682
+      ],
+      [
+       77.580045,
+       12.9469109
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Lalbagh",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306007",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "lit": "yes",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5567154,
+     12.998388
+    ]
+   },
+   "properties": {
+    "station": "Mahakavi Kuvempu Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512566639",
+    "osm_tags": {
+     "name": "C: Prakash Nagar",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5573029,
+     12.9982339
+    ]
+   },
+   "properties": {
+    "station": "Mahakavi Kuvempu Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512566640",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "B: Prakash Nagar",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5572331,
+     12.9985898
+    ]
+   },
+   "properties": {
+    "station": "Mahakavi Kuvempu Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512566642",
+    "osm_tags": {
+     "name": "A: Gayathri Nagar",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5570486,
+       12.9986088
+      ],
+      [
+       77.5571974,
+       12.9985784
+      ],
+      [
+       77.557223,
+       12.9986814
+      ],
+      [
+       77.5574704,
+       12.9986324
+      ],
+      [
+       77.557456,
+       12.9985215
+      ],
+      [
+       77.5576173,
+       12.9984824
+      ],
+      [
+       77.5575447,
+       12.9982327
+      ],
+      [
+       77.5573347,
+       12.9982947
+      ],
+      [
+       77.5573203,
+       12.998226
+      ],
+      [
+       77.5572595,
+       12.9982367
+      ],
+      [
+       77.5572474,
+       12.9981747
+      ],
+      [
+       77.5568189,
+       12.9982538
+      ],
+      [
+       77.5568303,
+       12.9983122
+      ],
+      [
+       77.5564988,
+       12.9983704
+      ],
+      [
+       77.5565149,
+       12.9984444
+      ],
+      [
+       77.5565206,
+       12.9984606
+      ],
+      [
+       77.5562939,
+       12.9984958
+      ],
+      [
+       77.5563236,
+       12.9986771
+      ],
+      [
+       77.5565487,
+       12.9986322
+      ],
+      [
+       77.556565,
+       12.9987072
+      ],
+      [
+       77.5569754,
+       12.9986237
+      ],
+      [
+       77.5569834,
+       12.9986612
+      ],
+      [
+       77.5570566,
+       12.9986463
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahakavi Kuvempu Road",
+    "kind": "hall",
+    "level": 1.0,
+    "osm": "way/335169523",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "level": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5563382,
+       12.9986669
+      ],
+      [
+       77.5575736,
+       12.9984206
+      ],
+      [
+       77.557567,
+       12.9983893
+      ],
+      [
+       77.5563316,
+       12.9986357
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahakavi Kuvempu Road",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352361296",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5563174,
+       12.9985524
+      ],
+      [
+       77.5575528,
+       12.998306
+      ],
+      [
+       77.5575462,
+       12.9982748
+      ],
+      [
+       77.5563108,
+       12.9985211
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahakavi Kuvempu Road",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352361297",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5485777,
+     13.007826
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/7201052036",
+    "osm_tags": {
+     "name": "A: Srinivasa Temple",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "limited"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5489417,
+     13.0079147
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/7201052037",
+    "osm_tags": {
+     "name": "C: ISKCON Temple",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5486017,
+     13.0080002
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/7215550064",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "A: Srinivasa Temple",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5486305,
+     13.0082093
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12513672737",
+    "osm_tags": {
+     "name": "B: KG Ground",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5488262,
+       13.0076067
+      ],
+      [
+       77.5486408,
+       13.0076323
+      ],
+      [
+       77.5486588,
+       13.0077561
+      ],
+      [
+       77.548574,
+       13.0077678
+      ],
+      [
+       77.5485886,
+       13.0078684
+      ],
+      [
+       77.5484883,
+       13.0078822
+      ],
+      [
+       77.5485408,
+       13.0082437
+      ],
+      [
+       77.5486339,
+       13.0082309
+      ],
+      [
+       77.5486981,
+       13.0086728
+      ],
+      [
+       77.5487916,
+       13.0086599
+      ],
+      [
+       77.5488212,
+       13.0088635
+      ],
+      [
+       77.5490375,
+       13.0088337
+      ],
+      [
+       77.5490201,
+       13.0087134
+      ],
+      [
+       77.5491434,
+       13.0086964
+      ],
+      [
+       77.5491314,
+       13.008614
+      ],
+      [
+       77.5490122,
+       13.0086304
+      ],
+      [
+       77.5490093,
+       13.0086108
+      ],
+      [
+       77.5489742,
+       13.0086157
+      ],
+      [
+       77.5489552,
+       13.0084849
+      ],
+      [
+       77.5490516,
+       13.0084716
+      ],
+      [
+       77.5489669,
+       13.0078881
+      ],
+      [
+       77.5490936,
+       13.0078706
+      ],
+      [
+       77.5490784,
+       13.0077663
+      ],
+      [
+       77.5489526,
+       13.0077837
+      ],
+      [
+       77.5489437,
+       13.0077222
+      ],
+      [
+       77.548845,
+       13.0077359
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/343247556",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5488617,
+       13.0088462
+      ],
+      [
+       77.5486796,
+       13.0076305
+      ],
+      [
+       77.5486472,
+       13.0076351
+      ],
+      [
+       77.5488292,
+       13.0088509
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352469289",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5489973,
+       13.0088288
+      ],
+      [
+       77.5488205,
+       13.0076123
+      ],
+      [
+       77.5487881,
+       13.0076168
+      ],
+      [
+       77.5489649,
+       13.0088333
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahalakshmi",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352469290",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6066004,
+     12.9748219
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3164545466",
+    "osm_tags": {
+     "alt_name": "D: Plaza Entrance",
+     "name": "D: Church Street Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "D",
+     "wheelchair": "limited"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6066829,
+     12.9752542
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/6584009929",
+    "osm_tags": {
+     "name": "C: Brigade Road Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.6071818,
+     12.9754943
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/11214889012",
+    "osm_tags": {
+     "name": "B: Kamaraj Road Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.60647,
+     12.9756606
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/11215576585",
+    "osm_tags": {
+     "addr:floor": "G",
+     "door": "yes",
+     "level": "0",
+     "name": "A: Kumble Circle Side",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6066096,
+       12.9752719
+      ],
+      [
+       77.6065011,
+       12.9748459
+      ],
+      [
+       77.6066004,
+       12.9748219
+      ],
+      [
+       77.6066481,
+       12.9748103
+      ],
+      [
+       77.6067042,
+       12.9747968
+      ],
+      [
+       77.6068127,
+       12.9752228
+      ],
+      [
+       77.6067624,
+       12.9752349
+      ],
+      [
+       77.6066829,
+       12.9752542
+      ],
+      [
+       77.6066616,
+       12.9752593
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/327534061",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "0;1;2",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6074656,
+       12.9752514
+      ],
+      [
+       77.6068079,
+       12.9754113
+      ],
+      [
+       77.6067072,
+       12.9754359
+      ],
+      [
+       77.6060806,
+       12.9755902
+      ],
+      [
+       77.6061084,
+       12.9757024
+      ],
+      [
+       77.6061277,
+       12.9757783
+      ],
+      [
+       77.6061521,
+       12.975867
+      ],
+      [
+       77.6075365,
+       12.9755321
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/348854341",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "0;1;2",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6067072,
+       12.9754359
+      ],
+      [
+       77.6068079,
+       12.9754113
+      ],
+      [
+       77.6067624,
+       12.9752349
+      ],
+      [
+       77.6066829,
+       12.9752542
+      ],
+      [
+       77.6066616,
+       12.9752593
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1354573716",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1;2",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6062132,
+       12.9757127
+      ],
+      [
+       77.6062245,
+       12.9757562
+      ],
+      [
+       77.6074148,
+       12.9754639
+      ],
+      [
+       77.6074036,
+       12.9754204
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1354573717",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "local_ref": "1",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.606182,
+       12.9755929
+      ],
+      [
+       77.6061933,
+       12.9756364
+      ],
+      [
+       77.6073836,
+       12.9753441
+      ],
+      [
+       77.6073724,
+       12.9753005
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1354573718",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "local_ref": "2",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.6086559,
+       12.9774171
+      ],
+      [
+       77.6089257,
+       12.9773325
+      ],
+      [
+       77.6089643,
+       12.9774494
+      ],
+      [
+       77.6090413,
+       12.9776825
+      ],
+      [
+       77.6091356,
+       12.977653
+      ],
+      [
+       77.6090587,
+       12.9774199
+      ],
+      [
+       77.6089183,
+       12.9769943
+      ],
+      [
+       77.6088514,
+       12.9770166
+      ],
+      [
+       77.6084651,
+       12.9758619
+      ],
+      [
+       77.6085745,
+       12.9758276
+      ],
+      [
+       77.6083975,
+       12.9753225
+      ],
+      [
+       77.6082998,
+       12.9753532
+      ],
+      [
+       77.6082784,
+       12.9752873
+      ],
+      [
+       77.6079109,
+       12.9753919
+      ],
+      [
+       77.6078593,
+       12.9754081
+      ],
+      [
+       77.6078792,
+       12.9754681
+      ],
+      [
+       77.6078566,
+       12.9754752
+      ],
+      [
+       77.6078344,
+       12.9754982
+      ],
+      [
+       77.6078444,
+       12.9755283
+      ],
+      [
+       77.608343,
+       12.9770219
+      ],
+      [
+       77.6080751,
+       12.9771026
+      ],
+      [
+       77.6080862,
+       12.977137
+      ],
+      [
+       77.607985,
+       12.9771679
+      ],
+      [
+       77.6080219,
+       12.9772824
+      ],
+      [
+       77.6084183,
+       12.9771585
+      ],
+      [
+       77.6085332,
+       12.9771221
+      ],
+      [
+       77.6086286,
+       12.9774006
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mahatma Gandhi Road",
+    "kind": "hall",
+    "level": -1.0,
+    "osm": "way/1509719849",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "-1",
+     "level": "-1"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5712481,
+     12.9900464
+    ]
+   },
+   "properties": {
+    "station": "Mantri Square Sampige Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3393357972",
+    "osm_tags": {
+     "alt_name": "A: Sampige Road",
+     "name": "A: PNR Nagar",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5705534,
+     12.9909512
+    ]
+   },
+   "properties": {
+    "station": "Mantri Square Sampige Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/3500872792",
+    "osm_tags": {
+     "name": "C: Mantri Square Mall",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5709919,
+     12.989874
+    ]
+   },
+   "properties": {
+    "station": "Mantri Square Sampige Road",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512566683",
+    "osm_tags": {
+     "alt_name": "B: Sampige Road",
+     "highway": "elevator",
+     "name": "B: PNR Nagar",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5713203,
+       12.9899473
+      ],
+      [
+       77.5710664,
+       12.9897717
+      ],
+      [
+       77.5709919,
+       12.989874
+      ],
+      [
+       77.5703232,
+       12.990792
+      ],
+      [
+       77.5705084,
+       12.9909202
+      ],
+      [
+       77.5705534,
+       12.9909512
+      ],
+      [
+       77.570577,
+       12.9909676
+      ],
+      [
+       77.5706988,
+       12.9908004
+      ],
+      [
+       77.5712481,
+       12.9900464
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mantri Square Sampige Road",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/323961215",
+    "osm_tags": {
+     "building": "train_station",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5705106,
+       12.9909014
+      ],
+      [
+       77.5712413,
+       12.9899
+      ],
+      [
+       77.5712146,
+       12.9898815
+      ],
+      [
+       77.5704839,
+       12.9908829
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mantri Square Sampige Road",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352361308",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5703955,
+       12.9908215
+      ],
+      [
+       77.5711261,
+       12.98982
+      ],
+      [
+       77.5710995,
+       12.9898015
+      ],
+      [
+       77.5703687,
+       12.990803
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Mantri Square Sampige Road",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352361309",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5712083,
+     12.9758525
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/4254495751",
+    "osm_tags": {
+     "level": "0",
+     "name": "A1: KSR Railway Station",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5731485,
+     12.9760979
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/4865775644",
+    "osm_tags": {
+     "level": "0",
+     "name": "D: BMTC Bus Stand",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "D"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5729169,
+     12.9746275
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/5305932615",
+    "osm_tags": {
+     "alt_name": "B: Tank Bund Road",
+     "level": "0",
+     "name": "C: Upparpete Police Station",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5730334,
+     12.9741855
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/5462852027",
+    "osm_tags": {
+     "level": "0",
+     "name": "B: Chikka Lalbagh",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.571201,
+     12.9757334
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/5462859407",
+    "osm_tags": {
+     "level": "0",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5732712,
+       12.9753856
+      ],
+      [
+       77.5732213,
+       12.975338
+      ],
+      [
+       77.5731645,
+       12.9752979
+      ],
+      [
+       77.5731459,
+       12.9752872
+      ],
+      [
+       77.5731454,
+       12.9752504
+      ],
+      [
+       77.5731372,
+       12.9746256
+      ],
+      [
+       77.5729169,
+       12.9746275
+      ],
+      [
+       77.572684,
+       12.9746296
+      ],
+      [
+       77.5726994,
+       12.9752658
+      ],
+      [
+       77.5726676,
+       12.9752943
+      ],
+      [
+       77.5726007,
+       12.9753414
+      ],
+      [
+       77.5725415,
+       12.9754009
+      ],
+      [
+       77.5724928,
+       12.9754722
+      ],
+      [
+       77.5724796,
+       12.9754977
+      ],
+      [
+       77.5724684,
+       12.9755234
+      ],
+      [
+       77.5717747,
+       12.975574
+      ],
+      [
+       77.5711914,
+       12.975614
+      ],
+      [
+       77.571201,
+       12.9757334
+      ],
+      [
+       77.5712083,
+       12.9758525
+      ],
+      [
+       77.5712272,
+       12.976111
+      ],
+      [
+       77.5718106,
+       12.976071
+      ],
+      [
+       77.5725574,
+       12.9760075
+      ],
+      [
+       77.5725975,
+       12.9760432
+      ],
+      [
+       77.5726275,
+       12.9760669
+      ],
+      [
+       77.5727138,
+       12.9761168
+      ],
+      [
+       77.5727523,
+       12.9761321
+      ],
+      [
+       77.5728524,
+       12.9761554
+      ],
+      [
+       77.5730106,
+       12.9761494
+      ],
+      [
+       77.5731187,
+       12.9761138
+      ],
+      [
+       77.5731485,
+       12.9760979
+      ],
+      [
+       77.5731881,
+       12.9760705
+      ],
+      [
+       77.5732328,
+       12.9760395
+      ],
+      [
+       77.5732892,
+       12.9759806
+      ],
+      [
+       77.5733227,
+       12.975933
+      ],
+      [
+       77.5733506,
+       12.9758821
+      ],
+      [
+       77.5733717,
+       12.9758281
+      ],
+      [
+       77.5733857,
+       12.975772
+      ],
+      [
+       77.5733922,
+       12.9757146
+      ],
+      [
+       77.5733913,
+       12.9756569
+      ],
+      [
+       77.5733825,
+       12.9755974
+      ],
+      [
+       77.5733657,
+       12.9755395
+      ],
+      [
+       77.5733412,
+       12.9754843
+      ],
+      [
+       77.5733096,
+       12.9754327
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/499487806",
+    "osm_tags": {
+     "building": "train_station",
+     "building:levels": "0",
+     "building:levels:underground": "2",
+     "level": "-2;-1;0",
+     "lit": "yes",
+     "max_level": "0",
+     "min_level": "-2"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5729586,
+       12.9761322
+      ],
+      [
+       77.5730524,
+       12.9761311
+      ],
+      [
+       77.5730508,
+       12.9760058
+      ],
+      [
+       77.5730481,
+       12.9758724
+      ],
+      [
+       77.5730433,
+       12.9755214
+      ],
+      [
+       77.5730431,
+       12.9755151
+      ],
+      [
+       77.573042,
+       12.9754298
+      ],
+      [
+       77.5730376,
+       12.975142
+      ],
+      [
+       77.5730361,
+       12.9750386
+      ],
+      [
+       77.5730351,
+       12.9749751
+      ],
+      [
+       77.5730329,
+       12.9747756
+      ],
+      [
+       77.5729414,
+       12.9747767
+      ],
+      [
+       77.5729513,
+       12.9755598
+      ],
+      [
+       77.572955,
+       12.9758525
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "platform",
+    "level": -2.0,
+    "osm": "way/636462561",
+    "osm_tags": {
+     "alt_name": "Platform 4",
+     "area": "yes",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "-2",
+     "level": "-2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "passenger_information_display:speech_output": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "4",
+     "shelter": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5728689,
+       12.9761333
+      ],
+      [
+       77.5729376,
+       12.9761325
+      ],
+      [
+       77.5729586,
+       12.9761322
+      ],
+      [
+       77.572955,
+       12.9758525
+      ],
+      [
+       77.5729513,
+       12.9755598
+      ],
+      [
+       77.5729414,
+       12.9747767
+      ],
+      [
+       77.5728995,
+       12.9747772
+      ],
+      [
+       77.5728497,
+       12.9747778
+      ],
+      [
+       77.5728529,
+       12.9749783
+      ],
+      [
+       77.5728539,
+       12.9750418
+      ],
+      [
+       77.5728556,
+       12.9751445
+      ],
+      [
+       77.5728604,
+       12.975432
+      ],
+      [
+       77.5728615,
+       12.9755173
+      ],
+      [
+       77.5728619,
+       12.9755355
+      ],
+      [
+       77.5728673,
+       12.9758864
+      ],
+      [
+       77.5728674,
+       12.975892
+      ],
+      [
+       77.57287,
+       12.9760088
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "platform",
+    "level": -2.0,
+    "osm": "way/636462562",
+    "osm_tags": {
+     "alt_name": "Platform 3",
+     "area": "yes",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "-2",
+     "level": "-2",
+     "name": "Towards Nagasandra",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "passenger_information_display:speech_output": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "3",
+     "shelter": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5731888,
+       12.976884
+      ],
+      [
+       77.5731881,
+       12.9760705
+      ],
+      [
+       77.5731485,
+       12.9760979
+      ],
+      [
+       77.5731187,
+       12.9761138
+      ],
+      [
+       77.5730106,
+       12.9761494
+      ],
+      [
+       77.5728524,
+       12.9761554
+      ],
+      [
+       77.5727523,
+       12.9761321
+      ],
+      [
+       77.5727539,
+       12.9768906
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1212698890",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "-2;-1",
+     "level": "-2;-1",
+     "lit": "yes",
+     "max_level": "-1",
+     "min_level": "-2"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5718625,
+       12.9756134
+      ],
+      [
+       77.5718682,
+       12.9756827
+      ],
+      [
+       77.5718715,
+       12.9757234
+      ],
+      [
+       77.5732376,
+       12.9756169
+      ],
+      [
+       77.5732363,
+       12.9756001
+      ],
+      [
+       77.5732289,
+       12.9755069
+      ],
+      [
+       77.5730433,
+       12.9755214
+      ],
+      [
+       77.5728619,
+       12.9755355
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "platform",
+    "level": -1.0,
+    "osm": "way/1240351898",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "area": "yes",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "-1",
+     "level": "-1",
+     "name": "Towards Challaghatta",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "passenger_information_display:speech_output": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5718951,
+       12.9759625
+      ],
+      [
+       77.5728673,
+       12.9758864
+      ],
+      [
+       77.5730481,
+       12.9758724
+      ],
+      [
+       77.573261,
+       12.9758557
+      ],
+      [
+       77.573253,
+       12.9757639
+      ],
+      [
+       77.5732519,
+       12.9757508
+      ],
+      [
+       77.5718865,
+       12.975858
+      ],
+      [
+       77.5718902,
+       12.9759031
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Nadaprabhu Kempegowda Station, Majestic",
+    "kind": "platform",
+    "level": -1.0,
+    "osm": "way/1240351899",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "area": "yes",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "-1",
+     "level": "-1",
+     "name": "Towards Whitefield (Kadugodi)",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "passenger_information_display:speech_output": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5735814,
+     12.9501226
+    ]
+   },
+   "properties": {
+    "station": "National College",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12009601980",
+    "osm_tags": {
+     "name": "C: Shankarapura",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5738839,
+     12.9511196
+    ]
+   },
+   "properties": {
+    "station": "National College",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12495362064",
+    "osm_tags": {
+     "name": "A: Vishveshwara Puram",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5738862,
+     12.950842
+    ]
+   },
+   "properties": {
+    "station": "National College",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512424261",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "B: Vishveshwara Puram",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5736317,
+       12.9498781
+      ],
+      [
+       77.5737588,
+       12.9498784
+      ],
+      [
+       77.5738537,
+       12.9498787
+      ],
+      [
+       77.5738531,
+       12.9501152
+      ],
+      [
+       77.5739669,
+       12.9501155
+      ],
+      [
+       77.5739648,
+       12.9509123
+      ],
+      [
+       77.5739645,
+       12.9510342
+      ],
+      [
+       77.5739234,
+       12.9510341
+      ],
+      [
+       77.5739232,
+       12.9511197
+      ],
+      [
+       77.5738839,
+       12.9511196
+      ],
+      [
+       77.5738446,
+       12.9511195
+      ],
+      [
+       77.5738446,
+       12.9511548
+      ],
+      [
+       77.5737698,
+       12.9511546
+      ],
+      [
+       77.5736198,
+       12.9511542
+      ],
+      [
+       77.5736203,
+       12.950928
+      ],
+      [
+       77.5735003,
+       12.9509278
+      ],
+      [
+       77.5735023,
+       12.9501224
+      ],
+      [
+       77.5735814,
+       12.9501226
+      ],
+      [
+       77.5736311,
+       12.9501227
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "National College",
+    "kind": "hall",
+    "level": 1.0,
+    "osm": "way/172891300",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "level": "1",
+     "lit": "yes",
+     "network": "Namma Metro",
+     "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+     "operator": "Bangalore Metro Rail Corporation Limited",
+     "subway": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5736553,
+       12.9511105
+      ],
+      [
+       77.5736656,
+       12.9498816
+      ],
+      [
+       77.5736329,
+       12.9498814
+      ],
+      [
+       77.5736225,
+       12.9511103
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "National College",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306004",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5737526,
+       12.9511112
+      ],
+      [
+       77.573763,
+       12.9498823
+      ],
+      [
+       77.5737303,
+       12.949882
+      ],
+      [
+       77.5737199,
+       12.951111
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "National College",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306005",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5495391,
+     12.9994615
+    ]
+   },
+   "properties": {
+    "station": "Rajajinagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/5269220031",
+    "osm_tags": {
+     "alt_name": "A: BWSSB Water Tank",
+     "door": "no",
+     "name": "A: Tata Motors Showroom",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "limited",
+     "width": "4"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5496234,
+     12.9995184
+    ]
+   },
+   "properties": {
+    "station": "Rajajinagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/5269220034",
+    "osm_tags": {
+     "alt_name": "A: Tata Motors Showroom",
+     "highway": "elevator",
+     "name": "A: BWSSB Water Tank",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5500827,
+     13.000191
+    ]
+   },
+   "properties": {
+    "station": "Rajajinagar",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/5269220035",
+    "osm_tags": {
+     "name": "B: Ananya Hospital",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5498106,
+       13.0006928
+      ],
+      [
+       77.5498555,
+       13.0004153
+      ],
+      [
+       77.5498983,
+       13.0004553
+      ],
+      [
+       77.5498919,
+       13.0004886
+      ],
+      [
+       77.5500512,
+       13.0005179
+      ],
+      [
+       77.5500707,
+       13.0004174
+      ],
+      [
+       77.5499455,
+       13.0003943
+      ],
+      [
+       77.5499218,
+       13.0003695
+      ],
+      [
+       77.5499624,
+       13.0001424
+      ],
+      [
+       77.5499944,
+       13.0001646
+      ],
+      [
+       77.5500838,
+       13.0001841
+      ],
+      [
+       77.5500827,
+       13.000191
+      ],
+      [
+       77.5500807,
+       13.0002005
+      ],
+      [
+       77.5501994,
+       13.0002215
+      ],
+      [
+       77.5502154,
+       13.0001354
+      ],
+      [
+       77.5500427,
+       13.0001058
+      ],
+      [
+       77.5499785,
+       13.000044
+      ],
+      [
+       77.5499931,
+       12.9999597
+      ],
+      [
+       77.5499473,
+       12.9999522
+      ],
+      [
+       77.5499817,
+       12.9997529
+      ],
+      [
+       77.5499224,
+       12.9997432
+      ],
+      [
+       77.5499344,
+       12.9996739
+      ],
+      [
+       77.5497606,
+       12.9996453
+      ],
+      [
+       77.5496976,
+       12.9995786
+      ],
+      [
+       77.5497188,
+       12.9995527
+      ],
+      [
+       77.5496433,
+       12.999494
+      ],
+      [
+       77.5496234,
+       12.9995184
+      ],
+      [
+       77.5495985,
+       12.9995488
+      ],
+      [
+       77.5495577,
+       12.9995174
+      ],
+      [
+       77.5495678,
+       12.9994656
+      ],
+      [
+       77.5495391,
+       12.9994615
+      ],
+      [
+       77.5495086,
+       12.9994545
+      ],
+      [
+       77.5494936,
+       12.9995309
+      ],
+      [
+       77.5496742,
+       12.9996971
+      ],
+      [
+       77.5495816,
+       13.0001651
+      ],
+      [
+       77.5493035,
+       13.0001247
+      ],
+      [
+       77.5492897,
+       13.0002152
+      ],
+      [
+       77.5494085,
+       13.0002325
+      ],
+      [
+       77.5494146,
+       13.0001928
+      ],
+      [
+       77.5495742,
+       13.000216
+      ],
+      [
+       77.5495038,
+       13.0006338
+      ],
+      [
+       77.5495596,
+       13.0006447
+      ],
+      [
+       77.5495152,
+       13.0008596
+      ],
+      [
+       77.5497057,
+       13.000897
+      ],
+      [
+       77.5497504,
+       13.0006809
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Rajajinagar",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/348599412",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "network": "Namma Metro",
+     "nohousenumber": "yes",
+     "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+     "operator": "Bangalore Metro Rail Corporation Limited",
+     "subway": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5496875,
+       13.0008824
+      ],
+      [
+       77.5498955,
+       12.9996705
+      ],
+      [
+       77.5498632,
+       12.9996653
+      ],
+      [
+       77.5496553,
+       13.0008772
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Rajajinagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352469291",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5495523,
+       13.0008609
+      ],
+      [
+       77.549764,
+       12.9996496
+      ],
+      [
+       77.5497317,
+       12.9996443
+      ],
+      [
+       77.54952,
+       13.0008555
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Rajajinagar",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352469292",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5543785,
+     13.0133597
+    ]
+   },
+   "properties": {
+    "station": "Sandal Soap Factory",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/2877041283",
+    "osm_tags": {
+     "alt_name": "A: Orion Mall Side",
+     "level": "0",
+     "name": "A: Orion Mall",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5539456,
+     13.0140197
+    ]
+   },
+   "properties": {
+    "station": "Sandal Soap Factory",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/3585553895",
+    "osm_tags": {
+     "level": "0",
+     "name": "B: Mysore Sandal Soap Factory",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5539167,
+       13.0147065
+      ],
+      [
+       77.5538857,
+       13.0154196
+      ],
+      [
+       77.55407,
+       13.0154283
+      ],
+      [
+       77.5541209,
+       13.0154293
+      ],
+      [
+       77.5541488,
+       13.0147881
+      ],
+      [
+       77.5541821,
+       13.0147906
+      ],
+      [
+       77.554301,
+       13.0147955
+      ],
+      [
+       77.5543062,
+       13.0147038
+      ],
+      [
+       77.5541403,
+       13.0146985
+      ],
+      [
+       77.5541545,
+       13.0143713
+      ],
+      [
+       77.5541927,
+       13.0143728
+      ],
+      [
+       77.5542096,
+       13.0139822
+      ],
+      [
+       77.5541468,
+       13.013982
+      ],
+      [
+       77.5541467,
+       13.014039
+      ],
+      [
+       77.5541111,
+       13.0140389
+      ],
+      [
+       77.5539749,
+       13.0140387
+      ],
+      [
+       77.5539456,
+       13.0140386
+      ],
+      [
+       77.5539456,
+       13.0140197
+      ],
+      [
+       77.5539457,
+       13.0139622
+      ],
+      [
+       77.5537142,
+       13.0139618
+      ],
+      [
+       77.5537011,
+       13.0142634
+      ],
+      [
+       77.5539356,
+       13.0142731
+      ],
+      [
+       77.5539224,
+       13.0145748
+      ],
+      [
+       77.553787,
+       13.0145657
+      ],
+      [
+       77.5537663,
+       13.0148575
+      ],
+      [
+       77.5538813,
+       13.0148653
+      ],
+      [
+       77.5538927,
+       13.0147049
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Sandal Soap Factory",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/283892334",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "network": "Namma Metro",
+     "nohousenumber": "yes",
+     "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+     "operator": "Bangalore Metro Rail Corporation Limited",
+     "subway": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5540413,
+       13.0153025
+      ],
+      [
+       77.5541257,
+       13.0140766
+      ],
+      [
+       77.554093,
+       13.0140745
+      ],
+      [
+       77.5540086,
+       13.0153004
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Sandal Soap Factory",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352469282",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5539377,
+       13.0152982
+      ],
+      [
+       77.5540168,
+       13.014072
+      ],
+      [
+       77.5539841,
+       13.01407
+      ],
+      [
+       77.553905,
+       13.0152962
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Sandal Soap Factory",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352469283",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5301618,
+     12.8616691
+    ]
+   },
+   "properties": {
+    "station": "Silk Institute",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600589",
+    "osm_tags": {
+     "level": "0",
+     "name": "A: Judicial Layout (BDA)",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5296769,
+     12.8615644
+    ]
+   },
+   "properties": {
+    "station": "Silk Institute",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600590",
+    "osm_tags": {
+     "alt_name": "B: Anjanapura Township",
+     "level": "0",
+     "name": "B: Jothi Farm",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5299095,
+       12.8619581
+      ],
+      [
+       77.529973,
+       12.8619224
+      ],
+      [
+       77.5300804,
+       12.8621041
+      ],
+      [
+       77.5303345,
+       12.8619615
+      ],
+      [
+       77.5301618,
+       12.8616691
+      ],
+      [
+       77.5299844,
+       12.8613688
+      ],
+      [
+       77.5299256,
+       12.8614018
+      ],
+      [
+       77.5296333,
+       12.8609069
+      ],
+      [
+       77.5294519,
+       12.8610087
+      ],
+      [
+       77.5295144,
+       12.8611145
+      ],
+      [
+       77.5294369,
+       12.8611581
+      ],
+      [
+       77.5296769,
+       12.8615644
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Silk Institute",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/894923128",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5302327,
+       12.8620114
+      ],
+      [
+       77.5296024,
+       12.8609466
+      ],
+      [
+       77.529574,
+       12.8609626
+      ],
+      [
+       77.5302043,
+       12.8620274
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Silk Institute",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304547",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.530126,
+       12.8620714
+      ],
+      [
+       77.5294957,
+       12.8610066
+      ],
+      [
+       77.5294674,
+       12.8610226
+      ],
+      [
+       77.5300976,
+       12.8620874
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Silk Institute",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304548",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5798386,
+     12.9381844
+    ]
+   },
+   "properties": {
+    "station": "South End Circle",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10823514266",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "C: Kanakapura Road",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "C",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5799036,
+     12.937897
+    ]
+   },
+   "properties": {
+    "station": "South End Circle",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10823514267",
+    "osm_tags": {
+     "name": "B: South End Circle",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5802177,
+     12.9379241
+    ]
+   },
+   "properties": {
+    "station": "South End Circle",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12048924772",
+    "osm_tags": {
+     "name": "A: Vijaya College",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "no"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5799482,
+       12.9386509
+      ],
+      [
+       77.5799488,
+       12.9389145
+      ],
+      [
+       77.5801718,
+       12.938914
+      ],
+      [
+       77.5801712,
+       12.938669
+      ],
+      [
+       77.580308,
+       12.9386687
+      ],
+      [
+       77.5803071,
+       12.9385921
+      ],
+      [
+       77.5802172,
+       12.9385916
+      ],
+      [
+       77.5802205,
+       12.9383217
+      ],
+      [
+       77.5802419,
+       12.9382236
+      ],
+      [
+       77.5802456,
+       12.9379241
+      ],
+      [
+       77.5802177,
+       12.9379241
+      ],
+      [
+       77.5801772,
+       12.9379242
+      ],
+      [
+       77.5801766,
+       12.9376619
+      ],
+      [
+       77.5799666,
+       12.9376624
+      ],
+      [
+       77.5799671,
+       12.9378969
+      ],
+      [
+       77.5799036,
+       12.937897
+      ],
+      [
+       77.5798826,
+       12.9378971
+      ],
+      [
+       77.5798822,
+       12.9381853
+      ],
+      [
+       77.5798386,
+       12.9381844
+      ],
+      [
+       77.5798237,
+       12.9381841
+      ],
+      [
+       77.5798249,
+       12.9382833
+      ],
+      [
+       77.5798723,
+       12.9382838
+      ],
+      [
+       77.5798731,
+       12.9386511
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "South End Circle",
+    "kind": "hall",
+    "level": 1.0,
+    "osm": "way/331975435",
+    "osm_tags": {
+     "addr:city": "Bangalore",
+     "addr:postcode": "560004",
+     "addr:street": "Rashtriya Vidyalaya Road",
+     "building": "train_station",
+     "layer": "1",
+     "level": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.58002,
+       12.9388999
+      ],
+      [
+       77.5800304,
+       12.9376709
+      ],
+      [
+       77.5799976,
+       12.9376706
+      ],
+      [
+       77.5799872,
+       12.9388996
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "South End Circle",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306008",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "lit": "yes",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5801173,
+       12.9389005
+      ],
+      [
+       77.5801277,
+       12.9376716
+      ],
+      [
+       77.580095,
+       12.9376713
+      ],
+      [
+       77.5800846,
+       12.9389003
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "South End Circle",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352306009",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "lit": "yes",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5635846,
+     12.9966847
+    ]
+   },
+   "properties": {
+    "station": "Srirampura",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/9759859774",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "A: Maruthi Extension",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5639259,
+     12.9965208
+    ]
+   },
+   "properties": {
+    "station": "Srirampura",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/9759859787",
+    "osm_tags": {
+     "name": "B: Maruthi Extension",
+     "railway": "subway_entrance",
+     "ref": "B"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5636915,
+     12.9962392
+    ]
+   },
+   "properties": {
+    "station": "Srirampura",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/10572417852",
+    "osm_tags": {
+     "name": "C: Prakash Nagar",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5633959,
+       12.9963183
+      ],
+      [
+       77.5629392,
+       12.9963882
+      ],
+      [
+       77.5629467,
+       12.9964697
+      ],
+      [
+       77.5626329,
+       12.9965007
+      ],
+      [
+       77.5626677,
+       12.9966948
+      ],
+      [
+       77.5629012,
+       12.9966636
+      ],
+      [
+       77.5629107,
+       12.9967245
+      ],
+      [
+       77.5629825,
+       12.9967135
+      ],
+      [
+       77.5629853,
+       12.9967306
+      ],
+      [
+       77.563436,
+       12.9966618
+      ],
+      [
+       77.5634392,
+       12.9966818
+      ],
+      [
+       77.5635807,
+       12.9966602
+      ],
+      [
+       77.5635846,
+       12.9966847
+      ],
+      [
+       77.5635884,
+       12.9967085
+      ],
+      [
+       77.5639476,
+       12.9966536
+      ],
+      [
+       77.5639259,
+       12.9965208
+      ],
+      [
+       77.5638813,
+       12.9962489
+      ],
+      [
+       77.5638546,
+       12.9962531
+      ],
+      [
+       77.56382,
+       12.9960383
+      ],
+      [
+       77.563663,
+       12.9960623
+      ],
+      [
+       77.5636915,
+       12.9962392
+      ],
+      [
+       77.5636968,
+       12.9962723
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Srirampura",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/1062372955",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "operator": "BMRCL"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5627415,
+       12.9966714
+      ],
+      [
+       77.5639864,
+       12.9964755
+      ],
+      [
+       77.5639812,
+       12.996444
+      ],
+      [
+       77.5627363,
+       12.9966399
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Srirampura",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352361302",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5627211,
+       12.9965367
+      ],
+      [
+       77.563966,
+       12.9963407
+      ],
+      [
+       77.5639608,
+       12.9963093
+      ],
+      [
+       77.5627159,
+       12.9965051
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Srirampura",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352361303",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5382252,
+     12.8715193
+    ]
+   },
+   "properties": {
+    "station": "Thalaghattapura",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600575",
+    "osm_tags": {
+     "level": "0",
+     "name": "B: Thalaghattapura Police Station",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5385271,
+     12.8713
+    ]
+   },
+   "properties": {
+    "station": "Thalaghattapura",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600576",
+    "osm_tags": {
+     "level": "0",
+     "name": "A",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5388234,
+       12.8716668
+      ],
+      [
+       77.5387797,
+       12.8717004
+      ],
+      [
+       77.5388688,
+       12.8718107
+      ],
+      [
+       77.538668,
+       12.8719649
+      ],
+      [
+       77.5385688,
+       12.8718421
+      ],
+      [
+       77.5385179,
+       12.8718813
+      ],
+      [
+       77.5382252,
+       12.8715193
+      ],
+      [
+       77.5379268,
+       12.8711502
+      ],
+      [
+       77.537977,
+       12.8711116
+      ],
+      [
+       77.5378676,
+       12.8709762
+      ],
+      [
+       77.5380553,
+       12.8708321
+      ],
+      [
+       77.538176,
+       12.8709815
+      ],
+      [
+       77.538234,
+       12.870937
+      ],
+      [
+       77.5385271,
+       12.8713
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Thalaghattapura",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/894923127",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5379253,
+       12.8709482
+      ],
+      [
+       77.5386992,
+       12.8719188
+      ],
+      [
+       77.538725,
+       12.8718992
+      ],
+      [
+       77.5379511,
+       12.8709286
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Thalaghattapura",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304545",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5380225,
+       12.8708745
+      ],
+      [
+       77.5387964,
+       12.8718451
+      ],
+      [
+       77.5388223,
+       12.8718255
+      ],
+      [
+       77.5380484,
+       12.8708549
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Thalaghattapura",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304546",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5445791,
+     12.8775861
+    ]
+   },
+   "properties": {
+    "station": "Vajarahalli",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600561",
+    "osm_tags": {
+     "level": "0",
+     "name": "B: Bayanapalya",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5449328,
+     12.8774413
+    ]
+   },
+   "properties": {
+    "station": "Vajarahalli",
+    "kind": "entrance",
+    "level": 0.0,
+    "osm": "node/8318600562",
+    "osm_tags": {
+     "level": "0",
+     "name": "A: Raghuvanahalli",
+     "operator": "BMRCL",
+     "railway": "subway_entrance",
+     "ref": "A",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5447712,
+       12.8780338
+      ],
+      [
+       77.5448564,
+       12.877999
+      ],
+      [
+       77.5449265,
+       12.8781623
+      ],
+      [
+       77.5451228,
+       12.8780822
+      ],
+      [
+       77.5450554,
+       12.8779251
+      ],
+      [
+       77.5451277,
+       12.8778956
+      ],
+      [
+       77.5449328,
+       12.8774413
+      ],
+      [
+       77.5447756,
+       12.8770746
+      ],
+      [
+       77.5446965,
+       12.8771068
+      ],
+      [
+       77.5446169,
+       12.8769214
+      ],
+      [
+       77.5444369,
+       12.8769948
+      ],
+      [
+       77.5445115,
+       12.8771686
+      ],
+      [
+       77.5444165,
+       12.8772074
+      ],
+      [
+       77.5445791,
+       12.8775861
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Vajarahalli",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/894923126",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5444649,
+       12.8769976
+      ],
+      [
+       77.5449532,
+       12.878131
+      ],
+      [
+       77.5449834,
+       12.8781186
+      ],
+      [
+       77.544495,
+       12.8769852
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Vajarahalli",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304543",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5445784,
+       12.8769511
+      ],
+      [
+       77.5450668,
+       12.8780845
+      ],
+      [
+       77.5450969,
+       12.8780722
+      ],
+      [
+       77.5446086,
+       12.8769388
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Vajarahalli",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304544",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5702769,
+     12.8957719
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512090197",
+    "osm_tags": {
+     "name": "C: Jyothy Kendriya Vidyalaya",
+     "railway": "subway_entrance",
+     "ref": "C"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5706131,
+     12.8960838
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512090198",
+    "osm_tags": {
+     "highway": "elevator",
+     "name": "B: Kanakapura Road",
+     "railway": "subway_entrance",
+     "ref": "B",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5708054,
+     12.8963839
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512090199",
+    "osm_tags": {
+     "name": "A: Kanakapura Road",
+     "railway": "subway_entrance",
+     "ref": "A"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5700615,
+     12.8962123
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512090200",
+    "osm_tags": {
+     "name": "E: Yelachenahalli Side",
+     "railway": "subway_entrance",
+     "ref": "E"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.5695226,
+     12.8955507
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "entrance",
+    "level": null,
+    "osm": "node/12512092601",
+    "osm_tags": {
+     "name": "D: Yelachenahalli Side",
+     "railway": "subway_entrance",
+     "ref": "D"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5698747,
+       12.8954064
+      ],
+      [
+       77.56963,
+       12.8956144
+      ],
+      [
+       77.5695512,
+       12.8955264
+      ],
+      [
+       77.5695226,
+       12.8955507
+      ],
+      [
+       77.5694924,
+       12.8955764
+      ],
+      [
+       77.5698061,
+       12.8959269
+      ],
+      [
+       77.5698619,
+       12.8958794
+      ],
+      [
+       77.5701174,
+       12.8961648
+      ],
+      [
+       77.5700615,
+       12.8962123
+      ],
+      [
+       77.5700031,
+       12.896262
+      ],
+      [
+       77.5702849,
+       12.8965769
+      ],
+      [
+       77.5703968,
+       12.8964817
+      ],
+      [
+       77.5704793,
+       12.8965739
+      ],
+      [
+       77.57072,
+       12.8963691
+      ],
+      [
+       77.5707645,
+       12.8964187
+      ],
+      [
+       77.5708054,
+       12.8963839
+      ],
+      [
+       77.5708487,
+       12.8963471
+      ],
+      [
+       77.5706131,
+       12.8960838
+      ],
+      [
+       77.5704006,
+       12.8958464
+      ],
+      [
+       77.5703231,
+       12.8959123
+      ],
+      [
+       77.5702318,
+       12.8958103
+      ],
+      [
+       77.5702769,
+       12.8957719
+      ],
+      [
+       77.5703191,
+       12.895736
+      ],
+      [
+       77.5700219,
+       12.8954039
+      ],
+      [
+       77.5699371,
+       12.8954761
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "hall",
+    "level": null,
+    "osm": "way/331975434",
+    "osm_tags": {
+     "building": "train_station",
+     "layer": "1",
+     "lit": "yes",
+     "nohousenumber": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.5696468,
+       12.8956313
+      ],
+      [
+       77.5704713,
+       12.8965613
+      ],
+      [
+       77.5704961,
+       12.8965404
+      ],
+      [
+       77.5696715,
+       12.8956104
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304537",
+    "osm_tags": {
+     "alt_name": "Platform 1",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "lit": "yes",
+     "name": "Towards Madavara",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "1",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       77.56974,
+       12.8955528
+      ],
+      [
+       77.5705645,
+       12.8964828
+      ],
+      [
+       77.5705893,
+       12.896462
+      ],
+      [
+       77.5697647,
+       12.8955319
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "station": "Yelachenahalli",
+    "kind": "platform",
+    "level": 2.0,
+    "osm": "way/1352304538",
+    "osm_tags": {
+     "alt_name": "Platform 2",
+     "bench": "yes",
+     "bin": "yes",
+     "covered": "yes",
+     "departures_board": "realtime",
+     "departures_board:speech_output": "yes",
+     "layer": "2",
+     "level": "2",
+     "lit": "yes",
+     "name": "Towards Silk Institute",
+     "network": "Namma Metro",
+     "operator": "BMRCL",
+     "passenger_information_display": "yes",
+     "public_transport": "platform",
+     "railway": "platform",
+     "ref": "2",
+     "shelter": "yes",
+     "subway": "yes",
+     "surveillance": "yes",
+     "tactile_paving": "yes",
+     "wheelchair": "yes"
+    },
+    "data_provenance": "REAL"
+   }
+  }
+ ]
+}
