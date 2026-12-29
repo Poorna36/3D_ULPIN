@@ -105,13 +105,14 @@ def main() -> None:
 
     for e in everything:
         kind, here = kind_of(e.get("tags", {})), middle(e)
-        if kind is None or here is None:
-            continue
+        if kind is None or here is None or (e["type"] != "node" and not e.get("geometry")):
+            continue              # a station drawn as a way comes back twice, once with its middle only; that copy has no outline
         near = [(metres(here, there), i) for i, there in places.items() if there is not None]
         far, closest = min(near) if near else (math.inf, None)
         if far <= args.reach:
             held[closest].append(feature(e, "", kind))
 
+    twice = {n for n in (e["tags"]["name"] for e in stations) if sum(1 for e in stations if e["tags"]["name"] == n) > 1}
     out_stations, features = [], []
     for e in sorted(stations, key=lambda s: s["tags"]["name"]):
         tags, pieces = e["tags"], held[e["id"]]
@@ -120,6 +121,10 @@ def main() -> None:
         if not levels:
             continue                                   # no platform of its own with a level: nothing to say about its levels
         name = tags["name"]
+        if name in twice:
+            # The pieces of a station are kept under its name, so two stations of one name would be merged into a station that is not there.
+            print(f"left out: more than one station is called {name!r}; tell them apart in OpenStreetMap first")
+            continue
         for p in pieces:
             p["properties"]["station"] = name
         lon, lat = places[e["id"]]
@@ -138,7 +143,8 @@ def main() -> None:
         "stations": out_stations,
         "features": features,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{len(out_stations)} stations with a platform level, {len(features)} pieces -> {out.relative_to(ROOT)}")
+    where = out.relative_to(ROOT) if out.resolve().is_relative_to(ROOT) else out
+    print(f"{len(out_stations)} stations with a platform level, {len(features)} pieces -> {where}")
 
 
 if __name__ == "__main__":

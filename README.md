@@ -201,9 +201,9 @@ All eleven stages, with the module behind each: [architecture.md](https://github
 
 ```text
 backend/    ulpin3d/       Python package: identity, evidence, reconstruction, delineation, validation, rights, simulation, server
-            data/          Reference data with source, licence and label
+            data/          Reference data with source, licence and label, and known_rooms.yaml for plans people have seen
             tests/         Unit, integration, conformance and regression tests
-            scripts/       Tools: check the live demo, fetch outlines and heights of buildings
+            scripts/       Tools: check the live demo, fetch outlines, heights, campuses and metro stations, ask about a campus
 frontend/                  Website: React, CesiumJS, Three.js
 ml/         experiments/   One script for each question, E1 to E12
             models/        Small trained models with their cards

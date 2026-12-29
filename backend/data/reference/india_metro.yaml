@@ -16,6 +16,10 @@
 # - level_height_m is the distance from one level to the next. Assumed as well; no open source gives it.
 # - A platform drawn as a line has no width, so it gets no floor area and no plan of its own. One drawn as an outline does.
 # No source is official, so every record stays UNVERIFIED.
+#
+# Only Bengaluru is here. On 30 December 2026 the same query found nothing to show in the other two cities of this project: Hyderabad has
+# no metro platform with a level in OpenStreetMap at all, and of the nine in Mumbai, seven have one platform and no hall, so their outline
+# would be that single platform, and two more are both called "Ghatkopar L1". Run fetch_metro.py again when that has changed.
 level_height_m: 6.0           # assumed, for drawing
 wikipedia:
   purple: "Purple Line (Namma Metro), revision 1390924408"
