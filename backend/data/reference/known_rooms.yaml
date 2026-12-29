@@ -1,0 +1,24 @@
+# Rooms somebody took from a plan or measured on the spot. Everything else the views show inside a building is invented by a layout
+# engine, and they say so on every screen.
+#
+# This is the one place to put a real plan. backend/ulpin3d/api/demo/plans.py serves what is here at /api/buildings/{id}/plan and
+# backend/scripts/campus_records.py writes it into the site, so a plan entered once is drawn and served from the same numbers. The
+# platforms of the metro stations are added to it automatically from OpenStreetMap; they are not repeated here.
+#
+#   plans:
+#     DSC-BLD-00026:
+#       kind: plan                      # or `measured`, when somebody walked it with a tape
+#       source: Fire-exit plan on the wall of the ground floor, photographed on 2 January 2027
+#       plate: {w: 30.9, d: 13.1}       # size of the floor in metres; leave it out to use the outline of the building
+#       levels:
+#         0:
+#           - {x: 0.4, z: 0.4, w: 8.0, d: 5.0, label: Classroom A, type: classroom}
+#           - {x: 8.6, z: 0.4, w: 8.0, d: 5.0, label: Classroom B, type: classroom}
+#
+# x runs along the long side of the building and z across it, both in metres from the same corner. A level that is missing keeps its
+# invented rooms, and so does the rest of a building that has only one level here. For a structure wholly underground the level is
+# counted from the lowest one up, starting at 0, because it has no ground floor to count from.
+# Types: classroom, lab, hall, library, office, meeting, toilet, service, stair, core, corridor, lobby, platform.
+#
+# A plan is not a survey. Nothing entered here becomes evidence, and no record changes because of it.
+plans: {}

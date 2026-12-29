@@ -150,11 +150,11 @@ def test_the_server_offers_a_plan_only_where_there_is_one():
 
 
 def test_the_site_holds_the_same_rooms_and_calls_them_a_plan():
-    text = (ROOT / "frontend" / "src" / "mock" / "metro_rooms.js").read_text(encoding="utf-8")
-    site = json.loads(text.split("const metroRooms = ")[1].split(";\n\nexport default")[0])
-    assert {k: v for k, v in site.items() if k.startswith("BLR-")} == json.loads(json.dumps(metro.plans(CITY)))
+    text = (ROOT / "frontend" / "src" / "mock" / "known_rooms.js").read_text(encoding="utf-8")
+    site = json.loads(text.split("const knownRooms = ")[1].split(";\n\nexport default")[0])
+    assert {k: v for k, v in site.items() if k.startswith("BLR-MET-")} == json.loads(json.dumps(metro.plans(CITY)))
     known = (ROOT / "frontend" / "src" / "data" / "knownRooms.js").read_text(encoding="utf-8")
-    assert "mock/metro_rooms.js" in known, "the views would not find the platforms"
+    assert "mock/known_rooms.js" in known, "the views would not find the platforms"
 
 
 def test_the_site_holds_the_same_records_and_leaves_our_halls_to_us():

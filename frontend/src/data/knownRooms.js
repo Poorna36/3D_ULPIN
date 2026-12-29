@@ -10,10 +10,9 @@
 // x runs along the long side of the building and z across it, both from the same corner, in metres.
 // Types: classroom, lab, hall, library, office, meeting, toilet, service, stair, core, corridor, lobby, platform.
 //
-// The platforms of the metro stations come from OpenStreetMap and are written by backend/scripts/campus_records.py; they are drawn
-// where they really are. Add anything you have by hand below them.
-import METRO_ROOMS from '../mock/metro_rooms.js';
+// Write a plan down in backend/data/reference/known_rooms.yaml, not here. The server then serves it at /api/buildings/{id}/plan and
+// backend/scripts/campus_records.py writes it, together with the platforms of the metro stations, into the file imported below, so
+// that the site and the server draw the same rooms from the same numbers.
+import ROOMS_FROM_A_PLAN from '../mock/known_rooms.js';
 
-export const KNOWN_ROOMS = {
-  ...METRO_ROOMS,
-};
+export const KNOWN_ROOMS = ROOMS_FROM_A_PLAN;

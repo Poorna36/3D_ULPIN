@@ -1,8 +1,9 @@
-// Platforms of the metro stations, as OpenStreetMap drew them. Written by backend/scripts/campus_records.py; do not edit.
-// (c) OpenStreetMap contributors, ODbL 1.0. These are the only rooms on this site that nobody invented.
-// frontend/src/data/knownRooms.js puts them where the views look for rooms taken from a plan.
+// The rooms of this site that nobody invented. Written by backend/scripts/campus_records.py; do not edit.
+// Plans people wrote down in backend/data/reference/known_rooms.yaml, and the platforms of the metro stations as OpenStreetMap drew
+// them, (c) OpenStreetMap contributors, ODbL 1.0. frontend/src/data/knownRooms.js puts them where the views look for a plan.
+// A building that is not here has invented rooms, and the views say so on the screen.
 
-const metroRooms = {
+const knownRooms = {
  "BLR-MET-00001": {
   "kind": "plan",
   "source": "2 platforms as OpenStreetMap drew them, read on 2026-12-30. Only the platforms are mapped, so every other level of this station still shows invented rooms.",
@@ -656,4 +657,4 @@ const metroRooms = {
  }
 };
 
-export default metroRooms;
+export default knownRooms;
