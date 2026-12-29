@@ -1,4 +1,4 @@
-"""The campus: real outlines, floors only where somebody told us, and nothing guessed."""
+"""The campus: real outlines, floors told or estimated from the height, and nothing guessed."""
 import importlib.util
 import json
 import pathlib
@@ -28,24 +28,48 @@ def test_the_outlines_name_their_source_and_licence():
     assert [f["properties"]["number"] for f in MAP["features"]] == list(range(1, len(MAP["features"]) + 1))
 
 
-def test_only_blocks_with_known_floors_get_floors_and_an_id():
+def test_a_block_gets_floors_when_it_was_told_or_the_satellite_measured_it():
     known = {n for n, block in TOLD.items() if block.get("floors")}
-    assert {int(b["building_id"][-5:]) for b in DATA["buildings"]} == known
-    assert {o["number"] for o in DATA["outlines"]} == {f["properties"]["number"] for f in MAP["features"]} - known
+    measured = {int(n) for n in campus.satellite(campus.CITY)}
+    assert {int(b["building_id"][-5:]) for b in DATA["buildings"]} == known | measured
+    assert {o["number"] for o in DATA["outlines"]} == {f["properties"]["number"] for f in MAP["features"]} - known - measured
     assert not any(k in o for o in DATA["outlines"] for k in ("floors", "floor_count", "canonical_rid", "prototype_3d_id"))
     for b in DATA["buildings"]:
-        assert b["floor_count"] == len(b["floors"]) == TOLD[int(b["building_id"][-5:])]["floors"]
+        assert b["floor_count"] == len(b["floors"]) >= 1
+        assert b["floors_basis"] in ("told", "estimated")
+
+
+def test_a_told_block_keeps_its_floors_and_says_who_told_us():
+    for b in DATA["buildings"]:
+        if b["floors_basis"] != "told":
+            continue
+        assert b["floor_count"] == TOLD[int(b["building_id"][-5:])]["floors"]
         assert "assumed" in b["source"] and "not measured" in b["source"]
+    assert {b["building_id"] for b in DATA["buildings"] if b["floors_basis"] == "told"} == {
+        f"DSC-BLD-{n:05d}" for n, block in TOLD.items() if block.get("floors")}
 
 
-def test_the_other_blocks_have_the_height_of_the_satellite_or_none():
+def test_an_estimated_block_divides_the_measured_height_and_says_so():
+    seen = campus.satellite(campus.CITY)
+    told = {n for n, block in TOLD.items() if block.get("floors")}
+    for b in DATA["buildings"]:
+        number = int(b["building_id"][-5:])
+        if b["floors_basis"] != "estimated":
+            continue
+        assert number not in told, "a block somebody told us is never estimated"
+        metres = seen[str(number)].high
+        assert b["floor_count"] == max(1, round(metres / campus.INDIA_STOREY_M))
+        assert b["height"] == metres, "the height stays the one that was measured"
+        assert "estimated" in b["source"] and "experiment E6" in b["source"] and "nobody told us" in b["source"]
+
+
+def test_a_block_the_satellite_could_not_measure_keeps_its_outline_alone():
     seen = json.loads((campus.REFERENCE / "dsce_heights.json").read_text(encoding="utf-8"))
     assert "CC BY 4.0" in seen["source"]
     for o in DATA["outlines"]:
         m = seen["heights"][str(o["number"])]
-        assert o["height"] == (m["high"] if m["area_m2"] >= 150 and m["presence"] >= 0.5 else None)
-    flat = {o["number"] for o in DATA["outlines"] if o["height"] is None}
-    assert flat == {2, 3, 4, 8, 9, 22, 23}                   # sheds and small houses
+        assert o["height"] is None and (m["area_m2"] < 150 or m["presence"] < 0.5 or m["middle"] <= 0)
+    assert {o["number"] for o in DATA["outlines"]} == {2, 3, 4, 8, 9, 22, 23}      # sheds and small houses
 
 
 def test_records_are_unverified_and_have_a_valid_prototype_id():

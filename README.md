@@ -80,8 +80,9 @@ The website, called Tesseract, puts all of this on a 3D globe:
   </tr>
 </table>
 
-Also on the globe: Rotterdam, Bengaluru, Mumbai, Hyderabad and a college campus in Bengaluru (DSCE). In India every outline, floor count and height names its open source,
-and no floor count is guessed.
+Also on the globe: Rotterdam, Bengaluru, Mumbai, Hyderabad and a college campus in Bengaluru (DSCE). In the three cities every outline, floor count and height names its
+open source, and no floor count is guessed. On the campus a floor count is either told by a person who knows it, or estimated from the height measured from space and
+divided by the storey height of 374 Indian buildings (E6); every record says which of the two it is, and a block too small to measure keeps its outline alone.
 
 <sub>City picture: Google, Airbus, Data SIO, NOAA, U.S. Navy, NGA, GEBCO, IBCAO, Landsat / Copernicus; © Microsoft, Maxar, CNES, Mapbox, Earthstar Geographics, USGS, CGIAR-CSI; shown with Cesium ion.
 Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>

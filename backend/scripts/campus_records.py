@@ -22,10 +22,12 @@ def text() -> str:
     d = campus.load()
     dump = {k: json.dumps(v, indent=1, ensure_ascii=False) for k, v in d.items()}
     return f"""// A college campus. Written by backend/scripts/campus_records.py; do not edit. Same content as backend/ulpin3d/api/demo/campus.py.
-// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. Floors were told by a person who knows the campus, their heights are assumed.
+// Outlines: (c) OpenStreetMap contributors, ODbL 1.0. `floors_basis` says whether a person told us the floors, and their height is then
+// assumed, or whether both come from the height Google measured from satellite pictures of June 2023 (Open Buildings 2.5D Temporal,
+// CC BY 4.0), divided by 3.41 m per floor.
 
-// Buildings nobody told us the floors of. `height` was estimated by Google from satellite pictures of June 2023 (Open Buildings 2.5D
-// Temporal, CC BY 4.0). It is null where the building is too small or the estimate not clear.
+// Buildings nobody told us about and the satellite could not measure either, because they are too small or the estimate is not clear.
+// They have an outline and nothing else: no height, no floors and no ID.
 export const OUTLINES = {dump["outlines"]};
 
 // Every building of the campus in OpenStreetMap, so that the map layer of the neighbourhood can leave them out.

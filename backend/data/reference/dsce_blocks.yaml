@@ -1,8 +1,19 @@
 # What a person who knows the campus told us. The numbers are those of dsce_campus_osm.geojson and of the numbered map.
-# A building that is missing here, or has no floors, gets no floors and no ID. The site shows its outline, with the height that Google estimated
-# from satellite pictures (dsce_heights.json) when that is clear.
+#
+# A block that is listed here with floors is drawn with them, and its record says it was told. A block that is missing here, or has no
+# floors, is estimated instead: the height Google measured from satellite pictures (dsce_heights.json), divided by 3.41 m per floor, the
+# median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor
+# count of about 7 of those 10 buildings. Every record says which of the two it is, in `floors_basis` and in its own words.
+#
+# A block the satellite could not measure, because it is smaller than 150 m2 or the model is unsure a building stands there, is still not
+# estimated: the site shows its outline alone. Those are the sheds and small houses, blocks 2, 3, 4, 8, 9, 22 and 23.
+#
+# The floor counter of experiments E5 and E6 is not used here. It answers for only a fifth of Indian buildings, and when it does answer it
+# is right 4 times in 10 (E6), because it was calibrated on New York. On this campus it reads a 29.5 m hospital as 4 to 5 floors.
+#
+# Telling us a block beats any estimate, so please fill these in. `name` as the campus says it, `floors` counted from the ground floor up.
 source: Told by a person who knows the campus, not measured
 told_on: 2026-12-26
-storey_height_m: 3.6        # assumed, for drawing only
+storey_height_m: 3.6        # assumed, for drawing the blocks that were told
 blocks:
   26: {floors: 2}           # name not known yet
