@@ -1,0 +1,15 @@
+# Only what the container needs. Above all no settings files: they may hold tokens.
+**/.env*
+**/*.local
+.git
+.github
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.db*
+**/dist
+runs
+backend/tests
+ml/data
+ml/experiments
+ml/models/photo

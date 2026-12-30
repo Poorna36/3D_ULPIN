@@ -1,16 +1,30 @@
-# Photogrammetry workers for the 3D ULPIN pipeline.
+# The website with its server, and workers for photogrammetry.
+#
+# Website and server, without installing anything else:
+#   docker compose up app              then open http://127.0.0.1:8000
 #
 # CPU worker (any machine):
 #   docker compose up -d nodeodm
 # NVIDIA GPU worker (needs the NVIDIA Container Toolkit):
 #   docker compose --profile gpu up -d nodeodm-gpu
 #
-# Both listen on 127.0.0.1:3000, which is where the API looks by default
+# Both workers listen on 127.0.0.1:3000, which is where the API looks by default
 # (override with NODEODM_URL). Run one of them, not both.
 # Pick the processing profile (lite / standard / high / ultra) per job; the
 # /api/drone/hardware endpoint recommends one for the worker you run.
 
 services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"         # only this computer, because the server has no login
+    environment:
+      ULPIN_READ_ONLY: "0"
+      NODEODM_URL: http://nodeodm:3000
+    volumes:
+      - app-data:/data
+    restart: unless-stopped
+
   nodeodm:
     image: opendronemap/nodeodm:latest
     command: ["--max_concurrency", "${NODEODM_MAX_CONCURRENCY:-0}", "--cleanup_tasks_after", "4320"]
@@ -38,4 +52,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  app-data:
   nodeodm-data:
