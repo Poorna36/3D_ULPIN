@@ -12,7 +12,7 @@ import os
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from shapely import transform
@@ -23,6 +23,9 @@ BUCKET = "open-buildings-temporal-data"
 CREDIT = "Google Open Buildings 2.5D Temporal, CC BY 4.0"
 CEILING_M = 85.0             # from here on a height is only a lower limit
 MIN_AREA_M2, MIN_PRESENCE = 150.0, 0.5
+STOREY_M = 3.52              # median of height / floors for Indian buildings, with heights of this very map (experiment E12)
+STEPS_M = (0, 10, 15, 22, 32, CEILING_M)      # heights for which the range of floors is learned separately
+PROMISED = 0.8               # share of buildings whose true floor count the range should hold
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif")
 
@@ -42,6 +45,31 @@ class Measured:
     @property
     def only_a_lower_limit(self) -> bool:
         return self.high >= CEILING_M
+
+
+def floors_from_height(high):
+    """The most likely number of floors. Exactly right for about two of ten Indian buildings, so never show it without `floor_range`."""
+    return np.maximum(1, np.round(np.asarray(high, float) / STOREY_M)).astype(int)
+
+
+def learn_range(high, floors) -> List[List[int]]:
+    """For each step of height: how many floors fewer and more than `floors_from_height` a building may have."""
+    high, floors = np.asarray(high, float), np.asarray(floors, float)
+    miss, table = floors - floors_from_height(high), []
+    for low, top in zip(STEPS_M, STEPS_M[1:]):
+        here = miss[(high >= low) & (high < top)]
+        down, up = np.quantile(here, [(1 - PROMISED) / 2, (1 + PROMISED) / 2], method="nearest")
+        table.append([int(min(down, 0)), int(max(up, 0))])
+    return table
+
+
+def floor_range(high: float, table: List[List[int]]) -> Tuple[int, int]:
+    """(fewest, most) floors that fit a height. A height above the ceiling of the map has no upper end, so it gets no range."""
+    if not 0 < high < CEILING_M:
+        raise ValueError(f"{high} m is outside of what this map can measure")
+    n = int(floors_from_height(high))
+    down, up = next(row for row, top in zip(table, STEPS_M[1:]) if high < top)
+    return max(1, n + down), n + up
 
 
 def _list(prefix: str, folders: bool) -> List[str]:

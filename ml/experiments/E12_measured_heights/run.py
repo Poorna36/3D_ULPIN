@@ -6,6 +6,7 @@
 1. Heights: compared with the heights that volunteers entered in OpenStreetMap.
 2. Storey heights by use, for buildings whose height nobody states.
 3. Floor counter: tuned on two cities, tested on the third.
+4. The shortcut: height divided by the usual storey height, how often that is right, and the range that has to go with it.
 Volunteers are not surveyors, so a difference can be a mistake on either side.
 """
 import argparse
@@ -20,7 +21,8 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 from common import save, wilson  # noqa: E402
 from run import judge  # noqa: E402  (E6)
 
-from ulpin3d.evidence.satellite_heights import CEILING_M, MIN_AREA_M2, MIN_PRESENCE  # noqa: E402
+from ulpin3d.evidence.satellite_heights import (  # noqa: E402
+    CEILING_M, MIN_AREA_M2, MIN_PRESENCE, PROMISED, STOREY_M, floor_range, floors_from_height, learn_range)
 from ulpin3d.reconstruction.floor_count import FloorCounter  # noqa: E402
 
 USES = {"homes": ("apartments", "residential", "house", "detached", "terrace", "dormitory"), "office": ("office", "commercial"), "hotel": ("hotel",)}
@@ -86,11 +88,43 @@ def floors(d):
     return rows
 
 
+def share(v) -> float:
+    return round(float(np.mean(v)), 4)
+
+
+def dividing(d):
+    """Floors as height / storey height. One number is seldom right, so a range goes with it, learned on other buildings than those it is tested on."""
+    g = d[d.floors.ge(1) & (d.high < CEILING_M)]
+    miss = (floors_from_height(g.high.to_numpy()) - g.floors).abs()
+    rows = {"storey_m": STOREY_M, "all cities": {"buildings": len(g), "exact": share(miss == 0), "within_1": share(miss <= 1), "within_2": share(miss <= 2)}}
+    for name, words in (("colleges", ("college",)), ("schools, colleges and hospitals", ("school", "college", "university", "hospital"))):
+        m = miss[g.building.isin(words)]
+        rows[name] = {"buildings": len(m), "exact": share(m == 0), "within_1": share(m <= 1), "within_2": share(m <= 2)}
+
+    def holds(test, table):
+        low, high = zip(*(floor_range(h, table) for h in test.high))
+        return np.array(low) <= test.floors.to_numpy(), test.floors.to_numpy() <= np.array(high), np.array(high) - np.array(low) + 1
+
+    home = g[g.city == "bengaluru"].sample(frac=1, random_state=0)
+    fifths, inside, width = np.array_split(np.arange(len(home)), 5), np.zeros(len(home), bool), np.zeros(len(home))
+    for part in fifths:
+        rest = home.drop(home.index[part])
+        above, below, size = holds(home.iloc[part], learn_range(rest.high, rest.floors))
+        inside[part], width[part] = above & below, size
+    rows["range, Bengaluru"] = {"buildings": len(home), "promised": PROMISED, "holds": share(inside), "ci95": [round(v, 4) for v in wilson(int(inside.sum()), len(home))],
+                                "floors_wide": round(float(width.mean()), 1), "table": learn_range(home.high, home.floors)}
+    for city in ("hyderabad", "mumbai"):
+        test = g[g.city == city]
+        above, below, _ = holds(test, learn_range(home.high, home.floors))
+        rows[f"range of Bengaluru in {city}"] = {"buildings": len(test), "holds": share(above & below)}
+    return rows
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("data", type=Path)
     everything, d = load(p.parse_args().data)
-    result = {"heights": heights(d), "storeys": storeys(d), "floors": floors(d)}
+    result = {"heights": heights(d), "storeys": storeys(d), "floors": floors(d), "dividing": dividing(d)}
     for part, rows in result.items():
         print(part)
         for k, v in rows.items():
