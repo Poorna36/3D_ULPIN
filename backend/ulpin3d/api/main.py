@@ -28,6 +28,7 @@ from typing import Optional, List, Any, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Path, UploadFile, status
 from fastapi.responses import RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -222,9 +223,13 @@ except ImportError as exc:
         "photogrammetry jobs API unavailable (pip install -r requirements.txt): %s", exc)
 
 
-@app.get("/", include_in_schema=False)
-def root():
-    return RedirectResponse(url="/docs")
+SITE = os.environ.get("ULPIN_SITE", "").strip()      # folder of a finished website, which the server then delivers as well
+
+
+if not SITE:
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse(url="/docs")
 
 
 class ExaminerActionRequest(BaseModel):
@@ -694,3 +699,10 @@ def export_registered(ulpin14: str, building_seq: str, format: Literal["cityjson
         rights = [x for o in building.of_class("U") for x in get_rrr_store().get_rights_for_rid(o.rid)]
         return to_ladm(building, rights)
     return to_cityjson(building)
+
+
+# Last, because it answers every address that no request above has taken.
+if SITE:
+    if not os.path.isfile(os.path.join(SITE, "index.html")):
+        raise RuntimeError(f"ULPIN_SITE is {SITE!r}, but there is no index.html in it. Build the website first: cd frontend && npm run build")
+    app.mount("/", StaticFiles(directory=SITE, html=True), name="site")
