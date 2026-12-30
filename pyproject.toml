@@ -25,6 +25,7 @@ demo = ["playwright>=1.45"]
 train = ["torch>=2.4", "scikit-learn>=1.5", "skl2onnx>=1.17", "onnx>=1.16", "pandas>=2.0"]
 
 [project.scripts]
+ulpin3d = "ulpin3d.cli:main"
 ulpin3d-survey = "ulpin3d.reconstruction.photogrammetry.run_survey:main"
 ulpin3d-checkpoint = "ulpin3d.identity.checkpoint:main"
 ulpin3d-models = "ulpin3d.compute.fetch:main"
