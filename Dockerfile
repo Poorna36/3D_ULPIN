@@ -4,7 +4,7 @@
 #   docker run --rm -p 127.0.0.1:8000:8000 $(docker build -q .)
 #
 # The server has no login. On its own the container is read-only; docker-compose.yml lets you register objects, but only from your computer.
-FROM node:22-slim AS site
+FROM node:26-slim AS site
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
