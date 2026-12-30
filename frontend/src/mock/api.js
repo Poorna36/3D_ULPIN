@@ -113,6 +113,8 @@ export const exportBuilding = (buildingId, format) => registry(`/api/buildings/$
 export const getServer = () => registry('/health');
 /** GET /api/compute: the hardware of the server and the mode a job would get. */
 export const getCompute = (requested) => registry(`/api/compute?requested=${id(requested)}`);
+/** GET /api/models: all models, how good they are and whether they are installed. */
+export const getModels = () => registry('/api/models');
 /** GET /lineage/{rid}: all recorded versions. */
 export const getLineage = (rid) => registry(`/lineage/${id(rid)}`);
 /** GET /validate/{rid}: all checks T0 to T4. */

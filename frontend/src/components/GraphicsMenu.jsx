@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { QUALITY_ORDER, QUALITY_PRESETS } from '../utils/graphicsQuality.js';
 import { COMPUTE_MODES, describeMachines } from '../utils/computeMode.js';
 import { getCompute } from '../mock/api.js';
+import { ModelList } from './ModelList.jsx';
 import './GraphicsMenu.css';
 
 /**
@@ -95,6 +96,8 @@ export default function GraphicsMenu({ quality, onChange, compute, onComputeChan
             <dt>Server</dt><dd>{machines.server}</dd>
           </dl>
           <p className="gq-note">The mode changes speed and how good proposals are. Checks and IDs are the same in every mode.</p>
+
+          <ModelList />
 
           <button type="button" className="gq-more" aria-expanded={details} onClick={() => setDetails(d => !d)}>
             {details ? 'Hide' : 'Show'} graphics settings
