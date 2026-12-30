@@ -1,0 +1,76 @@
+# Every model of this project, once. The server lists it at /api/models, `ulpin3d models` prints it, and the website shows it in the
+# Performance menu. backend/tests/unit/test_model_register.py fails when a file has changed, a card is missing, or a result is not there.
+#
+#   sha256    of the files in this folder. A model that is downloaded names its weights instead; compute/models.py holds their hash
+#   measured  {text, from}: `{}` in the text is filled with the value from ml/results, so no number is typed here
+#   india     what is known about the model on Indian buildings. An empty answer is not allowed: say "never measured"
+#
+# To add a model: put the file here, describe it in README.md, add it below, and measure it in ml/experiments.
+
+models:
+  - id: units
+    name: Rooms to flats
+    task: Says which rooms of a storey form one flat
+    kind: Graph neural network and boosted trees, with an optimiser
+    used_in: The website under OpenAPI, Find flats; POST /units/propose; `ulpin3d flats`
+    card: units
+    files:
+      units/network.onnx: 9ce59c7b3704bfa3a79797704c7895db155e834cd4d4fcd39e08874c9426b729
+      units/trees_same_flat.onnx: 67c0723d1a69a37c8b5868b533bd987bdaddf4f25243d8ce77f452c9b0bf1edb
+      units/trees_common_area.onnx: 878d0a87ac1d0b9c4a192748981eb1be25b88575e7037c73996ce5156b0c01f7
+      units/blend.json: 7907cf8e9cc3161f5066944430f60de4befa7d5ccee7e8b54556bc6457f305e5
+      units/confidence.json: a668012e256aa2bb3a19622901761dccd8d8312d554afa425ecd61b3d3c4e627
+    licence: Apache-2.0
+    trained_on: Swiss Dwellings v3.0.0, CC BY 4.0
+    measured: {text: "{} of real Swiss flats exactly right", from: [E07_units, results, labels and doors, "M3: both models + optimiser", flats_recovered]}
+    india: Never measured on Indian plans
+
+  - id: floors
+    name: Floors from outside
+    task: Gives the range of floors that fits the height and size of a building
+    kind: Boosted trees with a promised coverage
+    used_in: Drone surveys
+    card: floors
+    files:
+      floors/floors.onnx: 0dae441e1ebbeaadd4634224f6ac66aae32fdf043b88ea1eae21c101cc5b2339
+      floors/calibration.json: ff888504915dc73931d53a55e7d5c00424af88b2df431e20b4ca920a2326759a
+    licence: Apache-2.0
+    trained_on: Building footprints and PLUTO of New York City
+    measured: {text: "the range holds the true number for {} of buildings in New York", from: [E05_floors, results, all, range_holds_truth]}
+    india: {text: "only {} in Mumbai and Bengaluru, with a promise of 95%", from: [E06_india, results, New York as it is, range_holds_truth]}
+
+  - id: photo-normal
+    name: Buildings in photos, small
+    task: Finds buildings in drone and aerial photos
+    kind: Swin-Tiny network of IGN
+    used_in: Drone surveys in Normal mode
+    card: photo
+    download: flair-tiny
+    licence: Etalab 2.0
+    trained_on: FLAIR-HUB, aerial photos of France
+    measured: {text: "{} overlap with the Dutch building register, together with heights", from: [E08_buildings, results, flair-tiny + heights, iou]}
+    india: Never measured on Indian photos
+
+  - id: photo-high
+    name: Buildings in photos, large
+    task: Finds buildings in drone and aerial photos
+    kind: Swin-Large network of IGN
+    used_in: Drone surveys in High-end mode
+    card: photo
+    download: flair-large
+    licence: Etalab 2.0
+    trained_on: FLAIR-HUB, aerial photos of France
+    measured: {text: "{} overlap with the Dutch building register, together with heights", from: [E08_buildings, results, flair-large + heights, iou]}
+    india: Never measured on Indian photos
+
+  - id: ranking
+    name: Order of findings
+    task: Puts the findings an examiner should look at first on top
+    kind: Logistic regression, learned on the spot
+    used_in: The list Look at this first in the examiner console; POST /api/findings/order
+    card: ranking
+    files: {}
+    licence: Apache-2.0
+    trained_on: The decisions of the examiners themselves, from 200 on. Until then the order follows the severity
+    measured: {text: "{} of the first ten findings are real after 200 decisions, in a simulation", from: [E09_ranking, results, learned from 200 decisions, real_among_first_10]}
+    india: Only simulated. No examiner has used it yet

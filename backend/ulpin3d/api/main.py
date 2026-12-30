@@ -41,6 +41,7 @@ from ulpin3d.api.schemas import (
     ValidateResponse, TierResult, EvidenceSufficiency, GeometryModel, FindingFacts, OrderRequest, OrderResponse,
     LevelsResponse
 )
+from ulpin3d.compute import register
 from ulpin3d.compute.models import PHOTO_MODELS
 from ulpin3d.compute.modes import MODES, detect_hardware, resolve, why_not_high
 from ulpin3d.delineation.units import H3Delineator
@@ -272,6 +273,12 @@ def compute_mode(requested: Literal["auto", "normal", "high"] = Query("auto", de
                        "photo_model_installed": PHOTO_MODELS[m.photo_model].path.exists()} for m in MODES.values()]}
 
 
+@app.get("/api/models", summary="All models: what they do, how good they are, and whether they are installed")
+def list_models():
+    """From ml/models/models.yaml. Every number comes from a result file of an experiment."""
+    return {"models": register.listed(), "note": "A model only makes a proposal. Rules decide, and a person signs."}
+
+
 @app.get("/audit/verify", summary="Verify the hash-chained audit log")
 def verify_audit_log():
     """Recomputes every audit-log hash; reports the first row that was altered, if any."""
@@ -289,7 +296,7 @@ def health_check():
         "endpoints": [
             "/units/propose", "/allocate", "/resolve/{rid}", "/public/{public_id}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/observe/{rid}",
-            "/export/{ulpin14}/{building_seq}", "/api/compute",
+            "/export/{ulpin14}/{building_seq}", "/api/compute", "/api/models",
             "/api/drone/surveys", "/api/drone/process",
             "/api/drone/profiles", "/api/drone/hardware", "/api/drone/jobs"
         ]
