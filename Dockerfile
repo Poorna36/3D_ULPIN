@@ -13,7 +13,7 @@ COPY frontend ./
 ARG VITE_CESIUM_ION_TOKEN=
 RUN VITE_BACKEND_URL=same npm run build
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 # libexpat1: needed by rasterio, and missing in the slim image
 RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
