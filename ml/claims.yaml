@@ -59,7 +59,7 @@ results:
   repMDrawnBothHigh: {from: [E07_repeat, results, M3, invented tower storeys, labels and doors, highest], as: points 1, in: [models]}
 
   # E8, buildings
-  iouSmall: {from: [E08_buildings, results, flair-tiny + heights, iou], as: number 3, in: [models]}
+  iouSmall: {from: [E08_buildings, results, flair-tiny + heights, iou], as: number 3, in: [readme, models]}
   iouLarge: {from: [E08_buildings, results, flair-large + heights, iou], as: number 3, in: [models]}
 
 constants:

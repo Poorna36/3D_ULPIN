@@ -21,8 +21,10 @@
 </p>
 
 <p align="center">
+  <a href="https://piyushshukla11.github.io/3D_ULPIN/"><b>Live demo</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#results">Results</a> ·
+  <a href="#models">Models</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/README.md">Documentation</a> ·
   <a href="https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/paper/draft.pdf">Paper</a> ·
@@ -104,19 +106,37 @@ Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>
 > [!WARNING]
 > **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md) before you rely on any of this.
 
+### Models
+
+Every model only proposes. [`models.yaml`](ml/models/models.yaml) lists all of them with hashes, licences and results, and the [cards](ml/models/README.md) tell the rest.
+
+| Model | Proposes | Worth | In India |
+|---|---|---|---|
+| Graph network and trees | Which rooms form a flat | 93.0% exactly right | Never measured |
+| Boosted trees | A range of floors, from height and size | Holds the truth for 95.8% in New York | Only 84.2% |
+| Networks of IGN, downloaded | Buildings in drone photos | Overlap 0.788 with the Dutch register, together with heights | Never measured |
+| Logistic regression | What an examiner should look at first | Helps a little in a simulation, from 200 decisions on | Not used yet |
+
 All twelve experiments are in [results.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number on this page with the result files.
 
 ## Quick start
 
-You need Python 3.11 or newer and Node 20.19, 22.12 or newer. Docker is only needed for drone photos.
+**Just look around:** the [live demo](https://piyushshukla11.github.io/3D_ULPIN/) is the website without its server. The globe and the walk work; checks and IDs need one of the ways below.
+
+**With Docker**, website and server on http://127.0.0.1:8000:
 
 ```bash
-git clone https://github.com/Poorna36/3D_ULPIN
-cd 3D_ULPIN
+git clone https://github.com/Poorna36/3D_ULPIN && cd 3D_ULPIN
+docker compose up app
+```
+
+**Without Docker** you need Python 3.11 or newer and Node 20.19, 22.12 or newer:
+
+```bash
 ./run.sh            # Linux and macOS. The first run installs everything
 ```
 
-Open **http://127.0.0.1:5173** for the website and http://127.0.0.1:8000/docs for the server interface.
+Open **http://127.0.0.1:5173** for the website and http://127.0.0.1:8000/docs for the server interface. Or work in the browser, in [GitHub Codespaces](https://codespaces.new/Poorna36/3D_ULPIN).
 
 <details>
 <summary><b>Windows</b></summary>
@@ -147,6 +167,20 @@ The globe works without any account, with flat terrain and without the 3D city. 
 [`.env.example`](frontend/.env.example). All settings: [configuration.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md).
 
 </details>
+
+### On the command line
+
+After `make setup`, the command `ulpin3d` offers the main parts without the website:
+
+```bash
+source .venv/bin/activate
+ulpin3d check 2.90 --at-least 3.00 --error 0.10     # does this survey prove a violation?
+ulpin3d flats backend/examples/storey.json          # which rooms form a flat? Also reads DXF
+ulpin3d storeys scan.laz                            # floors in a laser scan of the inside
+ulpin3d models                                      # what each model is worth
+```
+
+`--json` gives an answer for other programs.
 
 ### Ask the decision rule
 
@@ -220,7 +254,11 @@ The papers and all longer documents are on a branch of their own, [`papers-and-d
 
 ## Roadmap
 
+- [ ] A plan editor in the browser: draw the rooms over a picture of a floor plan
 - [ ] One Indian building with its approved plan, a drone survey and an indoor scan
+- [ ] The website in Hindi and Kannada, and tests on Windows
+- [ ] A public benchmark: flats from plans, and violations that a poor survey can still prove
+- [ ] A reader for pictures of plans. A first try without training found only half of the rooms
 - [ ] High-end mode measured on an NVIDIA card
 - [ ] Review of the [statute register](backend/data/reference/statutes.yaml) by a lawyer
 - [ ] Training on Indian floor plans, if the first step shows that it is needed
