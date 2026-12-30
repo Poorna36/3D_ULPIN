@@ -14,4 +14,4 @@ make models         # download the two large photo models
 make reproduce      # repeat all experiments, then check the quoted numbers
 ```
 
-What was measured: [results.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). How to repeat it: [reproduce.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/guides/reproduce.md).
+What was measured: [results.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). How to repeat it: [reproduce.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/guides/reproduce.md).

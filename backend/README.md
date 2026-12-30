@@ -25,4 +25,4 @@ make test-backend
 .venv/bin/python -m uvicorn --app-dir backend ulpin3d.api.main:app --port 8000
 ```
 
-All requests and settings: [api.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/api.md), [configuration.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md).
+All requests and settings: [api.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/api.md), [configuration.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md).

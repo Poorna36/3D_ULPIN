@@ -13,8 +13,8 @@ Only the newest state of the `pro1` branch gets fixes.
 
 - **The server has no login.** Anyone who can reach it can read everything and, unless it is read-only, register objects and record decisions under any name.
 - **On a public address, run it read-only** with `ULPIN_READ_ONLY=1`. `start.sh` and the hosting files do that by default; `run.sh` does not, because it only listens on your own computer.
-  See [configuration.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md#read-only-server).
-- **Do not store real records.** Personal data is not encrypted, and nobody has reviewed the security from outside. What is missing: [limitations.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md#not-ready-for-real-records).
+  See [configuration.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md#read-only-server).
+- **Do not store real records.** Personal data is not encrypted, and nobody has reviewed the security from outside. What is missing: [limitations.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md#not-ready-for-real-records).
 - **Tokens in `frontend/.env.local` end up in the finished website**, where every visitor can read them. Restrict a Cesium ion token to your own address.
 
 These four are not worth a report. A way around the read-only mode, a changed log that `/audit/verify` does not notice, or a public ID that leads back to a place certainly are.
