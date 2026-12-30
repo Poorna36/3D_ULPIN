@@ -3,6 +3,7 @@
 import { getFloorULPIN } from './ulpinGenerator.js';
 import { KNOWN_ROOMS } from '../data/knownRooms.js';
 import { COLLEGE_COLORS, collegeRooms } from './collegeLayout.js';
+import { stationLevel, stationRooms } from './stationLayout.js';
 import { plateOf } from './walkLayout.js';
 
 /**
@@ -18,9 +19,16 @@ const NO_HOMES = /tech park|it park|office|bank|headquarters|metro|station/;
 // Records from open data say what a building is used for. For the others the name has to do.
 const isHomeTower = (building) => { const n = (building?.name || '').toLowerCase(); return building?.use ? building.use === 'homes' : HOMES.test(n) && !NO_HOMES.test(n); };
 
+const STATION = {
+  street: { type: 'Street Level', color: '#919191', category: 'Street & Entrances' },
+  concourse: { type: 'Concourse', color: '#c2c2c2', category: 'Gates & Tickets' },
+  platform: { type: 'Platforms', color: '#d4d4d4', category: 'Trains' },
+};
+
 /** What a floor of this building is used for in the example layouts, so that the label says the same as the rooms. */
 export function floorKind(building, floor, place, total) {
   if (building?.use === 'college') return { type: 'College', color: '#c2c2c2', category: 'Classrooms & Labs' };
+  if (building?.use === 'metro') return STATION[stationLevel(floor?.label)];
   const kind = floorMeta(floor?.label, place, total, levelOf(building, floor, place));
   if (!['Commercial', 'Office', 'Residential'].includes(kind.type)) return kind;
   if (building?.use === 'hotel') return { type: 'Hospitality', color: '#c2c2c2', category: 'Hotel Rooms' };
@@ -86,6 +94,7 @@ export function getFloorRooms(building, floor, floorIndex, totalFloors) {
   const known = knownRooms(building, floor, floorIndex);
   if (known) return known.map((r) => ({ area: Math.round(r.w * r.d), color: typeColor(r.type), ...r }));
   if (building.use === 'college') return collegeRooms(plateOf(building), levelOf(building, floor, floorIndex));
+  if (building.use === 'metro') return stationRooms(plateOf(building), floor?.label);
   const n = (building.name || '').toLowerCase();
   const fi = floorIndex;
   const level = levelOf(building, floor, fi);
@@ -252,6 +261,9 @@ export function buildFullFloorList(building) {
     const floorUlpin = f.canonical_rid || f.ulpin || getFloorULPIN(building, idx);
     result.push({ ...f, ulpin: floorUlpin, canonical_rid: floorUlpin });
   });
+
+  // A structure below the ground ends there: a station has no floors over the street, and no roof with a pool.
+  if (building.is_underground && basementIdxs.length) return result;
 
   // 2. Above-ground floors 0 → totalAboveGround-1
   for (let i = 0; i < totalAboveGround; i++) {

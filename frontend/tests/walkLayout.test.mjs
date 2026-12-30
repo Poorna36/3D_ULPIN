@@ -328,7 +328,7 @@ test('nobody lives in a basement, the lowest basement is not the ground floor, a
       const { type } = floorKind(b, f, place, floors.length);
       if (kinds.has('apt')) assert.equal(type, 'Residential', `${b.name}: ${f.label}`);
       if (f.level_index < 0) { basements++; assert.ok(kinds.has('parking') && !kinds.has('apt'), `${b.name}: ${f.label}`); assert.equal(type, 'Basement'); }
-      if (f.level_index === 0) assert.equal(type, 'Ground Floor', `${b.name}: ${f.label}`);
+      if (f.level_index === 0) assert.equal(type, b.use === 'metro' ? 'Street Level' : 'Ground Floor', `${b.name}: ${f.label}`);
     });
   }
   assert.ok(basements >= 6, `only ${basements} basements`);
@@ -356,9 +356,11 @@ test('every floor of every building has an ID of its own, which names its buildi
 
 test('homes, offices and hotels of the Indian cities look inside like what they are', async () => {
   const wanted = { homes: ['apt', 'Residential'], office: ['office', 'Office'], hotel: ['room', 'Hospitality'] };
+  const known = [...Object.keys(wanted), 'metro'];
   for (const city of ['mumbai', 'bengaluru', 'hyderabad']) {
     const { default: records } = await import(`../src/mock/${city}_buildings.js`);
-    for (const b of records.filter((x) => !x.is_underground)) {
+    for (const b of records.filter((x) => !x.is_underground || x.use)) assert.ok(known.includes(b.use), `${b.name}: nobody says how a ${b.use} looks inside`);
+    for (const b of records.filter((x) => !x.is_underground && x.use !== 'metro')) {
       const floors = buildFullFloorList(b);
       assert.equal(floors.length, b.floor_count, b.name);
       const [room, label] = wanted[b.use];
@@ -367,6 +369,23 @@ test('homes, offices and hotels of the Indian cities look inside like what they 
         assert.equal(floorKind(b, f, k + 1, floors.length).type, label, `${b.name}: ${f.label}`);
       });
     }
+  }
+});
+
+test('a metro station has a street, a concourse and platforms, and nothing on top of an underground one', async () => {
+  const { default: records } = await import('../src/mock/bengaluru_buildings.js');
+  const stations = records.filter((b) => b.use === 'metro');
+  assert.ok(stations.length > 20 && stations.some((b) => b.is_underground));
+  for (const b of stations) {
+    const floors = buildFullFloorList(b);
+    assert.deepEqual(floors.map((f) => f.level_index), b.floors.map((f) => f.level_index), b.name);
+    floors.forEach((f, k) => {
+      const kind = floorKind(b, f, k, floors.length).type;
+      assert.equal(kind, { 'Street Level': 'Street Level', 'Platform Level': 'Platforms' }[f.label] || 'Concourse', `${b.name}: ${f.label}`);
+      const types = getFloorRooms(b, f, k, floors.length).map((r) => r.type);
+      assert.ok(kind === 'Platforms' ? types.includes('platform') : types.includes('lobby') && types.includes('stair'), `${b.name}: ${types}`);
+      assert.ok(!types.some((t) => ['pool', 'apt', 'deck'].includes(t)), `${b.name}: ${types}`);
+    });
   }
 });
 
@@ -407,12 +426,21 @@ test('rooms are called invented until somebody brings a plan of every floor', as
 test('the campus around a block is placed on its floor plate', async () => {
   const { neighboursOf } = await import('../src/utils/campus.js');
   const { default: blocks, OUTLINES } = await import('../src/mock/dsce_buildings.js');
-  const b = blocks[0];
-  const around = neighboursOf(b);
-  assert.equal(around.length, OUTLINES.length + blocks.length - 1);
-  // The building itself, put through the same turn, fills its plate and nothing else does.
-  const own = neighboursOf({ ...b, building_id: 'x' }).find((q) => q.name === b.name).ring;
-  const size = (k) => Math.max(...own.map((p) => p[k])) - Math.min(...own.map((p) => p[k]));
-  assert.ok(Math.abs(size(0) - b.plate.w) < 1 && Math.abs(size(1) - b.plate.d) < 1, `${size(0)} x ${size(1)}`);
-  for (const q of around) assert.ok(!q.ring.some(([x, z]) => Math.abs(x) < b.plate.w / 2 - 1 && Math.abs(z) < b.plate.d / 2 - 1), q.name);
+  // `area` of a ring of [x, z], and how far it reaches along both.
+  const area = (ring) => Math.abs(ring.reduce((sum, [x, y], i) => { const [p, q] = ring.at(i - 1); return sum + p * y - x * q; }, 0)) / 2;
+  const size = (ring, k) => Math.max(...ring.map((p) => p[k])) - Math.min(...ring.map((p) => p[k]));
+  let rectangles = 0;
+  for (const b of blocks) {
+    const around = neighboursOf(b);
+    assert.equal(around.length, OUTLINES.length + blocks.length - 1);
+    // The building itself, put through the same turn, covers as much ground as its plate. A plate is a rectangle of the same area, so
+    // only a rectangular building has its sides, too, and only there may nothing else stand on it.
+    const own = neighboursOf({ ...b, building_id: 'x' }).find((q) => q.name === b.name).ring;
+    assert.ok(Math.abs(area(own) - b.plate.w * b.plate.d) < 0.01 * area(own) + 2, `${b.name}: ${area(own)} m²`);
+    if (area(own) < 0.98 * size(own, 0) * size(own, 1)) continue;
+    rectangles++;
+    assert.ok(Math.abs(size(own, 0) - b.plate.w) < 1 && Math.abs(size(own, 1) - b.plate.d) < 1, `${b.name}: ${size(own, 0)} x ${size(own, 1)}`);
+    for (const q of around) assert.ok(!q.ring.some(([x, z]) => Math.abs(x) < b.plate.w / 2 - 1 && Math.abs(z) < b.plate.d / 2 - 1), `${q.name} in ${b.name}`);
+  }
+  assert.ok(rectangles > 5, `only ${rectangles} rectangles`);
 });
