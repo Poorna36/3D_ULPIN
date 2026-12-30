@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { floorsText, heightText } from '../src/utils/heightText.js';
+import { floorSpan, floorsText, heightText } from '../src/utils/heightText.js';
+import bengaluru from '../src/mock/bengaluru_buildings.js';
 import campus from '../src/mock/dsce_buildings.js';
 
 test('an estimated floor count is never shown without its range', () => {
@@ -11,4 +12,10 @@ test('an estimated floor count is never shown without its range', () => {
     assert.match(floorsText(b), b.floors_range ? /^about \d+F \(\d+ to \d+\)$/ : /^\d+F$/);
     assert.match(heightText(b), /^about /);
   }
+});
+
+test('a platform below the street has a height below zero', () => {
+  const station = bengaluru.find((b) => b.name === 'Cubbon Park metro station');
+  assert.deepEqual(station.floors.map((f, k) => floorSpan(station, f, k, 6)), [[-12, -6], [-6, 0]]);
+  assert.deepEqual(floorSpan({}, { label: 'Floor 2' }, 2, 3.5), [7, 10.5]);
 });

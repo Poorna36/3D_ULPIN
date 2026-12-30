@@ -1,4 +1,4 @@
-import { floorsText, heightText } from '../utils/heightText.js';
+import { floorSpan, floorsText, heightText } from '../utils/heightText.js';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -70,12 +70,13 @@ export default function Building3DView({
     const scene = new THREE.Scene();
     sceneRef.current = scene;
     scene.background = new THREE.Color(0x050505);
-    scene.fog = new THREE.FogExp2(0x050505, 0.0035);
 
     // 2. Camera
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 1200);
     cameraRef.current = camera;
     const initialDist = Math.max(1.52 * Math.hypot(BLDG_W, BLDG_D), totalFloors * 2.8);   // 70 m for the usual floor
+    // A station is five times as long as a house. The camera stands further away, so the haze has to be thinner, or nothing is left to see.
+    scene.fog = new THREE.FogExp2(0x050505, 0.0035 * Math.min(1, 70 / initialDist));
     camera.position.set(initialDist * 0.9, initialDist * 0.75, initialDist * 1.15);
 
     // 3. Renderer
@@ -547,7 +548,7 @@ export default function Building3DView({
     const targetY = bldgTotalH / 2;
     controls.target.set(0, targetY, 0);
 
-    const dist = Math.max(65, totalFloors * 2.5);
+    const dist = Math.max(1.41 * Math.hypot(BLDG_W, BLDG_D), totalFloors * 2.5);   // 65 m for the usual floor
 
     if (preset === 'iso') {
       camera.position.set(dist * 0.85, dist * 0.75, dist * 1.05);
@@ -945,7 +946,7 @@ export default function Building3DView({
                 {currentFloorObj.label}
               </span>
               <span style={{ fontSize: 11, color: '#71717a', fontVariantNumeric: 'tabular-nums' }}>
-                {(floorH * Math.max(0, clampedIdx)).toFixed(0)}m AGL
+                {floorSpan(building, currentFloorObj, clampedIdx, floorH)[0].toFixed(0)}m AGL
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 1 }}>
