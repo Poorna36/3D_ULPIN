@@ -1,0 +1,31 @@
+# Looks for security problems in the code. Findings are shown under Security, not in public issues.
+name: CodeQL
+on:
+  push:
+    branches: [pro1]
+  pull_request:
+  schedule:
+    - cron: "17 4 1 * *"      # once a month, because the rules get better while the code stands still
+
+permissions:
+  contents: read
+
+jobs:
+  analyse:
+    name: ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: ${{ matrix.language }}
