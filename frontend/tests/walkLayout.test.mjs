@@ -255,24 +255,31 @@ test('a walker can get into every room on every floor', async () => {
   for (const { name, rooms } of plans) {
     const l = buildWalkLayout(rooms);
     const nx = Math.ceil(l.plate.w / G); const nz = Math.ceil(l.plate.d / G);
-    const free = (x, z) => x >= 0 && z >= 0 && x < nx && z < nz && !collides(l.colliders, (x + 0.5) * G, (z + 0.5) * G);
+    // Each cell is checked against the walls once and remembered: 1 free, 2 blocked.
+    const known = new Uint8Array(nx * nz);
+    const free = (x, z) => {
+      if (x < 0 || z < 0 || x >= nx || z >= nz) return false;
+      const k = z * nx + x;
+      if (!known[k]) known[k] = collides(l.colliders, (x + 0.5) * G, (z + 0.5) * G) ? 2 : 1;
+      return known[k] === 1;
+    };
     const route = (from, to) => {
       const key = (x, z) => z * nx + x;
       const s = [Math.floor(from[0] / G), Math.floor(from[1] / G)];
       const t = [Math.floor(to[0] / G), Math.floor(to[1] / G)];
-      const prev = new Map([[key(...s), -1]]); const q = [s];
+      const prev = new Int32Array(nx * nz).fill(-2); prev[key(...s)] = -1; const q = [s];
       for (let h = 0; h < q.length; h++) {
         const [x, z] = q[h];
         if (x === t[0] && z === t[1]) break;
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
           const ax = x + dx; const az = z + dz;
-          if (!free(ax, az) || prev.has(key(ax, az)) || (dx && dz && (!free(ax, z) || !free(x, az)))) continue;
-          prev.set(key(ax, az), key(x, z)); q.push([ax, az]);
+          if (!free(ax, az) || prev[key(ax, az)] !== -2 || (dx && dz && (!free(ax, z) || !free(x, az)))) continue;
+          prev[key(ax, az)] = key(x, z); q.push([ax, az]);
         }
       }
-      if (!prev.has(key(...t))) return null;
+      if (prev[key(...t)] === -2) return null;
       const path = []; let c = key(...t);
-      while (c !== -1) { const x = c % nx; path.push([(x + 0.5) * G, ((c - x) / nx + 0.5) * G]); c = prev.get(c); }
+      while (c !== -1) { const x = c % nx; path.push([(x + 0.5) * G, ((c - x) / nx + 0.5) * G]); c = prev[c]; }
       return path.reverse();
     };
     const targets = [];
@@ -288,9 +295,9 @@ test('a walker can get into every room on every floor', async () => {
       let goal = null; let best = Infinity;
       for (let x = t.x0 + 0.15; x < t.x1; x += 0.1) {
         for (let z = t.z0 + 0.15; z < t.z1; z += 0.1) {
-          if (!free(Math.floor(x / G), Math.floor(z / G)) || collides(l.colliders, x, z) || (t.stair && atStairTop(l, x, z))) continue;
-          const d = Math.hypot(x - cx, z - cz);
-          if (d < best) { best = d; goal = [x, z]; }
+          const d = Math.hypot(x - cx, z - cz);           // cheap, so it comes first
+          if (d >= best || !free(Math.floor(x / G), Math.floor(z / G)) || collides(l.colliders, x, z) || (t.stair && atStairTop(l, x, z))) continue;
+          best = d; goal = [x, z];
         }
       }
       assert.ok(goal, `${name}: ${t.label} has no floor to stand on`);
