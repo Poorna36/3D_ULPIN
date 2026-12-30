@@ -25,7 +25,7 @@ def text() -> str:
     return f"""// A college campus. Written by backend/scripts/campus_records.py; do not edit. Same content as backend/ulpin3d/api/demo/campus.py.
 // Outlines: (c) OpenStreetMap contributors, ODbL 1.0. `floors_basis` says whether a person told us the floors, and their height is then
 // assumed, or whether both come from the height Google measured from satellite pictures of June 2023 (Open Buildings 2.5D Temporal,
-// CC BY 4.0), divided by 3.41 m per floor.
+// CC BY 4.0), divided by 3.52 m per floor. `floors_range` then holds the fewest and the most floors that fit that height.
 
 // Buildings nobody told us about and the satellite could not measure either, because they are too small or the estimate is not clear.
 // They have an outline and nothing else: no height, no floors and no ID.

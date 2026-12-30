@@ -3,36 +3,61 @@ on:
   push:
     branches: [pro1]
   pull_request:
+  workflow_call:          # by release.yml
 
 permissions:
   contents: read
 
+# A newer push makes the older run pointless.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  backend:
+  documents:
+    name: Style, links and quoted numbers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - run: python -m pip install ruff pyyaml
+      - run: python -m ruff check backend ml .github/scripts
+      - run: python .github/scripts/check_docs.py
+      - name: Numbers in the README and the model cards match the result files
+        run: python ml/check_claims.py
+
+  backend:
+    name: Server, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: |
             requirements.txt
             pyproject.toml
       - run: python -m pip install -e ".[dev]"
-      - run: python -m ruff check backend ml .github/scripts
-      - run: python .github/scripts/check_docs.py
-      - name: Numbers in the README and the model cards match the result files
-        run: python ml/check_claims.py
-      - run: python -m pytest -q
+      - run: python -m pytest -q -n auto
+      - name: The installed command answers
+        run: ulpin3d flats backend/examples/storey.json && ulpin3d models
+
   site:
+    name: Website
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -41,3 +66,27 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  container:
+    name: Container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ulpin3d:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: It starts, answers, delivers the website and refuses to store anything
+        run: |
+          docker run -d --name app -p 127.0.0.1:8000:8000 ulpin3d:ci
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:8000/ | grep -q "<title>"
+          curl -fs http://127.0.0.1:8000/api/models | grep -q '"id":"units"'
+          test "$(docker exec app id -un)" = ulpin
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/allocate -H 'Content-Type: application/json' -d '{}')" = 403
+      - if: failure()
+        run: docker logs app

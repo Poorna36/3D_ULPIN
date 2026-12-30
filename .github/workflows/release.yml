@@ -1,0 +1,36 @@
+# A tag such as v2.0.0 prepares a release: tests, notes, the finished website. It stays a draft until a person publishes it.
+# GitHub adds the source code by itself. There is no Python package yet, because data and models lie outside of it, in backend/data and ml/models.
+#   1. set the version in backend/ulpin3d/__init__.py and CITATION.cff, and merge that
+#   2. git tag v2.0.0 && git push origin v2.0.0
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+  draft:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: The tag, the code and the citation name the same version
+        run: |
+          grep -qx "__version__ = \"${GITHUB_REF_NAME#v}\"" backend/ulpin3d/__init__.py
+          grep -qx "version: ${GITHUB_REF_NAME#v}" CITATION.cff
+      - name: The website for the server that delivers it (ULPIN_SITE)
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && VITE_BACKEND_URL=same npm run build && cd dist && zip -qr ../../website.zip .
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" website.zip --draft --verify-tag --generate-notes --title "3D ULPIN ${GITHUB_REF_NAME#v}"

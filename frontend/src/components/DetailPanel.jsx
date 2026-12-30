@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { OBJECT_CLASSES, formatRID } from '../utils/grammar.js';
 import { searchBuildingsQuery, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
-import { heightText } from '../utils/heightText.js';
+import { floorsText, heightText } from '../utils/heightText.js';
 
 // ── Building Type Classifier ────────────────────────────────────────────────
 // Derives visual identity from building name using keyword matching.
@@ -269,7 +269,7 @@ function BuildingListItem({ building, onSelect, onEnterInterior, onFloorClick, i
           borderRadius: '4px',
           flexShrink: 0,
         }}>
-          {building.floor_count}F · {heightText(building)}
+          {floorsText(building)} · {heightText(building)}
         </span>
       </div>
 
@@ -1057,7 +1057,7 @@ export default function DetailPanel({
               <div>
                 <div style={{ fontSize: '9px', color: '#71717a' }}>Total Floors</div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: '#f4f4f5', marginTop: '2px' }}>
-                  {building.floor_count} Floors
+                  {floorsText(building, ' Floors')}
                 </div>
               </div>
               <div>

@@ -1,9 +1,10 @@
 # What a person who knows the campus told us. The numbers are those of dsce_campus_osm.geojson and of the numbered map.
 #
 # A block that is listed here with floors is drawn with them, and its record says it was told. A block that is missing here, or has no
-# floors, is estimated instead: the height Google measured from satellite pictures (dsce_heights.json), divided by 3.41 m per floor, the
-# median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor
-# count of about 7 of those 10 buildings. Every record says which of the two it is, in `floors_basis` and in its own words.
+# floors, is estimated instead: the height Google measured from satellite pictures (dsce_heights.json), divided by 3.52 m per floor, usual
+# for Indian buildings measured this way. That is exactly right for only about 2 of 10 buildings, so the site shows a range of floors with
+# it, which held the true number for 88% of the buildings it was tested on in Bengaluru (experiment E12). Every record says which of the two
+# it is, in `floors_basis`, `floors_range` and in its own words.
 #
 # A block the satellite could not measure, because it is smaller than 150 m2 or the model is unsure a building stands there, is still not
 # estimated: the site shows its outline alone. Those are the sheds and small houses, blocks 2, 3, 4, 8, 9, 22 and 23.

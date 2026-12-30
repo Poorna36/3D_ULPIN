@@ -1,0 +1,12 @@
+{
+  "name": "3D ULPIN",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y libexpat1 && make setup",
+  "forwardPorts": [5173, 8000],
+  "portsAttributes": {
+    "5173": { "label": "Website", "onAutoForward": "openPreview" },
+    "8000": { "label": "Server" }
+  },
+  "customizations": { "vscode": { "extensions": ["charliermarsh.ruff", "ms-python.python", "oxc.oxc-vscode"] } }
+}

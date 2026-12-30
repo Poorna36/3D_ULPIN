@@ -1,0 +1,27 @@
+name: A plan, a survey or a city
+description: Data for the project, or a wrong number in a record
+labels: [enhancement, help wanted]
+body:
+  - type: markdown
+    attributes:
+      value: "Please attach nothing yet when it shows names, addresses of private homes, or anything else that is not yours to publish."
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you have, or which number is wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source and licence
+      description: A link to the original, and who allows its use. For your own plan or survey, who made it and when.
+    validations:
+      required: true
+  - type: checkboxes
+    id: allowed
+    attributes:
+      label: Permission
+      options:
+        - label: I may publish this, or it is published already under an open licence
+          required: true

@@ -10,6 +10,7 @@ from shapely.geometry import Point, Polygon
 
 from ulpin3d.api.demo import campus
 from ulpin3d.api.main import app
+from ulpin3d.evidence import satellite_heights
 from ulpin3d.identity.grammar import verify_check_symbol
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -58,9 +59,22 @@ def test_an_estimated_block_divides_the_measured_height_and_says_so():
             continue
         assert number not in told, "a block somebody told us is never estimated"
         metres = seen[str(number)].high
-        assert b["floor_count"] == max(1, round(metres / campus.INDIA_STOREY_M))
+        fewest, most = b["floors_range"]
+        assert b["floor_count"] == max(1, round(metres / campus.STOREY_M)) and 1 <= fewest <= b["floor_count"] <= most and fewest < most
+        assert f"probably {fewest} to {most}" in b["source"] and "only about 2 of 10" in b["source"]
         assert b["height"] == metres, "the height stays the one that was measured"
-        assert "estimated" in b["source"] and "experiment E6" in b["source"] and "nobody told us" in b["source"]
+        assert "estimated" in b["source"] and "experiment E12" in b["source"] and "nobody told us" in b["source"]
+
+
+def test_the_range_of_floors_is_the_one_that_was_measured():
+    result = json.loads((ROOT / "ml" / "results" / "E12_measured_heights.json").read_text(encoding="utf-8"))["dividing"]
+    measured = result["range, Bengaluru"]
+    assert measured["table"] == satellite_heights.BENGALURU and result["storey_m"] == satellite_heights.STOREY_M
+    assert measured["holds"] >= measured["promised"] == satellite_heights.PROMISED
+    assert f"{100 * measured['holds']:.0f}%" in next(b["source"] for b in DATA["buildings"] if b["floors_basis"] == "estimated")
+    assert 1.5 < 10 * result["all cities"]["exact"] < 2.5
+    with pytest.raises(ValueError):
+        satellite_heights.floor_range(90, satellite_heights.BENGALURU)      # above the ceiling of the map there is no upper end
 
 
 def test_a_block_the_satellite_could_not_measure_keeps_its_outline_alone():

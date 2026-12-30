@@ -16,6 +16,7 @@ const CadastreExportModal = lazy(() => import('./components/CadastreExportModal.
 const PhotogrammetryPage = lazy(() => import('./components/PhotogrammetryPage.jsx'));
 import { QUALITY_PRESETS, detectQuality, resolveQuality, saveQualityChoice } from './utils/graphicsQuality.js';
 import { graphicsFor, resolveCompute, saveCompute } from './utils/computeMode.js';
+import { HAS_SERVER } from './utils/server.js';
 import { getJobOverlays, listJobs, surveyLayerFor } from './photogrammetry/api.js';
 import { getBuildings, getParcels, getAllPilotDataAsync, ALL_FALLBACK_PARCELS } from './mock/api.js';
 
@@ -27,16 +28,21 @@ function IonNotice() {
   const [hidden, setHidden] = useState(() => {
     try { return sessionStorage.getItem('tesseract.ionNotice') === 'hidden'; } catch { return false; }
   });
-  if (ION_ENABLED || hidden) return null;
+  if ((ION_ENABLED && HAS_SERVER) || hidden) return null;
   return (
     <div role="status" style={{
       position: 'fixed', right: 24, bottom: 'calc(var(--credit-line) + 66px)', zIndex: 95, maxWidth: 340, padding: '10px 12px',
       borderRadius: 10, background: 'rgba(12, 12, 12, 0.95)', border: '1px solid #404040',
       color: '#d4d4d4', fontSize: 12, lineHeight: 1.45, boxShadow: '0 8px 24px rgba(0,0,0,.5)',
     }}>
-      <strong style={{ color: '#fafafa' }}>No Cesium ion token</strong>: flat terrain and ArcGIS imagery;
-      3D buildings and the Google mesh are off. Set <code>VITE_CESIUM_ION_TOKEN</code> in
-      {' '}<code>frontend/.env.local</code> to enable them.
+      {HAS_SERVER ? <>
+        <strong style={{ color: '#fafafa' }}>No Cesium ion token</strong>: flat terrain and ArcGIS imagery;
+        3D buildings and the Google mesh are off. Set <code>VITE_CESIUM_ION_TOKEN</code> in
+        {' '}<code>frontend/.env.local</code> to enable them.
+      </> : <>
+        <strong style={{ color: '#fafafa' }}>Demo without a server</strong>: look around freely. Checks, IDs and uploads need the project
+        on your own computer. <a href="https://github.com/Poorna36/3D_ULPIN#quick-start" target="_blank" rel="noreferrer" style={{ color: '#fafafa' }}>How to start it</a>.
+      </>}
       <button type="button" onClick={() => {
         try { sessionStorage.setItem('tesseract.ionNotice', 'hidden'); } catch { /* private mode */ }
         setHidden(true);

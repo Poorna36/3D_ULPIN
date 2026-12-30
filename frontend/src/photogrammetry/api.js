@@ -6,8 +6,10 @@
  * a successful reconstruction.
  */
 
-const BACKEND_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
-const BASE = `${BACKEND_BASE_URL}/api/drone`;
+import { HAS_SERVER, NO_SERVER, SERVER } from '../utils/server.js';
+
+const BASE = `${SERVER}/api/drone`;
+const UNREACHABLE = HAS_SERVER ? `Backend unreachable at ${SERVER || window.location.origin}` : NO_SERVER;
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -17,6 +19,7 @@ export class ApiError extends Error {
 }
 
 async function request(path, { method = 'GET', body, json, timeoutMs = 15000, signal } = {}) {
+  if (!HAS_SERVER) throw new ApiError(NO_SERVER, 0);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true });
@@ -30,7 +33,7 @@ async function request(path, { method = 'GET', body, json, timeoutMs = 15000, si
     });
   } catch (err) {
     if (err.name === 'AbortError') throw new ApiError('The backend did not answer in time', 0);
-    throw new ApiError(`Backend unreachable at ${BACKEND_BASE_URL}`, 0);
+    throw new ApiError(UNREACHABLE, 0);
   } finally {
     clearTimeout(timer);
   }
@@ -72,6 +75,7 @@ export const startSampleJob = (payload) =>
  * onProgress(fraction 0..1). Returns the created job.
  */
 export function uploadJob({ files, name, city, countryCode, profile, compute, minHeight, minArea }, onProgress) {
+  if (!HAS_SERVER) return Promise.reject(new ApiError(NO_SERVER, 0));
   return new Promise((resolve, reject) => {
     const form = new FormData();
     for (const f of files) form.append('photos', f, f.name);
@@ -92,14 +96,15 @@ export function uploadJob({ files, name, city, countryCode, profile, compute, mi
       if (xhr.status >= 200 && xhr.status < 300) resolve(data);
       else reject(new ApiError(data?.detail || `Upload failed (${xhr.status})`, xhr.status));
     };
-    xhr.onerror = () => reject(new ApiError(`Backend unreachable at ${BACKEND_BASE_URL}`, 0));
+    xhr.onerror = () => reject(new ApiError(UNREACHABLE, 0));
     xhr.send(form);
   });
 }
 
 /** Buildings the main app serves for a city (includes published survey buildings). */
 export async function getAppBuildings(city) {
-  const res = await fetch(`${BACKEND_BASE_URL}/api/buildings?city=${encodeURIComponent(city)}`);
+  if (!HAS_SERVER) return [];
+  const res = await fetch(`${SERVER}/api/buildings?city=${encodeURIComponent(city)}`);
   if (!res.ok) throw new ApiError(`Could not load buildings for ${city}`, res.status);
   return res.json();
 }

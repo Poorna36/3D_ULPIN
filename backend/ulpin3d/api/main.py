@@ -28,6 +28,7 @@ from typing import Optional, List, Any, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Path, UploadFile, status
 from fastapi.responses import RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -41,6 +42,7 @@ from ulpin3d.api.schemas import (
     ValidateResponse, TierResult, EvidenceSufficiency, GeometryModel, FindingFacts, OrderRequest, OrderResponse,
     LevelsResponse
 )
+from ulpin3d.compute import register
 from ulpin3d.compute.models import PHOTO_MODELS
 from ulpin3d.compute.modes import MODES, detect_hardware, resolve, why_not_high
 from ulpin3d.delineation.units import H3Delineator
@@ -221,9 +223,13 @@ except ImportError as exc:
         "photogrammetry jobs API unavailable (pip install -r requirements.txt): %s", exc)
 
 
-@app.get("/", include_in_schema=False)
-def root():
-    return RedirectResponse(url="/docs")
+SITE = os.environ.get("ULPIN_SITE", "").strip()      # folder of a finished website, which the server then delivers as well
+
+
+if not SITE:
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse(url="/docs")
 
 
 class ExaminerActionRequest(BaseModel):
@@ -272,6 +278,12 @@ def compute_mode(requested: Literal["auto", "normal", "high"] = Query("auto", de
                        "photo_model_installed": PHOTO_MODELS[m.photo_model].path.exists()} for m in MODES.values()]}
 
 
+@app.get("/api/models", summary="All models: what they do, how good they are, and whether they are installed")
+def list_models():
+    """From ml/models/models.yaml. Every number comes from a result file of an experiment."""
+    return {"models": register.listed(), "note": "A model only makes a proposal. Rules decide, and a person signs."}
+
+
 @app.get("/audit/verify", summary="Verify the hash-chained audit log")
 def verify_audit_log():
     """Recomputes every audit-log hash; reports the first row that was altered, if any."""
@@ -289,7 +301,7 @@ def health_check():
         "endpoints": [
             "/units/propose", "/allocate", "/resolve/{rid}", "/public/{public_id}", "/verify", "/lineage/{rid}",
             "/cover", "/explain/{finding_id}", "/validate/{rid}", "/observe/{rid}",
-            "/export/{ulpin14}/{building_seq}", "/api/compute",
+            "/export/{ulpin14}/{building_seq}", "/api/compute", "/api/models",
             "/api/drone/surveys", "/api/drone/process",
             "/api/drone/profiles", "/api/drone/hardware", "/api/drone/jobs"
         ]
@@ -687,3 +699,10 @@ def export_registered(ulpin14: str, building_seq: str, format: Literal["cityjson
         rights = [x for o in building.of_class("U") for x in get_rrr_store().get_rights_for_rid(o.rid)]
         return to_ladm(building, rights)
     return to_cityjson(building)
+
+
+# Last, because it answers every address that no request above has taken.
+if SITE:
+    if not os.path.isfile(os.path.join(SITE, "index.html")):
+        raise RuntimeError(f"ULPIN_SITE is {SITE!r}, but there is no index.html in it. Build the website first: cd frontend && npm run build")
+    app.mount("/", StaticFiles(directory=SITE, html=True), name="site")

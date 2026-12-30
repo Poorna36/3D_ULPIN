@@ -1,3 +1,5 @@
+import { NO_SERVER } from './server.js';
+
 /** Why a registry call gave no answer. `status` is the HTTP code, or 0 when the server was unreachable. */
 export class RegistryError extends Error {
   constructor(message, status) {
@@ -26,6 +28,7 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 800) {
  */
 export function createRegistry(baseUrl, timeoutMs = 10000) {
   return async function call(path, body) {
+    if (baseUrl === null) throw new RegistryError(NO_SERVER, 0);      // a site without a server
     let res;
     try {
       const form = typeof FormData !== 'undefined' && body instanceof FormData;

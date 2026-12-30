@@ -3,6 +3,8 @@
 Small models are stored here as ONNX files. Large ones are downloaded by `ulpin3d-models` and checked against a hash.
 Every model only makes a proposal. Rules decide, and an examiner signs.
 
+[`models.yaml`](models.yaml) lists all of them with hashes, licences and measured results. `GET /api/models`, `ulpin3d models` and the *Performance* menu of the website read it.
+
 ## units: which rooms form a flat (M3)
 
 Two models answer together: `network.onnx` and the pair `trees_same_flat.onnx`, `trees_common_area.onnx`.
@@ -45,3 +47,13 @@ Two models answer together: `network.onnx` and the pair `trees_same_flat.onnx`, 
 | Input | RGB photo at 20 cm per pixel, tiles of 512 x 512 |
 | Our test | 16 Dutch squares against the official building register, together with measured heights (`ml/results/E08_buildings.json`): overlap 0.788 with the small and 0.789 with the large model. **The difference is not measurable** |
 | Limits | Trained on France. No measurement for India exists. A building the network does not know stays in the result, marked as disputed |
+
+## ranking: which finding to look at first
+
+| | |
+|---|---|
+| Task | Puts the findings of a building in order, those that are most likely real defects first |
+| Type | Logistic regression on the check, its severity and how far the limit was missed. No file: the server learns it from its own examiners |
+| Training data | Decisions of examiners stored with the finding, from 200 on. Before that the order follows the severity, because with fewer decisions the learned order is worse |
+| Test | Simulated offices (`ml/results/E09_ranking.json`) |
+| Limits | No examiner has used it yet. It changes the order only: every finding stays in the list |

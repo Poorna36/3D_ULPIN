@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Documentation
+    url: https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/README.md
+    about: Methods, results, limits, and all requests of the server.
   - name: Security problem
     url: https://github.com/piyushshukla11/3D_ULPIN/security/advisories/new
     about: Reports here can only be read by the maintainers.

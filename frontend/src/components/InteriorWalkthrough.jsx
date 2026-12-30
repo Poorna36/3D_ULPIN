@@ -1,3 +1,4 @@
+import { floorSpan } from '../utils/heightText.js';
 import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import Building3DView from './Building3DView.jsx';
 
@@ -162,9 +163,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
   const FloorPerspectiveViewport = isActive ? (() => {
     const floorLabel = currentFloor?.label || `Floor ${clampedIdx + 1}`;
     const accentClr  = meta?.color || '#e5e5e5';
-    const elev = (currentFloor?.z_min != null
-      ? Math.max(0, currentFloor.z_min - (building.ground_elevation || 0))
-      : floorH * clampedIdx).toFixed(1);
+    const elev = floorSpan(building, currentFloor, clampedIdx, floorH)[0].toFixed(1);
     const ceilH = currentFloor
       ? Math.max(0, (currentFloor.z_max || 0) - (currentFloor.z_min || 0)).toFixed(1)
       : floorH.toFixed(1);
@@ -638,13 +637,7 @@ export default function InteriorWalkthrough({ building, currentFloorIdx, onFloor
               <div className="ihud-floor-label">{currentFloor?.label || `Floor ${clampedIdx + 1}`}</div>
               <div className="ihud-floor-type" style={{ color: meta?.color }}>{meta?.type}</div>
               <div className="ihud-floor-elev">
-                ↑ {(currentFloor?.z_min != null
-                    ? Math.max(0, currentFloor.z_min - (building.ground_elevation || 0))
-                    : floorH * clampedIdx
-                  ).toFixed(1)}m – {(currentFloor?.z_max != null
-                    ? Math.max(0, currentFloor.z_max - (building.ground_elevation || 0))
-                    : floorH * (clampedIdx + 1)
-                  ).toFixed(1)}m AGL
+                {floorSpan(building, currentFloor, clampedIdx, floorH).map(z => `${z.toFixed(1)} m`).join(' to ')} from the street
               </div>
               <div style={{
                 marginTop: 6,

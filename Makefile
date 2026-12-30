@@ -1,46 +1,52 @@
 PY ?= .venv/bin/python
 export TMPDIR := $(CURDIR)/runs/.tmp
 
-.PHONY: setup setup-nvidia setup-intel test test-backend test-site lint run demo demo-check data models experiments reproduce
-setup:
+.DEFAULT_GOAL := help
+.PHONY: help container setup setup-nvidia setup-intel test test-backend test-site lint run demo demo-check data models experiments reproduce
+help:          ## This list
+	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:[^#]*## */|/' | awk -F'|' '{printf "  make %-14s %s\n", $$1, $$2}'
+
+setup:         ## Install everything: Python in .venv, packages of the website
 	test -x $(PY) || python3 -m venv .venv
 	$(PY) -m pip install -q -e ".[dev]"
 	cd frontend && npm ci --no-audit --no-fund
 
 # The builds of ONNX Runtime replace each other; only one can be installed.
-setup-nvidia: setup
+setup-nvidia: setup   ## Use an NVIDIA card for the models
 	$(PY) backend/scripts/nvidia_runtime.py
 	$(PY) -m pip uninstall -q -y onnxruntime onnxruntime-openvino
 	$(PY) -m pip install -q "$$($(PY) backend/scripts/nvidia_runtime.py)"
 
-setup-intel: setup
+setup-intel: setup    ## Use Intel graphics or processors faster
 	$(PY) -m pip uninstall -q -y onnxruntime onnxruntime-gpu
 	$(PY) -m pip install -q onnxruntime-openvino
 
-test: test-backend test-site
+test: test-backend test-site   ## All tests. Has to pass before every commit, together with lint
 
-test-backend:
+test-backend:   ## Tests of the server, on all processor cores
 	mkdir -p $(TMPDIR)
-	$(PY) -m pytest -q
+	$(PY) -m pytest -q -n auto
 
-test-site:
+test-site:     ## Tests of the website
 	cd frontend && npm test
 
-lint:
+lint:          ## Style, links and quoted numbers
 	$(PY) -m ruff check backend ml .github/scripts
 	$(PY) .github/scripts/check_docs.py
 	$(PY) ml/check_claims.py
 	cd frontend && npm run lint
 
-run:
+run:           ## Server on :8000, website on :5173
 	./run.sh
 
-# For showing the project live: a finished build and an empty registry
-demo:
+container:     ## Website and server in Docker, on :8000
+	docker compose up --build app
+
+demo:          ## For showing it live: a finished website and an empty registry
 	./run.sh --demo
 
 # In a second terminal, while `make demo` runs. OFFLINE=1 cuts the internet off.
-demo-check:
+demo-check:    ## Walks through the live demo in a browser
 	$(PY) -c "import playwright" 2>/dev/null || ($(PY) -m pip install -q -e ".[demo]" && $(PY) -m playwright install chromium)
 	$(PY) backend/scripts/demo_check.py $(if $(OFFLINE),--offline --wait 5)
 
@@ -50,15 +56,15 @@ COMPUTE ?= normal
 OPEN := ml/data
 RUN := $(PY) -W ignore ml/experiments
 
-data:
+data:          ## Download the open datasets, about 1.1 GB
 	$(PY) ml/experiments/fetch.py
 
-models:
+models:        ## Download the two photo models
 	test -f ml/models/photo/flair-tiny.onnx -a -f ml/models/photo/flair-large.onnx || $(PY) -m pip install -q -e ".[convert]"
 	test -f ml/models/photo/flair-tiny.onnx || $(PY) -m ulpin3d.compute.fetch fetch flair-tiny
 	test -f ml/models/photo/flair-large.onnx || $(PY) -m ulpin3d.compute.fetch fetch flair-large
 
-experiments: data models
+experiments: data models   ## Repeat all experiments
 	mkdir -p $(TMPDIR)
 	$(PY) -m pip install -q -e ".[experiments]"
 	$(RUN)/E01_check_character/run.py
@@ -76,5 +82,5 @@ experiments: data models
 	$(RUN)/E11_modes/run.py --mode $(COMPUTE)
 	$(RUN)/E12_measured_heights/run.py $(OPEN)/osm/satellite_heights.csv
 
-reproduce: experiments
+reproduce: experiments   ## Repeat all experiments and check the quoted numbers
 	$(PY) ml/check_claims.py

@@ -48,7 +48,7 @@ export default function ModelEarth() {
     const geometry = new THREE.SphereGeometry(2, 96, 96);
     const textureLoader = new THREE.TextureLoader();
     const earthTexture = textureLoader.load(
-      '/earth-blue-marble.jpg',
+      `${import.meta.env.BASE_URL}earth-blue-marble.jpg`,
       () => { renderer.render(scene, camera); }
     );
     earthTexture.colorSpace = THREE.SRGBColorSpace;

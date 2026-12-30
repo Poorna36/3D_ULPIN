@@ -1,0 +1,44 @@
+# The live demo: the website without a server, on GitHub Pages. It runs only where it was switched on:
+#   Settings, Pages, Source: GitHub Actions    and    Settings, Actions, Variables: LIVE_DEMO = on
+# It gets no map token, so the ground is flat and there is no 3D city of Google. Checks and IDs need the server, and the page says so.
+name: Live demo
+on:
+  push:
+    branches: [pro1]
+    paths: [frontend/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: vars.LIVE_DEMO == 'on'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        env:
+          VITE_BACKEND_URL: none
+        run: npm ci --no-audit --no-fund && npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+      - id: deploy
+        uses: actions/deploy-pages@v5

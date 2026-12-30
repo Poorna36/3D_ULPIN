@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/piyushshukla11/3D_ULPIN/actions/workflows/ci.yml"><img src="https://github.com/piyushshukla11/3D_ULPIN/actions/workflows/ci.yml/badge.svg?branch=pro1" alt="Tests"></a>
+  <a href="https://github.com/Poorna36/3D_ULPIN/actions/workflows/ci.yml"><img src="https://github.com/Poorna36/3D_ULPIN/actions/workflows/ci.yml/badge.svg?branch=pro1" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-blue" alt="Licence: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11 or newer">
   <img src="https://img.shields.io/badge/node-20.19%2B-blue" alt="Node 20.19 or newer">
@@ -21,11 +21,13 @@
 </p>
 
 <p align="center">
+  <a href="https://piyushshukla11.github.io/3D_ULPIN/"><b>Live demo</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#results">Results</a> ·
+  <a href="#models">Models</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/README.md">Documentation</a> ·
-  <a href="https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/paper/draft.pdf">Paper</a> ·
+  <a href="https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/README.md">Documentation</a> ·
+  <a href="https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/paper/draft.pdf">Paper</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
@@ -82,8 +84,8 @@ The website, called Tesseract, puts all of this on a 3D globe:
 </table>
 
 Also on the globe: Rotterdam, Bengaluru, Mumbai, Hyderabad and a college campus in Bengaluru (DSCE). In the three cities every outline, floor count and height names its
-open source, and no floor count is guessed. On the campus a floor count is either told by a person who knows it, or estimated from the height measured from space and
-divided by the storey height of 374 Indian buildings (E6); every record says which of the two it is, and a block too small to measure keeps its outline alone.
+open source, and no floor count is guessed. On the campus a floor count is either told by a person who knows it, or estimated from the height seen from space and shown
+as a range, because such a count alone is exactly right for only 22.5% of Indian buildings (E12). A block too small to measure keeps its outline alone.
 
 Bengaluru also holds 24 stations of the Namma Metro, three of them underground. A station is shown only when OpenStreetMap maps platforms of its own with a level and
 Wikipedia agrees on which side of the ground they lie; where the two disagree, as at Chickpete, the station is left out and the disagreement written down.
@@ -102,21 +104,39 @@ Floor plan: Swiss Dwellings v3.0.0 by Archilyse AG, CC BY 4.0.</sub>
 | What is a height estimated from space worth in India? | Typically 3.7 m off at 15 to 30 m, 6.8 m at 30 to 60 m and 11.3 m at 60 to 85 m, mostly too low. Above that it is only a lower limit | 83 buildings with a height in OpenStreetMap (E12) |
 
 > [!WARNING]
-> **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md) before you rely on any of this.
+> **Nothing was measured on an Indian building with known truth**, because we found no open data for it. Read the [limits](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/evaluation/limitations.md) before you rely on any of this.
 
-All twelve experiments are in [results.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number on this page with the result files.
+### Models
+
+Every model only proposes. [`models.yaml`](ml/models/models.yaml) lists all of them with hashes, licences and results, and the [cards](ml/models/README.md) tell the rest.
+
+| Model | Proposes | Worth | In India |
+|---|---|---|---|
+| Graph network and trees | Which rooms form a flat | 93.0% exactly right | Never measured |
+| Boosted trees | A range of floors, from height and size | Holds the truth for 95.8% in New York | Only 84.2% |
+| Networks of IGN, downloaded | Buildings in drone photos | Overlap 0.788 with the Dutch register, together with heights | Never measured |
+| Logistic regression | What an examiner should look at first | Helps a little in a simulation, from 200 decisions on | Not used yet |
+
+All twelve experiments are in [results.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/evaluation/results.md). `make reproduce` repeats them, and CI compares every number on this page with the result files.
 
 ## Quick start
 
-You need Python 3.11 or newer and Node 20.19, 22.12 or newer. Docker is only needed for drone photos.
+**Just look around:** the [live demo](https://piyushshukla11.github.io/3D_ULPIN/) is the website without its server. The globe and the walk work; checks and IDs need one of the ways below.
+
+**With Docker**, website and server on http://127.0.0.1:8000:
 
 ```bash
-git clone https://github.com/piyushshukla11/3D_ULPIN
-cd 3D_ULPIN
+git clone https://github.com/Poorna36/3D_ULPIN && cd 3D_ULPIN
+docker compose up app
+```
+
+**Without Docker** you need Python 3.11 or newer and Node 20.19, 22.12 or newer:
+
+```bash
 ./run.sh            # Linux and macOS. The first run installs everything
 ```
 
-Open **http://127.0.0.1:5173** for the website and http://127.0.0.1:8000/docs for the server interface.
+Open **http://127.0.0.1:5173** for the website and http://127.0.0.1:8000/docs for the server interface. Or work in the browser, in [GitHub Codespaces](https://codespaces.new/Poorna36/3D_ULPIN).
 
 <details>
 <summary><b>Windows</b></summary>
@@ -138,15 +158,29 @@ Then start it with `.\run.ps1`, or `run.bat` in the command prompt. CI does not 
 
 | Command | What it does |
 |---|---|
-| `./run.sh --demo` | A finished build with an empty registry, for showing it live ([route](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/talk/demo.md)) |
+| `./run.sh --demo` | A finished build with an empty registry, for showing it live ([route](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/talk/demo.md)) |
 | `./run.sh --odm` | Also starts the worker that turns drone photos into 3D (Docker) |
-| `./run.sh --odm --compute high` | Uses an NVIDIA card. See [GPU modes](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/guides/gpu_modes.md) |
+| `./run.sh --odm --compute high` | Uses an NVIDIA card. See [GPU modes](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/guides/gpu_modes.md) |
 | `API_PORT=8031 WEB_PORT=5181 ./run.sh` | Other ports, for example beside an older copy |
 
 The globe works without any account, with flat terrain and without the 3D city. For those, put a free [Cesium ion](https://ion.cesium.com/tokens) token into `frontend/.env.local`; see
-[`.env.example`](frontend/.env.example). All settings: [configuration.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md).
+[`.env.example`](frontend/.env.example). All settings: [configuration.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/configuration.md).
 
 </details>
+
+### On the command line
+
+After `make setup`, the command `ulpin3d` offers the main parts without the website:
+
+```bash
+source .venv/bin/activate
+ulpin3d check 2.90 --at-least 3.00 --error 0.10     # does this survey prove a violation?
+ulpin3d flats backend/examples/storey.json          # which rooms form a flat? Also reads DXF
+ulpin3d storeys scan.laz                            # floors in a laser scan of the inside
+ulpin3d models                                      # what each model is worth
+```
+
+`--json` gives an answer for other programs.
 
 ### Ask the decision rule
 
@@ -174,7 +208,7 @@ curl -s http://127.0.0.1:8000/allocate -H "Content-Type: application/json" \
   -d '{"parent_ulpin": "SYNTHETIC0002A", "cls": "U", "geometry": {"extents": [10, 8, 3]}}'
 ```
 
-The answer holds the new ID, `SYNTHETIC0002A-B0000-U00001-3`, a random public ID, and the key of the shape. All requests: [api.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/api.md).
+The answer holds the new ID, `SYNTHETIC0002A-B0000-U00001-3`, a random public ID, and the key of the shape. All requests: [api.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/api.md).
 
 ## How it works
 
@@ -195,7 +229,7 @@ flowchart LR
 3. **Every record says where it comes from:** real, proxy, synthetic or unverified.
 4. **Geometry from photos or scans is not proof of a legal boundary.**
 
-All eleven stages, with the module behind each: [architecture.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/specification/architecture.md).
+All eleven stages, with the module behind each: [architecture.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/specification/architecture.md).
 
 ## Finding your way
 
@@ -210,24 +244,28 @@ ml/         experiments/   One script for each question, E1 to E12
             results/       One result file for each experiment
 ```
 
-The papers and all longer documents are on a branch of their own, [`papers-and-docs`](https://github.com/piyushshukla11/3D_ULPIN/tree/papers-and-docs):
+The papers and all longer documents are on a branch of their own, [`papers-and-docs`](https://github.com/Poorna36/3D_ULPIN/tree/papers-and-docs):
 
 | Folder there | Content |
 |---|---|
-| [`docs`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/README.md) | Specification, methods, evaluation, guides, decisions |
-| [`paper`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/paper/README.md), [`talk`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/talk/README.md) | Draft of the paper; slides, live demo and likely questions |
-| [`research`](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/research/README.md) | Literature, law, datasets, similar projects, and an audit of this code |
+| [`docs`](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/README.md) | Specification, methods, evaluation, guides, decisions |
+| [`paper`](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/paper/README.md), [`talk`](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/talk/README.md) | Draft of the paper; slides, live demo and likely questions |
+| [`research`](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/research/README.md) | Literature, law, datasets, similar projects, and an audit of this code |
 
 ## Roadmap
 
+- [ ] A plan editor in the browser: draw the rooms over a picture of a floor plan
 - [ ] One Indian building with its approved plan, a drone survey and an indoor scan
+- [ ] The website in Hindi and Kannada, and tests on Windows
+- [ ] A public benchmark: flats from plans, and violations that a poor survey can still prove
+- [ ] A reader for pictures of plans. A first try without training found only half of the rooms
 - [ ] High-end mode measured on an NVIDIA card
 - [ ] Review of the [statute register](backend/data/reference/statutes.yaml) by a lawyer
 - [ ] Training on Indian floor plans, if the first step shows that it is needed
 - [ ] A trial with people who examine plans for a living
 - [ ] Accounts, encryption and backups, before any real record is stored
 
-What each step needs, and when it is done: [plan.md](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/plan.md).
+What each step needs, and when it is done: [plan.md](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/plan.md).
 
 ## Contributing
 
@@ -245,7 +283,7 @@ Help is welcome, most of all Indian floor plans or surveys that may be published
   title   = {3D ULPIN: identity, evidence and validation for three-dimensional property units},
   year    = {2026},
   version = {2.0.0.dev0},
-  url     = {https://github.com/piyushshukla11/3D_ULPIN}
+  url     = {https://github.com/Poorna36/3D_ULPIN}
 }
 ```
 
@@ -258,5 +296,5 @@ GitHub offers the same under *Cite this repository*, from [CITATION.cff](CITATIO
 
 ## Thanks
 
-This project answers problem statement [SIH26011](https://github.com/piyushshukla11/3D_ULPIN/blob/papers-and-docs/docs/problem/ps.md), *3D ULPIN Generation and Vertical Property Mapping System*. It builds on open data from Archilyse (Swiss Dwellings), the City of
+This project answers problem statement [SIH26011](https://github.com/Poorna36/3D_ULPIN/blob/papers-and-docs/docs/problem/ps.md), *3D ULPIN Generation and Vertical Property Mapping System*. It builds on open data from Archilyse (Swiss Dwellings), the City of
 New York, IGN France (FLAIR-HUB), AHN, BAG and Beeldmateriaal Nederland, Overture Maps and OpenStreetMap, and on CesiumJS, Three.js, React, FastAPI, ONNX Runtime and OpenDroneMap.

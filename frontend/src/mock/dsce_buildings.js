@@ -1,7 +1,7 @@
 // A college campus. Written by backend/scripts/campus_records.py; do not edit. Same content as backend/ulpin3d/api/demo/campus.py.
 // Outlines: (c) OpenStreetMap contributors, ODbL 1.0. `floors_basis` says whether a person told us the floors, and their height is then
 // assumed, or whether both come from the height Google measured from satellite pictures of June 2023 (Open Buildings 2.5D Temporal,
-// CC BY 4.0), divided by 3.41 m per floor.
+// CC BY 4.0), divided by 3.52 m per floor. `floors_range` then holds the fewest and the most floors that fit that height.
 
 // Buildings nobody told us about and the satellite could not measure either, because they are too small or the estimate is not clear.
 // They have an outline and nothing else: no height, no floors and no ID.
@@ -344,7 +344,12 @@ const dsceBuildings = [
   "height": 18.5,
   "floor_count": 5,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347600065. Floors: 5, estimated, because nobody told us this block: 18.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 19 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/347600065. Floors: about 5, probably 3 to 6, estimated, because nobody told us this block: 18.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 19 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -462,7 +467,12 @@ const dsceBuildings = [
   "height": 12.5,
   "floor_count": 4,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347600084. Floors: 4, estimated, because nobody told us this block: 12.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 13 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/347600084. Floors: about 4, probably 3 to 6, estimated, because nobody told us this block: 12.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 13 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -571,7 +581,12 @@ const dsceBuildings = [
   "height": 35.0,
   "floor_count": 10,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347599940. Floors: 10, estimated, because nobody told us this block: 35 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 35 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   5,
+   13
+  ],
+  "source": "Outline: OpenStreetMap way/347599940. Floors: about 10, probably 5 to 13, estimated, because nobody told us this block: 35 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 35 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -726,7 +741,12 @@ const dsceBuildings = [
   "height": 20.0,
   "floor_count": 6,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171763. Floors: 6, estimated, because nobody told us this block: 20 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 20 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   4,
+   7
+  ],
+  "source": "Outline: OpenStreetMap way/347171763. Floors: about 6, probably 4 to 7, estimated, because nobody told us this block: 20 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 20 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -905,7 +925,12 @@ const dsceBuildings = [
   "height": 9.5,
   "floor_count": 3,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347172250. Floors: 3, estimated, because nobody told us this block: 9.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 10 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   5
+  ],
+  "source": "Outline: OpenStreetMap way/347172250. Floors: about 3, probably 3 to 5, estimated, because nobody told us this block: 9.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 10 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -987,9 +1012,14 @@ const dsceBuildings = [
   "ground_elevation": 910.0,
   "roof_elevation": 922.0,
   "height": 12.0,
-  "floor_count": 4,
+  "floor_count": 3,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171960. Floors: 4, estimated, because nobody told us this block: 12 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 12 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   5
+  ],
+  "source": "Outline: OpenStreetMap way/347171960. Floors: about 3, probably 2 to 5, estimated, because nobody told us this block: 12 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 12 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1005,7 +1035,7 @@ const dsceBuildings = [
     "level_index": 0,
     "label": "Ground Floor",
     "z_min": 910.0,
-    "z_max": 913.0,
+    "z_max": 914.0,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1013,8 +1043,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00011-F01",
     "level_index": 1,
     "label": "First Floor",
-    "z_min": 913.0,
-    "z_max": 916.0,
+    "z_min": 914.0,
+    "z_max": 918.0,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1022,16 +1052,7 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00011-F02",
     "level_index": 2,
     "label": "Second Floor",
-    "z_min": 916.0,
-    "z_max": 919.0,
-    "confidence": "UNVERIFIED",
-    "status": "NOT_ASSESSED"
-   },
-   {
-    "floor_id": "DSC-BLD-00011-F03",
-    "level_index": 3,
-    "label": "Third Floor",
-    "z_min": 919.0,
+    "z_min": 918.0,
     "z_max": 922.0,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
@@ -1122,7 +1143,12 @@ const dsceBuildings = [
   "height": 8.0,
   "floor_count": 2,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171800. Floors: 2, estimated, because nobody told us this block: 8 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 8 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   4
+  ],
+  "source": "Outline: OpenStreetMap way/347171800. Floors: about 2, probably 2 to 4, estimated, because nobody told us this block: 8 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 8 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1197,7 +1223,12 @@ const dsceBuildings = [
   "height": 22.0,
   "floor_count": 6,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171772. Floors: 6, estimated, because nobody told us this block: 22 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 22 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   7
+  ],
+  "source": "Outline: OpenStreetMap way/347171772. Floors: about 6, probably 3 to 7, estimated, because nobody told us this block: 22 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 22 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1356,7 +1387,12 @@ const dsceBuildings = [
   "height": 20.5,
   "floor_count": 6,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171797. Floors: 6, estimated, because nobody told us this block: 20.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 21 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   4,
+   7
+  ],
+  "source": "Outline: OpenStreetMap way/347171797. Floors: about 6, probably 4 to 7, estimated, because nobody told us this block: 20.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 21 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1465,9 +1501,14 @@ const dsceBuildings = [
   "ground_elevation": 910.0,
   "roof_elevation": 939.5,
   "height": 29.5,
-  "floor_count": 9,
+  "floor_count": 8,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/442048031. Floors: 9, estimated, because nobody told us this block: 29.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 30 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   4,
+   9
+  ],
+  "source": "Outline: OpenStreetMap way/442048031. Floors: about 8, probably 4 to 9, estimated, because nobody told us this block: 29.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 30 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1483,7 +1524,7 @@ const dsceBuildings = [
     "level_index": 0,
     "label": "Ground Floor",
     "z_min": 910.0,
-    "z_max": 913.3,
+    "z_max": 913.7,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1491,8 +1532,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F01",
     "level_index": 1,
     "label": "First Floor",
-    "z_min": 913.3,
-    "z_max": 916.6,
+    "z_min": 913.7,
+    "z_max": 917.4,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1500,8 +1541,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F02",
     "level_index": 2,
     "label": "Second Floor",
-    "z_min": 916.6,
-    "z_max": 919.8,
+    "z_min": 917.4,
+    "z_max": 921.1,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1509,8 +1550,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F03",
     "level_index": 3,
     "label": "Third Floor",
-    "z_min": 919.8,
-    "z_max": 923.1,
+    "z_min": 921.1,
+    "z_max": 924.8,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1518,8 +1559,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F04",
     "level_index": 4,
     "label": "Fourth Floor",
-    "z_min": 923.1,
-    "z_max": 926.4,
+    "z_min": 924.8,
+    "z_max": 928.5,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1527,8 +1568,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F05",
     "level_index": 5,
     "label": "Fifth Floor",
-    "z_min": 926.4,
-    "z_max": 929.7,
+    "z_min": 928.5,
+    "z_max": 932.1,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1536,8 +1577,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F06",
     "level_index": 6,
     "label": "Sixth Floor",
-    "z_min": 929.7,
-    "z_max": 933.0,
+    "z_min": 932.1,
+    "z_max": 935.8,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -1545,16 +1586,7 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00015-F07",
     "level_index": 7,
     "label": "Seventh Floor",
-    "z_min": 933.0,
-    "z_max": 936.2,
-    "confidence": "UNVERIFIED",
-    "status": "NOT_ASSESSED"
-   },
-   {
-    "floor_id": "DSC-BLD-00015-F08",
-    "level_index": 8,
-    "label": "Floor 8",
-    "z_min": 936.2,
+    "z_min": 935.8,
     "z_max": 939.5,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
@@ -1637,7 +1669,12 @@ const dsceBuildings = [
   "height": 14.0,
   "floor_count": 4,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347600054. Floors: 4, estimated, because nobody told us this block: 14 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 14 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/347600054. Floors: about 4, probably 3 to 6, estimated, because nobody told us this block: 14 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 14 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1730,7 +1767,12 @@ const dsceBuildings = [
   "height": 13.0,
   "floor_count": 4,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347600074. Floors: 4, estimated, because nobody told us this block: 13 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 13 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/347600074. Floors: about 4, probably 3 to 6, estimated, because nobody told us this block: 13 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 13 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1831,7 +1873,12 @@ const dsceBuildings = [
   "height": 8.5,
   "floor_count": 2,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/1270560968. Floors: 2, estimated, because nobody told us this block: 8.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   4
+  ],
+  "source": "Outline: OpenStreetMap way/1270560968. Floors: about 2, probably 2 to 4, estimated, because nobody told us this block: 8.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -1914,7 +1961,12 @@ const dsceBuildings = [
   "height": 20.5,
   "floor_count": 6,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347600060. Floors: 6, estimated, because nobody told us this block: 20.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 21 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   4,
+   7
+  ],
+  "source": "Outline: OpenStreetMap way/347600060. Floors: about 6, probably 4 to 7, estimated, because nobody told us this block: 20.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 21 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2033,7 +2085,12 @@ const dsceBuildings = [
   "height": 18.5,
   "floor_count": 5,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/1270560975. Floors: 5, estimated, because nobody told us this block: 18.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 19 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/1270560975. Floors: about 5, probably 3 to 6, estimated, because nobody told us this block: 18.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 19 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2141,9 +2198,14 @@ const dsceBuildings = [
   "ground_elevation": 910.0,
   "roof_elevation": 929.0,
   "height": 19.0,
-  "floor_count": 6,
+  "floor_count": 5,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347591706. Floors: 6, estimated, because nobody told us this block: 19 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 19 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/347591706. Floors: about 5, probably 3 to 6, estimated, because nobody told us this block: 19 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 19 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2159,7 +2221,7 @@ const dsceBuildings = [
     "level_index": 0,
     "label": "Ground Floor",
     "z_min": 910.0,
-    "z_max": 913.2,
+    "z_max": 913.8,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2167,8 +2229,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00021-F01",
     "level_index": 1,
     "label": "First Floor",
-    "z_min": 913.2,
-    "z_max": 916.3,
+    "z_min": 913.8,
+    "z_max": 917.6,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2176,8 +2238,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00021-F02",
     "level_index": 2,
     "label": "Second Floor",
-    "z_min": 916.3,
-    "z_max": 919.5,
+    "z_min": 917.6,
+    "z_max": 921.4,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2185,8 +2247,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00021-F03",
     "level_index": 3,
     "label": "Third Floor",
-    "z_min": 919.5,
-    "z_max": 922.7,
+    "z_min": 921.4,
+    "z_max": 925.2,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2194,16 +2256,7 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00021-F04",
     "level_index": 4,
     "label": "Fourth Floor",
-    "z_min": 922.7,
-    "z_max": 925.9,
-    "confidence": "UNVERIFIED",
-    "status": "NOT_ASSESSED"
-   },
-   {
-    "floor_id": "DSC-BLD-00021-F05",
-    "level_index": 5,
-    "label": "Fifth Floor",
-    "z_min": 925.9,
+    "z_min": 925.2,
     "z_max": 929.0,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
@@ -2254,7 +2307,12 @@ const dsceBuildings = [
   "height": 9.5,
   "floor_count": 3,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347591682. Floors: 3, estimated, because nobody told us this block: 9.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 10 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   5
+  ],
+  "source": "Outline: OpenStreetMap way/347591682. Floors: about 3, probably 3 to 5, estimated, because nobody told us this block: 9.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 10 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2336,9 +2394,14 @@ const dsceBuildings = [
   "ground_elevation": 910.0,
   "roof_elevation": 950.0,
   "height": 40.0,
-  "floor_count": 12,
+  "floor_count": 11,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/1270560982. Floors: 12, estimated, because nobody told us this block: 40 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 40 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   6,
+   14
+  ],
+  "source": "Outline: OpenStreetMap way/1270560982. Floors: about 11, probably 6 to 14, estimated, because nobody told us this block: 40 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 40 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2354,7 +2417,7 @@ const dsceBuildings = [
     "level_index": 0,
     "label": "Ground Floor",
     "z_min": 910.0,
-    "z_max": 913.3,
+    "z_max": 913.6,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2362,8 +2425,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F01",
     "level_index": 1,
     "label": "First Floor",
-    "z_min": 913.3,
-    "z_max": 916.7,
+    "z_min": 913.6,
+    "z_max": 917.3,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2371,8 +2434,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F02",
     "level_index": 2,
     "label": "Second Floor",
-    "z_min": 916.7,
-    "z_max": 920.0,
+    "z_min": 917.3,
+    "z_max": 920.9,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2380,8 +2443,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F03",
     "level_index": 3,
     "label": "Third Floor",
-    "z_min": 920.0,
-    "z_max": 923.3,
+    "z_min": 920.9,
+    "z_max": 924.6,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2389,8 +2452,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F04",
     "level_index": 4,
     "label": "Fourth Floor",
-    "z_min": 923.3,
-    "z_max": 926.6,
+    "z_min": 924.6,
+    "z_max": 928.2,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2398,8 +2461,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F05",
     "level_index": 5,
     "label": "Fifth Floor",
-    "z_min": 926.6,
-    "z_max": 930.0,
+    "z_min": 928.2,
+    "z_max": 931.8,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2407,8 +2470,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F06",
     "level_index": 6,
     "label": "Sixth Floor",
-    "z_min": 930.0,
-    "z_max": 933.3,
+    "z_min": 931.8,
+    "z_max": 935.5,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2416,8 +2479,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F07",
     "level_index": 7,
     "label": "Seventh Floor",
-    "z_min": 933.3,
-    "z_max": 936.6,
+    "z_min": 935.5,
+    "z_max": 939.1,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2425,8 +2488,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F08",
     "level_index": 8,
     "label": "Floor 8",
-    "z_min": 936.6,
-    "z_max": 940.0,
+    "z_min": 939.1,
+    "z_max": 942.8,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2434,8 +2497,8 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F09",
     "level_index": 9,
     "label": "Floor 9",
-    "z_min": 940.0,
-    "z_max": 943.3,
+    "z_min": 942.8,
+    "z_max": 946.4,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
    },
@@ -2443,16 +2506,7 @@ const dsceBuildings = [
     "floor_id": "DSC-BLD-00025-F10",
     "level_index": 10,
     "label": "Floor 10",
-    "z_min": 943.3,
-    "z_max": 946.6,
-    "confidence": "UNVERIFIED",
-    "status": "NOT_ASSESSED"
-   },
-   {
-    "floor_id": "DSC-BLD-00025-F11",
-    "level_index": 11,
-    "label": "Floor 11",
-    "z_min": 946.6,
+    "z_min": 946.4,
     "z_max": 950.0,
     "confidence": "UNVERIFIED",
     "status": "NOT_ASSESSED"
@@ -2503,6 +2557,7 @@ const dsceBuildings = [
   "height": 7.2,
   "floor_count": 2,
   "floors_basis": "told",
+  "height_basis": "assumed",
   "source": "Outline: OpenStreetMap way/347591751. Floors: told by a person who knows the campus, not measured. Height: 3.6 m per floor, assumed. Satellite, June 2023: about 9 m",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
@@ -2578,7 +2633,12 @@ const dsceBuildings = [
   "height": 32.0,
   "floor_count": 9,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171767. Floors: 9, estimated, because nobody told us this block: 32 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 32 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   4,
+   12
+  ],
+  "source": "Outline: OpenStreetMap way/347171767. Floors: about 9, probably 4 to 12, estimated, because nobody told us this block: 32 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 32 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2768,7 +2828,12 @@ const dsceBuildings = [
   "height": 8.5,
   "floor_count": 2,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347591729. Floors: 2, estimated, because nobody told us this block: 8.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   4
+  ],
+  "source": "Outline: OpenStreetMap way/347591729. Floors: about 2, probably 2 to 4, estimated, because nobody told us this block: 8.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2843,7 +2908,12 @@ const dsceBuildings = [
   "height": 15.0,
   "floor_count": 4,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347172290. Floors: 4, estimated, because nobody told us this block: 15 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 15 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   5
+  ],
+  "source": "Outline: OpenStreetMap way/347172290. Floors: about 4, probably 2 to 5, estimated, because nobody told us this block: 15 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 15 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -2936,7 +3006,12 @@ const dsceBuildings = [
   "height": 8.5,
   "floor_count": 2,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347172431. Floors: 2, estimated, because nobody told us this block: 8.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   4
+  ],
+  "source": "Outline: OpenStreetMap way/347172431. Floors: about 2, probably 2 to 4, estimated, because nobody told us this block: 8.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3011,7 +3086,12 @@ const dsceBuildings = [
   "height": 9.0,
   "floor_count": 3,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347171840. Floors: 3, estimated, because nobody told us this block: 9 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   5
+  ],
+  "source": "Outline: OpenStreetMap way/347171840. Floors: about 3, probably 3 to 5, estimated, because nobody told us this block: 9 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 9 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3103,7 +3183,12 @@ const dsceBuildings = [
   "height": 7.0,
   "floor_count": 2,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347172446. Floors: 2, estimated, because nobody told us this block: 7 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 7 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   4
+  ],
+  "source": "Outline: OpenStreetMap way/347172446. Floors: about 2, probably 2 to 4, estimated, because nobody told us this block: 7 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 7 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3178,7 +3263,12 @@ const dsceBuildings = [
   "height": 15.0,
   "floor_count": 4,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/1270560974. Floors: 4, estimated, because nobody told us this block: 15 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 15 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   5
+  ],
+  "source": "Outline: OpenStreetMap way/1270560974. Floors: about 4, probably 2 to 5, estimated, because nobody told us this block: 15 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 15 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3295,7 +3385,12 @@ const dsceBuildings = [
   "height": 8.0,
   "floor_count": 2,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/1270560973. Floors: 2, estimated, because nobody told us this block: 8 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 8 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   2,
+   4
+  ],
+  "source": "Outline: OpenStreetMap way/1270560973. Floors: about 2, probably 2 to 4, estimated, because nobody told us this block: 8 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 8 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3370,7 +3465,12 @@ const dsceBuildings = [
   "height": 16.5,
   "floor_count": 5,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347431305. Floors: 5, estimated, because nobody told us this block: 16.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 17 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/347431305. Floors: about 5, probably 3 to 6, estimated, because nobody told us this block: 16.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 17 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3516,7 +3616,12 @@ const dsceBuildings = [
   "height": 30.5,
   "floor_count": 9,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/347431264. Floors: 9, estimated, because nobody told us this block: 30.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 31 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   4,
+   10
+  ],
+  "source": "Outline: OpenStreetMap way/347431264. Floors: about 9, probably 4 to 10, estimated, because nobody told us this block: 30.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 31 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
@@ -3654,7 +3759,12 @@ const dsceBuildings = [
   "height": 16.5,
   "floor_count": 5,
   "floors_basis": "estimated",
-  "source": "Outline: OpenStreetMap way/1208265154. Floors: 5, estimated, because nobody told us this block: 16.5 m divided by 3.41 m per floor, the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits the true floor count of about 7 of those 10 buildings. Height: about 17 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
+  "height_basis": "satellite",
+  "floors_range": [
+   3,
+   6
+  ],
+  "source": "Outline: OpenStreetMap way/1208265154. Floors: about 5, probably 3 to 6, estimated, because nobody told us this block: 16.5 m divided by 3.52 m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about 17 m, estimated by Google from satellite pictures of June 2023, and mostly a few metres too low (experiment E12)",
   "confidence": "UNVERIFIED",
   "validation_status": "NOT_ASSESSED",
   "data_label": "UNVERIFIED",
