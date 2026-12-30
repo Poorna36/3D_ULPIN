@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { orderFindings } from '../mock/api.js';
+import { askServer } from '../utils/server.js';
 import { factsOf, howSorted, inOrder, openFindings, orderRequest } from '../utils/lookFirst.js';
 import { tiersFromReport, unreachableTiers } from '../utils/validationTiers.js';
 
-const BACKEND_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
 const EXAMINER_KEY = 'tesseract.examinerName';
 
 export default function ValidationConsole({ building, onClose, _onSelectExplain }) {
@@ -24,7 +24,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
   useEffect(() => {
     if (!buildingId || building?.tier_results) return undefined;
     let live = true;
-    fetch(`${BACKEND_BASE_URL}/api/validation/run?building_id=${encodeURIComponent(buildingId)}`, { method: 'POST' })
+    askServer(`/api/validation/run?building_id=${encodeURIComponent(buildingId)}`, { method: 'POST' })
       .then(async r => {
         if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail || `HTTP ${r.status}`);
         return r.json();
@@ -32,7 +32,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
       .then(report => live && setRun({ id: buildingId, tiers: tiersFromReport(buildingId, report), error: '' }))
       .catch(err => live && setRun({ id: buildingId, error: err.message,
                                      tiers: unreachableTiers(buildingId, `Validation did not run: ${err.message}`) }));
-    fetch(`${BACKEND_BASE_URL}/api/examiner/actions?building_id=${encodeURIComponent(buildingId)}`)
+    askServer(`/api/examiner/actions?building_id=${encodeURIComponent(buildingId)}`)
       .then(r => (r.ok ? r.json() : []))
       .then(list => live && setActionHistory(list))
       .catch(() => {});
@@ -83,7 +83,7 @@ export default function ValidationConsole({ building, onClose, _onSelectExplain 
       localStorage.setItem(EXAMINER_KEY, examiner.trim());
     } catch { /* private mode */ }
     try {
-      const r = await fetch(`${BACKEND_BASE_URL}/api/examiner/actions`, {
+      const r = await askServer('/api/examiner/actions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ building_id: buildingId, action, examiner: examiner.trim(), note: overrideNote.trim(),

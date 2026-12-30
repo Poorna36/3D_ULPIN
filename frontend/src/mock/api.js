@@ -5,10 +5,10 @@
 
 import { ensureBuildingULPIN, searchBuildingsQuery } from '../utils/ulpinGenerator.js';
 import { createRegistry, fetchWithTimeout } from '../utils/registryClient.js';
+import { HAS_SERVER, SERVER } from '../utils/server.js';
 import { PARCELS as CAMPUS_OUTLINE } from './dsce_buildings.js';
 import { SITES } from './india_sites.js';
 
-const BACKEND_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
 
 const cityLoaders = {
   bengaluru:   () => import('./bengaluru_buildings.js'),
@@ -98,7 +98,7 @@ export const ALL_FALLBACK_PARCELS = [
 
 const delay = (ms = 150) => new Promise(r => setTimeout(r, ms));
 
-const registry = createRegistry(BACKEND_BASE_URL);
+const registry = createRegistry(SERVER);
 const id = encodeURIComponent;
 
 /** POST /allocate. `request` follows AllocateRequest in the API schemas and must contain a geometry. */
@@ -138,8 +138,8 @@ export const addSurvey = (rid, evidence) => registry(`/observe/${id(rid)}`, evid
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function getBuildings(city) {
-  try {
-    const res = await fetchWithTimeout(`${BACKEND_BASE_URL}/api/buildings?city=${city}`);
+  if (HAS_SERVER) try {
+    const res = await fetchWithTimeout(`${SERVER}/api/buildings?city=${city}`);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) return data.map((b, i) => ensureBuildingULPIN(b, i + 1));
@@ -150,9 +150,9 @@ export async function getBuildings(city) {
 }
 
 export async function searchBuildings(city, query, options = {}) {
-  try {
+  if (HAS_SERVER) try {
     const cityParam = city && city !== 'all' ? `city=${city}&` : '';
-    const res = await fetchWithTimeout(`${BACKEND_BASE_URL}/api/search?${cityParam}q=${encodeURIComponent(query)}`);
+    const res = await fetchWithTimeout(`${SERVER}/api/search?${cityParam}q=${encodeURIComponent(query)}`);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) return data.map((b, i) => ensureBuildingULPIN(b, i + 1));
@@ -171,8 +171,8 @@ export async function searchBuildings(city, query, options = {}) {
 }
 
 export async function getParcels(city) {
-  try {
-    const res = await fetchWithTimeout(`${BACKEND_BASE_URL}/api/parcels?city=${city}`);
+  if (HAS_SERVER) try {
+    const res = await fetchWithTimeout(`${SERVER}/api/parcels?city=${city}`);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) return data;
