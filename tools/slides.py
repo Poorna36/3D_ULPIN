@@ -559,7 +559,7 @@ Backup slides follow: checks, all results on flats, the law, GPU modes, similar 
         text(s, x, 3.35, 3.7, 1.7, what, 18, C.ACCENT_4)
     error_bar(s, 2.3, 5.65, 1.6, ORANGE, 0.26, 4)
     rule(s, 3.15, 5.2, 3.15, 6.1, WHITE, 2.5)
-    text(s, 4.75, 5.3, 7.9, 0.8, ["github.com/piyushshukla11/3D_ULPIN", "Identifiers are proposals. They are not official ULPINs."], 18, C.ACCENT_4, gap=4)
+    text(s, 4.75, 5.3, 7.9, 0.8, ["github.com/Poorna36/3D_ULPIN", "Identifiers are proposals. They are not official ULPINs."], 18, C.ACCENT_4, gap=4)
 
 
 def backup(prs, light):

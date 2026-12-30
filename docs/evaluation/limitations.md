@@ -27,7 +27,8 @@ No land office, surveyor or lawyer has tried the system yet.
   the 77 buildings both give a floor count, and for 10 of these the counts differ. Of the heights, 43 are stated by a source, 16 were estimated by Google from space, and 18 are
   assumed from the number of floors. All floor counts of Hyderabad are from OpenStreetMap or a property site, none from an official file.
 * **Heights from space are estimates of a model.** Between 15 and 85 m they were typically 4 to 11 m off, more so for tall buildings and mostly too low; above 85 m they are only a lower limit (E12). A tower of 128 m came out as
-  72 m. The blocks of the campus have such heights too, and no floors.
+  72 m. The blocks of the campus have such heights too. Their number of floors is that height divided by 3.52 m, which alone is exactly right for only 22.5% of Indian buildings,
+  so the site shows a range with it. The range was measured in Bengaluru as a whole, not on colleges: only 16 of them were in the data.
 * Until December 2026, 41 buildings in Bengaluru and Mumbai came from a source nobody had noted. 21 of them could not be confirmed and were removed. The other 20 stood between 54 m
   and 6 km from their real place, and 6 had a wrong floor count.
 * *Rotterdam and Singapore:* still without a noted source. For 22 of them Overture Maps also gives a height or a floor count, and only 2 agree within 15%. Some of its values clearly

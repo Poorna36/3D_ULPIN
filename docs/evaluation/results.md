@@ -241,3 +241,13 @@ The map ends at 100 m. Towers come out far too low, so we use it only below 85 m
 | mumbai, tuned on the other two | 1,706 | 100% | 0% | – |
 
 Promised are 95%. It either breaks its promise or says nothing, so it is not used with heights from space.
+
+**The shortcut: height divided by 3.52 m.** Its number of floors is seldom exactly right:
+
+| Buildings | Number | Exactly right | At most 1 off | At most 2 off |
+|---|---|---|---|---|
+| all cities | 3,226 | 22.5% | 54.6% | 71.6% |
+| colleges | 16 | 18.8% | 50.0% | 68.8% |
+| schools, colleges and hospitals | 94 | 23.4% | 63.8% | 85.1% |
+
+So a range goes with it, learned from buildings in Bengaluru to hold for 80%. On buildings of the same city that were left out of the learning it held for 88.0% and was 4.5 floors wide on average; in Hyderabad it held for 82.9%, in Mumbai for only 61.9%. The campus in Bengaluru uses it.

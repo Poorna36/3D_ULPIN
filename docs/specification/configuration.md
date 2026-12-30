@@ -7,6 +7,7 @@
 | `ULPIN_COMPUTE` | `auto` | `auto`, `normal` or `high`, see [gpu_modes.md](../guides/gpu_modes.md) |
 | `ULPIN_PHOTO_MODEL` | on | `off` finds buildings by their heights only |
 | `ULPIN_THREADS` | all cores | Threads for the models |
+| `ULPIN_SITE` | empty | Folder of a finished website. The server then delivers it at `/`, so that one program is enough. The container uses it |
 | `ULPIN_READ_ONLY` | off; **on in `start.sh`**, the start command for hosting | `1`: anyone may look and calculate, but nothing is stored. See below |
 | `REGISTRY_DB_PATH`, `RRR_DB_PATH` | `registry.db`, `rrr.db` | Databases |
 | `CORS_ORIGINS` | `*` | Sites that may call the server. Set this in production |
@@ -43,3 +44,12 @@ and we know it from secondary sources only. **An authority would have to set the
 | Carpet area against the approved one | 3% | model sale agreement (Maharashtra) |
 
 Setbacks differ between plots, so the required distance is always an input.
+
+## Website
+
+These are read when the site is built, not when it runs.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `VITE_BACKEND_URL` | `http://localhost:8000` | Address of the server. `same`: the server that delivers the site. `none`: a site without a server, such as the live demo, which then never looks for one |
+| `VITE_CESIUM_ION_TOKEN` | empty | Terrain, photos and 3D buildings of Cesium ion. Every visitor can read it, so limit it to your address |

@@ -45,7 +45,7 @@ The first plans (now in [archive/](archive/README.md)) named four AI parts, H1 t
 |---|---|
 | H1: buildings in photos, trained by us | **Built in** with a published model of IGN together with heights. Used for drone surveys once the model is downloaded (`make models`) |
 | H1: a network for LiDAR points | Left out, decision 11 |
-| H2: a reader for scanned paper plans | **Not built**, decision 12. Swiss Dwellings drawn as pictures could be training data with a suitable licence; nobody has tried |
+| H2: a reader for scanned paper plans | **Not built**, decision 12. Swiss Dwellings drawn as pictures could be training data with a suitable licence; a first try without training found only half of the rooms ([trial](../research/trials/read_plan_pictures.py)) |
 | H2: storeys in a point cloud | **Built in** since 27 December 2026: upload a scan under *Add a survey*. Before, the code existed and nothing used it |
 | H3: rooms to flats, a graph network and an optimiser | **Built in**: *OpenAPI*, *Find flats* |
 | H4: order of findings that learns from examiners | **Built in** since 27 December 2026: *Look at this first* in the examiner console. Before, the code existed and nothing used it. It is a logistic regression, not an isolation forest |

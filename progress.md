@@ -4367,3 +4367,45 @@ Publish the Indian cities and the campus in the new folders. Check how accurate 
 
 ### Status
 Complete, except for the open points.
+
+## Entry 0130 — 2026-12-30 IST
+
+### Request
+Check the new updates, complete the models and whatever else is missing, and prepare the project as a large open-source one, with a commit after every change.
+
+### Found
+- Pull request #7 is merged. Poorna36 then pushed five commits straight to `pro1`: floors for 29 campus blocks from the height seen from space, a sheet for people who know the campus,
+  24 stations of the Namma Metro with platforms from OpenStreetMap, and `known_rooms.yaml` as the one place for a real plan. The sources of the stations are named and checked by tests.
+- **CI failed since then:** 2 of 48 site tests, and the site tests took 192 s instead of 36 s.
+- The failing test pointed to a real fault: a metro concourse was labelled a commercial office, and every underground station got an invented rooftop with a pool.
+- **A wrong claim:** the campus records said that height divided by 3.41 m gives the right number of floors for about 7 of 10 buildings. That is from E6, with heights typed into OpenStreetMap.
+  With heights from space it is 22.5% of 3,226 buildings, and 71.6% are at most two floors off (E12).
+- The README sent visitors to the fork, while code is merged in Poorna36's repository and the documents were only on the fork.
+
+### Done (branch `open-source`, pull request #8)
+- Stations have a street, a concourse and platforms. Underground structures end at the street. Site tests take 26 s, with the same floors and routes.
+- E12 measures the shortcut and a range of floors, learned in Bengaluru and tested on buildings left out of the learning. Campus blocks show the range.
+- `ml/models/models.yaml` with `GET /api/models` and a list in the Performance menu; the command `ulpin3d`.
+- One container for website and server, a website without a server for the live demo, CI for Python 3.11 to 3.13 and the container, CodeQL, monthly updates, draft releases, a dev container.
+- All links point to Poorna36/3D_ULPIN, and this branch was copied there once. The form for security reports stays on the fork, because it is switched off there.
+- Long buildings vanished in the haze of the 3D view, and platforms below the street were labelled 0.0 m; repaired.
+- The paper and the slides were built again with the new address. Nothing else in them changed.
+
+### Tried and left out
+- Reading the rooms of a floor plan from a picture without a trained model: on 45 real Swiss storeys drawn as clean pictures, half of the rooms are found (overlap of 0.8 or more).
+  Bedrooms nearly always, bathrooms and corridors about one time in eight. Real scans are harder. The trial is in `research/trials/read_plan_pictures.py`.
+- A Python package on PyPI: data and models lie outside of the package, so it would not work on its own yet.
+
+### Verified
+- 590 server tests, 53 site tests, lint, build, links, 34 numbers on the main branch and 219 here. On GitHub also Python 3.11 and 3.13, the container, and CodeQL.
+- In a browser: a campus block with its range, a metro station from outside and inside, the list of models, and the site without a server in a subfolder, which asks nothing of `localhost`.
+- The usual demo route, with and without internet.
+
+### Open
+- Windows. Names and floors of 36 campus blocks. No building with real rooms yet.
+- The range of floors was measured in Bengaluru as a whole. Only 16 colleges were in the data.
+- The rule in `CONTRIBUTING.md` that a second person reads each change is a proposal; the team has not agreed on it yet.
+- CI on this branch needs pull request #8 to be merged first, because it reads the results from `pro1`.
+
+### Status
+Complete, except for the open points.

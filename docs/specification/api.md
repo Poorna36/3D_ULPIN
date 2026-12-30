@@ -21,6 +21,8 @@ On a [read-only server](configuration.md#read-only-server), requests that store 
 | `GET /audit/verify` | Recomputes the hash chain of the log | |
 | `POST /api/examiner/actions` | Records an examiner's decision, together with the facts of the finding | 422: an override without a reason |
 | `POST /api/findings/order` | Sorts findings for the examiner: by severity, and after 200 decisions by what examiners confirmed. Changes no result | 422 |
+| `GET /api/models` | All models: task, licence, measured result, what is known about India, and whether they are installed. From `ml/models/models.yaml` | |
+| `GET /api/buildings/{id}/plan` | The rooms of a building that come from a plan or a map, not from the layout engine | 404 when all its rooms would be invented |
 | `GET /api/compute?requested=high` | Hardware of the server and the mode a job would get | 422 |
 | `/api/drone/…` | Drone surveys: photos, jobs, results | |
 | `/api/buildings`, `/api/parcels`, `/api/search` | Demonstration records of the site | |

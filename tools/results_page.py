@@ -174,6 +174,16 @@ def e11():
             "Not yet run on an NVIDIA card: model speed and memory, and photogrammetry with the *Ultra* profile. See `docs/guides/gpu_modes.md`.")
 
 
+def divided(d):
+    r = d["range, Bengaluru"]
+    rows = [(name, f"{v['buildings']:,}", pct(v["exact"]), pct(v["within_1"]), pct(v["within_2"])) for name, v in d.items() if isinstance(v, dict) and "exact" in v]
+    return (f"\n\n**The shortcut: height divided by {d['storey_m']} m.** Its number of floors is seldom exactly right:\n\n"
+            + table(["Buildings", "Number", "Exactly right", "At most 1 off", "At most 2 off"], rows)
+            + f"\n\nSo a range goes with it, learned from buildings in Bengaluru to hold for {pct(r['promised'], 0)}. On buildings of the same city that were left out of the learning "
+            f"it held for {pct(r['holds'])} and was {r['floors_wide']} floors wide on average; in Hyderabad it held for {pct(d['range of Bengaluru in hyderabad']['holds'])}, in Mumbai for only "
+            f"{pct(d['range of Bengaluru in mumbai']['holds'])}. The campus in Bengaluru uses it.")
+
+
 def e12():
     d = result("E12_measured_heights")
     heights = [(k, v["buildings"], f"{v['high']['difference']:+.1f} m", f"{v['high']['typical_error']:.1f} m", pct(v["high"]["within_20_percent"], 0)) for k, v in d["heights"].items()]
@@ -187,7 +197,8 @@ def e12():
             "**Height of a storey**, for buildings whose height nobody states:\n\n" + table(["Use", "Buildings", "Median", "Middle half"], storeys)
             + "\n\n**The floor counter M4 with these heights**, as trained in New York, and tuned on the other two cities:\n\n"
             + table(["City", "Buildings", "Range holds the truth", "Gives an answer", "Right when answering"], floors)
-            + "\n\nPromised are 95%. It either breaks its promise or says nothing, so it is not used with heights from space.")
+            + "\n\nPromised are 95%. It either breaks its promise or says nothing, so it is not used with heights from space."
+            + divided(d["dividing"]))
 
 
 PARTS = (("E1. Typing errors in an ID", e01), ("E2. Does the natural key survive a new survey? (M2)", e02), ("E3. Which violations are found? (M1)", e03),

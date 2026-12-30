@@ -23,7 +23,7 @@ from ulpin3d.identity.grammar import is_public_id, verify_check_symbol  # noqa: 
 LIST = ROOT / "docs" / "claims.yaml"
 PAPER = ROOT / "paper" / "numbers.tex"
 OLD = ("docs/archive/", "docs/problem/", "progress.md", "code/")   # kept as they were written, or not ours
-HERE, THERE = (f"https://github.com/piyushshukla11/3D_ULPIN/(?:blob|tree)/{branch}" for branch in ("papers-and-docs", "pro1"))
+HERE, THERE = (f"https://github.com/Poorna36/3D_ULPIN/(?:blob|tree)/{branch}" for branch in ("papers-and-docs", "pro1"))
 
 
 def read(path: Path) -> str:

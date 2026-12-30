@@ -1,6 +1,6 @@
 # 3D ULPIN: papers and documents
 
-This branch holds everything there is to read about 3D ULPIN. **The program is on the [main branch](https://github.com/piyushshukla11/3D_ULPIN)**, in `backend/`, `frontend/` and `ml/`.
+This branch holds everything there is to read about 3D ULPIN. **The program is on the [main branch](https://github.com/Poorna36/3D_ULPIN)**, in `backend/`, `frontend/` and `ml/`.
 
 > [!IMPORTANT]
 > The identifiers of this project are proposals. They are not official ULPINs and say nothing about ownership.
@@ -31,7 +31,7 @@ This branch holds everything there is to read about 3D ULPIN. **The program is o
 Every number in these documents comes from a result file on the main branch, and a script compares them. It needs the code next to the documents:
 
 ```bash
-git clone -b papers-and-docs https://github.com/piyushshukla11/3D_ULPIN 3D_ULPIN-papers
+git clone -b papers-and-docs https://github.com/Poorna36/3D_ULPIN 3D_ULPIN-papers
 cd 3D_ULPIN-papers
 make code       # the main branch in code/, installed. Needed once
 make check      # numbers, links, IDs, sources and locked files

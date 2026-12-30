@@ -17,7 +17,7 @@
 | How to choose Normal or High-end mode | [guides/gpu_modes.md](guides/gpu_modes.md) |
 | The paper | [paper/](../paper/README.md) |
 | The talk, the live demo and likely questions | [talk/](../talk/README.md) |
-| How to contribute, and how to report a security problem | [CONTRIBUTING.md](https://github.com/piyushshukla11/3D_ULPIN/blob/pro1/.github/CONTRIBUTING.md), [SECURITY.md](https://github.com/piyushshukla11/3D_ULPIN/blob/pro1/.github/SECURITY.md) on the main branch |
+| How to contribute, and how to report a security problem | [CONTRIBUTING.md](https://github.com/Poorna36/3D_ULPIN/blob/pro1/.github/CONTRIBUTING.md), [SECURITY.md](https://github.com/Poorna36/3D_ULPIN/blob/pro1/.github/SECURITY.md) on the main branch |
 | How to work on the code | [guides/development.md](guides/development.md), [guides/testing.md](guides/testing.md), [guides/dependencies.md](guides/dependencies.md) |
 
 Literature, law, similar projects and the audit of the code are in [research/](../research/README.md).

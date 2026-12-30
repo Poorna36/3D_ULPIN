@@ -11,6 +11,15 @@ Details of every change are in `progress.md`.
 - **Floor count as a range (M4)** and **signed checkpoints of the log (M5).**
 - **Buildings in photos** with the FLAIR-HUB models of IGN, together with measured heights.
 
+### Models and command line
+- `ml/models/models.yaml` lists every model with hash, licence and measured result. `GET /api/models`, the *Performance* menu and `ulpin3d models` show it.
+- The command `ulpin3d`: `serve`, `check`, `flats`, `storeys`, `models`.
+- Floors of campus blocks are shown as a range.
+
+### Easier to start
+- `docker compose up app`, a dev container, `make help`, and a live demo without a server.
+- CI covers Python 3.11 to 3.13 and the container. CodeQL, monthly updates, draft releases.
+
 ### GPU modes
 - Auto, Normal and High-end, chosen in the *Performance* menu, with `--compute`, `ULPIN_COMPUTE` or `?compute=`. Rules never depend on the mode.
 

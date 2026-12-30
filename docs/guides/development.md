@@ -3,9 +3,11 @@
 ## Set up
 
 ```
-git clone https://github.com/piyushshukla11/3D_ULPIN && cd 3D_ULPIN
+git clone https://github.com/Poorna36/3D_ULPIN && cd 3D_ULPIN
 make setup        Python environment in .venv, packages of the site
 make test lint    has to pass before every commit
+make help         everything else
+make container    website and server in Docker, on :8000
 make run          server on :8000, site on :5173
 ```
 
@@ -21,7 +23,7 @@ Python 3.11 or newer; Node 20.19, 22.12 or newer. Docker only for drone photogra
 To change both, put them side by side in the folder of this branch:
 
 ```
-git clone -b papers-and-docs https://github.com/piyushshukla11/3D_ULPIN 3D_ULPIN-papers && cd 3D_ULPIN-papers
+git clone -b papers-and-docs https://github.com/Poorna36/3D_ULPIN 3D_ULPIN-papers && cd 3D_ULPIN-papers
 make code         the main branch in code/, installed
 make check        numbers, links, IDs and locked files; has to pass before every commit here
 ```

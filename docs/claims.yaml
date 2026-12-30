@@ -137,6 +137,9 @@ results:
   indiaLocalAnswers: {from: [E06_india, results, adapted with 50 local buildings, answers], as: percent 1}
 
   # E12, heights from space
+  spaceDivided: {from: [E12_measured_heights, dividing, all cities, exact], as: percent 1, in: [limits]}
+  spaceRange: {from: [E12_measured_heights, dividing, "range, Bengaluru", holds], as: percent 1, in: [decisions]}
+  spaceStorey: {from: [E12_measured_heights, dividing, storey_m], as: number 2, in: [limits]}
   spaceFloorsLow: {from: [E12_measured_heights, floors, "bengaluru, as it is", range_holds_truth], as: percent 1, in: [floors, decisions]}
   spaceFloorsHigh: {from: [E12_measured_heights, floors, "hyderabad, as it is", range_holds_truth], as: percent 1, in: [floors, decisions]}
 

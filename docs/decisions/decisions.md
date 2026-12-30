@@ -17,6 +17,7 @@ What was decided, why, and what would make us change our mind. Older decisions a
 | 8 | A floor count is a range, or no answer | A single number was wrong for one building in five and did not say so | A plan or facade photo is available: then use that |
 | 8b | The floor counter is not used with heights from space | In India the range then holds the truth in only 60.5% to 79.6%, and once tuned it never answers (E12) | Better heights, or facade photos |
 | 8c | Heights of Indian buildings: a named source first, then Google's estimate below 85 m, then floors times a measured storey height | One assumed storey height for all buildings made offices up to 32 m too low | Official heights are published |
+| 8d | Campus blocks nobody told us about show floors from space, but only as a range | A single number is exactly right for two of ten buildings; the range held for 88.0% of buildings in Bengaluru that were left out of the learning (E12). A count told by a person replaces it | The real numbers |
 | 9 | Two GPU modes. They change speed and proposals, never rules | Asked for by the team. A verdict must not depend on a graphics card | – |
 | 10 | Both photo models stay, although the large one is not measurably better | It may help on roofs the small one does not know. Unproven, and stated as such | E8 on Indian photos decides |
 | 11 | No model for LiDAR points | Airborne LiDAR comes with buildings marked, and we found no open airborne LiDAR of Indian cities | Such data appears |
