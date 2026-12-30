@@ -39,6 +39,8 @@ results:
   spaceFloorsLow: {from: [E12_measured_heights, floors, "bengaluru, as it is", range_holds_truth], as: percent 1, in: [models]}
   spaceFloorsHigh: {from: [E12_measured_heights, floors, "hyderabad, as it is", range_holds_truth], as: percent 1, in: [models]}
 
+  spaceDivided: {from: [E12_measured_heights, dividing, all cities, exact], as: percent 1, in: [readme]}
+
   # E7, rooms to flats
   flatsTest: {from: [E07_units, flats], as: count, in: [readme, models]}
   storeysTest: {from: [E07_units, storeys], as: count, in: [models]}

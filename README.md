@@ -82,8 +82,8 @@ The website, called Tesseract, puts all of this on a 3D globe:
 </table>
 
 Also on the globe: Rotterdam, Bengaluru, Mumbai, Hyderabad and a college campus in Bengaluru (DSCE). In the three cities every outline, floor count and height names its
-open source, and no floor count is guessed. On the campus a floor count is either told by a person who knows it, or estimated from the height measured from space and
-divided by the storey height of 374 Indian buildings (E6); every record says which of the two it is, and a block too small to measure keeps its outline alone.
+open source, and no floor count is guessed. On the campus a floor count is either told by a person who knows it, or estimated from the height seen from space and shown
+as a range, because such a count alone is exactly right for only 22.5% of Indian buildings (E12). A block too small to measure keeps its outline alone.
 
 Bengaluru also holds 24 stations of the Namma Metro, three of them underground. A station is shown only when OpenStreetMap maps platforms of its own with a level and
 Wikipedia agrees on which side of the ground they lie; where the two disagree, as at Chickpete, the station is left out and the disagreement written down.

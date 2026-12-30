@@ -25,6 +25,8 @@ CEILING_M = 85.0             # from here on a height is only a lower limit
 MIN_AREA_M2, MIN_PRESENCE = 150.0, 0.5
 STOREY_M = 3.52              # median of height / floors for Indian buildings, with heights of this very map (experiment E12)
 STEPS_M = (0, 10, 15, 22, 32, CEILING_M)      # heights for which the range of floors is learned separately
+BENGALURU = [[0, 2], [-1, 2], [-2, 1], [-5, 1], [-5, 3]]      # `learn_range` of 626 buildings in Bengaluru; a test compares it with E12
+TALLEST_STOREY_M = 8.0       # no usual building has fewer floors than this allows; OpenStreetMap holds some 22 m towers with "1 floor"
 PROMISED = 0.8               # share of buildings whose true floor count the range should hold
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif")
@@ -69,7 +71,7 @@ def floor_range(high: float, table: List[List[int]]) -> Tuple[int, int]:
         raise ValueError(f"{high} m is outside of what this map can measure")
     n = int(floors_from_height(high))
     down, up = next(row for row, top in zip(table, STEPS_M[1:]) if high < top)
-    return max(1, n + down), n + up
+    return max(1, n + down, int(np.ceil(high / TALLEST_STOREY_M))), n + up
 
 
 def _list(prefix: str, folders: bool) -> List[str]:

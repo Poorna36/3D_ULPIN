@@ -1,7 +1,7 @@
 import { ACTIVE_QUALITY, applyQualityToViewer, setActiveQuality } from '../utils/graphicsQuality.js';
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
-import { heightText } from '../utils/heightText.js';
+import { floorsText, heightText } from '../utils/heightText.js';
 import { OSM_WAYS, OUTLINES } from '../mock/dsce_buildings.js';
 import { DRAWN_WAYS, SITES } from '../mock/india_sites.js';
 import { ensureBuildingULPIN, getFloorULPIN } from '../utils/ulpinGenerator.js';
@@ -650,7 +650,7 @@ function addBuildingEntities(viewer, b, { isSelected, currentFloorIdx, layers })
           // From afar the IDs of towers that stand close together would hide the towers. The list beside the map has them all.
           const site = (SITES[b.city] || []).find(s => b.name.startsWith(`${s.name}, `));
           const labelText = isSelected
-            ? `${b.name}\n${ulpinCode}\n${isUnderground ? `Subsurface · -${absH.toFixed(0)}m` : `${heightText(b)} · ${b.floor_count} floors · ${b.unfinished ? 'not finished' : b.validation_status}`}`
+            ? `${b.name}\n${ulpinCode}\n${isUnderground ? `Subsurface · -${absH.toFixed(0)}m` : `${heightText(b)} · ${floorsText(b, ' floors')} · ${b.unfinished ? 'not finished' : b.validation_status}`}`
             : b.city in SITES ? b.name.slice(site ? site.name.length + 2 : 0) + (b.unfinished ? ' (not finished)' : '') : `${b.name}\n${ulpinCode}`;
 
           const labelHeight = isUnderground ? 6 : absH + 8;

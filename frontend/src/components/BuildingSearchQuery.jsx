@@ -1,3 +1,4 @@
+import { floorsText } from '../utils/heightText.js';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { searchBuildingsQuery, getFloorULPIN } from '../utils/ulpinGenerator.js';
 import { buildFullFloorList } from '../utils/floorLayouts.js';
@@ -425,7 +426,7 @@ export default function BuildingSearchQuery({
                           flexShrink: 0,
                         }}
                       >
-                        {b.floor_count || 1}F · {Number(b.height || 0).toFixed(0)}m
+                        {floorsText(b)} · {Number(b.height || 0).toFixed(0)}m
                       </span>
                     </div>
 

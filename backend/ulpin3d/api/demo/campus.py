@@ -1,7 +1,7 @@
 """Demonstration records of a college campus: real outlines from OpenStreetMap, floor counts told by a person or estimated from the height.
 
-Nothing is guessed. A floor count is either told by somebody who knows the campus, or estimated from the height that Google measured from
-satellite pictures, and every record says which of the two it is. A building the satellite could not measure gets no floors and no ID, only
+A floor count is either told by somebody who knows the campus, or estimated from the height that Google measured from satellite pictures.
+Every record says which of the two it is, and an estimate always comes with the range of floors that fit the height. A building the satellite could not measure gets no floors and no ID, only
 its outline. frontend/src/mock/dsce_buildings.js holds the same data, written by backend/scripts/campus_records.py.
 """
 import json
@@ -12,7 +12,7 @@ import yaml
 from shapely.geometry import Polygon
 
 from ulpin3d.api.demo.cities import about, satellite
-from ulpin3d.evidence.satellite_heights import Measured
+from ulpin3d.evidence.satellite_heights import BENGALURU, STOREY_M, Measured, floor_range, floors_from_height
 from ulpin3d.identity.grammar import format_rid
 from ulpin3d.paths import REFERENCE
 
@@ -21,7 +21,6 @@ OUTLINES, BLOCKS = REFERENCE / "dsce_campus_osm.geojson", REFERENCE / "dsce_bloc
 PARCEL = "INKABLRDSCE001"          # invented; 14 characters like a ULPIN
 GROUND = 910.0                     # metres above sea level: Cesium World Terrain at the campus, converted with EGM96
 FLOOR_NAMES = ("Ground Floor", "First Floor", "Second Floor", "Third Floor", "Fourth Floor", "Fifth Floor", "Sixth Floor", "Seventh Floor")
-INDIA_STOREY_M = 3.41              # median of 374 Indian buildings that give height and floors in OpenStreetMap (experiment E6)
 
 
 def _metres(ring: List[List[float]], lon: float, lat: float) -> Polygon:
@@ -54,11 +53,11 @@ def floors_of(block: Dict[str, Any], seen: Optional[Measured], told: Dict[str, A
         return block["floors"], "told", assumed, f"{where}. Floors: {told['source'].lower()}. Height: {assumed} m per floor, assumed{saw}"
     if seen is None:
         return None, "none", assumed, ""
-    n = max(1, round(seen.high / INDIA_STOREY_M))
+    n, (fewest, most) = int(floors_from_height(seen.high)), floor_range(seen.high, BENGALURU)
     return n, "estimated", round(seen.high / n, 2), (
-        f"{where}. Floors: {n}, estimated, because nobody told us this block: {seen.high:g} m divided by {INDIA_STOREY_M} m per floor, "
-        f"the median of 374 Indian buildings that give both numbers in OpenStreetMap (experiment E6). Dividing a height like this hits "
-        f"the true floor count of about 7 of those 10 buildings. Height: about {about(seen.high)}, estimated by Google from satellite "
+        f"{where}. Floors: about {n}, probably {fewest} to {most}, estimated, because nobody told us this block: {seen.high:g} m divided by "
+        f"{STOREY_M} m per floor, usual in India. That alone is exactly right for only about 2 of 10 buildings; the range held the true number "
+        f"for 88% of the buildings in Bengaluru it was tested on (experiment E12). Height: about {about(seen.high)}, estimated by Google from satellite "
         f"pictures of June 2023, and mostly a few metres too low (experiment E12)")
 
 
@@ -85,7 +84,7 @@ def load() -> Dict[str, Any]:
         buildings.append({
             "building_id": ident, "name": name, "city": CITY, "lat": lat, "lon": lon,
             "ground_elevation": GROUND, "roof_elevation": GROUND + height, "height": height, "floor_count": n,
-            "floors_basis": basis,
+            "floors_basis": basis, "height_basis": "satellite" if basis == "estimated" else "assumed", **({"floors_range": list(floor_range(seen.high, BENGALURU))} if basis == "estimated" else {}),
             "source": source,
             "confidence": "UNVERIFIED", "validation_status": "NOT_ASSESSED", "data_label": "UNVERIFIED",
             "prototype_3d_id": f"3D-IN-DSC-{p['number']:05d}",
